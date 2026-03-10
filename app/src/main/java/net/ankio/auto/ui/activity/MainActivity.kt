@@ -16,72 +16,38 @@
 package net.ankio.auto.ui.activity
 
 import android.os.Bundle
-import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import net.ankio.auto.constant.WorkMode
-import net.ankio.auto.databinding.ActivityIntroBinding
 import net.ankio.auto.service.CoreService
-import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.adapter.IntroPagerAdapter
-import net.ankio.auto.ui.adapter.IntroPagerAdapter.IntroPage
-import net.ankio.auto.ui.api.BaseActivity
-import net.ankio.auto.ui.vm.IntroSharedVm
-import net.ankio.auto.utils.PrefManager
+import net.ankio.auto.ui.api.BaseComposeActivity
 
 /**
  * 应用主入口 Activity。
  *
  * 负责：
- * - 根据引导页完成状态，决定跳转到 `HomeActivity` 或显示引导页。
- * - 在非 Xposed 工作模式下启动核心服务 `CoreService`。
+ * - 根据引导页完成状态，决定跳转到 HomeActivity 或显示引导页。
+ * - 在非 Xposed 工作模式下启动核心服务 CoreService。
  */
-class MainActivity : BaseActivity() {
-    private val binding: ActivityIntroBinding by lazy {
-        ActivityIntroBinding.inflate(layoutInflater)
-    }
-    private val vm: IntroSharedVm by viewModels()
-
-    // 记录上次的工作模式，用于检测变化
-    private var lastWorkMode: WorkMode? = null
-
+class MainActivity : BaseComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 初始化当前工作模式记录
-        lastWorkMode = PrefManager.workMode
-        
-        // 非 Xposed 模式下启动核心服务
         if (WorkMode.isOcrOrLSPatch()) CoreService.start(this, intent)
-        Logger.d("初始化完成")
-        if (PrefManager.introIndex + 1 >= IntroPage.entries.size) {
-            start<HomeActivity>(true)
-            return
-        }
-
-        // 设置引导页界面
-        setContentView(binding.root)
-        binding.viewPager.adapter = IntroPagerAdapter(this)
-        binding.viewPager.isUserInputEnabled = false
-        binding.viewPager.setCurrentItem(PrefManager.introIndex, false)
-
-        // 监听页面切换请求
-        vm.pageRequest.observe(this) { idx ->
-            PrefManager.introIndex = idx.ordinal
-
-            // 检查工作模式是否发生变化
-            val currentWorkMode = PrefManager.workMode
-            if (lastWorkMode != null && lastWorkMode != currentWorkMode) {
-                Logger.i("工作模式变更: $lastWorkMode -> $currentWorkMode，重启服务")
-                CoreService.restart(this, intent)
-            } else if (lastWorkMode == null && WorkMode.isOcrOrLSPatch()) {
-                // 首次启动且为非Xposed模式，启动服务
-                Logger.i("首次启动服务，模式: $currentWorkMode")
-                CoreService.start(this, intent)
-            }
-
-            // 更新记录的模式
-            lastWorkMode = currentWorkMode
-            binding.viewPager.setCurrentItem(idx.ordinal, true)
-        }
     }
 
+    @Composable
+    override fun Content() {
+        // TODO: 后续接入引导页 / HomeActivity 跳转逻辑
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("AutoAccounting")
+        }
+    }
 }
