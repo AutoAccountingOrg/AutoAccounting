@@ -15,21 +15,17 @@
 
 package net.ankio.auto.ui.theme
 
-import android.app.Activity
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.view.WindowInsetsControllerCompat
 import net.ankio.auto.utils.PrefManager
 import net.ankio.auto.utils.ThemeUtils
 
@@ -53,9 +49,6 @@ fun AutoTheme(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val systemDarkTheme = isSystemInDarkTheme()
-
-    /** 深色模式判断复用 ThemeUtils 的逻辑，确保和 View 侧行为一致 */
     val darkTheme = ThemeUtils.shouldUseDarkTheme(context)
     val pureBlack = PrefManager.blackDarkTheme && darkTheme
     val useDynamicColor = ThemeUtils.isSystemAccent
@@ -94,15 +87,6 @@ fun AutoTheme(
 
     val extraColors = remember(darkTheme) { appExtraColors(darkTheme) }
     val shapes = remember { appShapes() }
-
-    /** 同步状态栏/导航栏外观 */
-    LaunchedEffect(darkTheme) {
-        val window = (context as? Activity)?.window ?: return@LaunchedEffect
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !darkTheme
-            isAppearanceLightNavigationBars = !darkTheme
-        }
-    }
 
     CompositionLocalProvider(
         LocalAppExtraColors provides extraColors

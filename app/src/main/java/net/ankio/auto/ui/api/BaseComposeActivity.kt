@@ -16,20 +16,19 @@
 package net.ankio.auto.ui.api
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.theme.AutoTheme
-import net.ankio.auto.utils.ThemeUtils
 
 /**
  * Compose 体系的基础 Activity，完全不依赖 XML 主题。
@@ -44,32 +43,20 @@ import net.ankio.auto.utils.ThemeUtils
 abstract class BaseComposeActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        applyEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         setContent {
             AutoTheme {
-                Content()
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    Content()
+                }
             }
         }
     }
 
-    /** 子类实现此方法提供页面内容，已被 AutoTheme 包裹 */
+    /** 子类实现此方法提供页面内容，已被 AutoTheme + Surface 包裹 */
     @Composable
     abstract fun Content()
-
-    /** 沉浸式系统栏，状态栏和导航栏透明 */
-    private fun applyEdgeToEdge() {
-        val darkTheme = ThemeUtils.shouldUseDarkTheme(this)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = if (darkTheme) {
-                SystemBarStyle.dark(Color.TRANSPARENT)
-            } else {
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-            }
-        )
-    }
 
     /**
      * 一行代码启动目标 Activity。
