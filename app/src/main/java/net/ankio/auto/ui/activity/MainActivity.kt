@@ -16,22 +16,19 @@
 package net.ankio.auto.ui.activity
 
 import android.os.Bundle
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.service.CoreService
+import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.api.BaseComposeActivity
+import net.ankio.auto.ui.screen.intro.IntroScreen
 
 /**
  * 应用主入口 Activity。
  *
  * 负责：
- * - 根据引导页完成状态，决定跳转到 HomeActivity 或显示引导页。
  * - 在非 Xposed 工作模式下启动核心服务 CoreService。
+ * - 展示引导流程，引导完成后跳转到 HomeActivity。
  */
 class MainActivity : BaseComposeActivity() {
 
@@ -42,12 +39,10 @@ class MainActivity : BaseComposeActivity() {
 
     @Composable
     override fun Content() {
-        // TODO: 后续接入引导页 / HomeActivity 跳转逻辑
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("AutoAccounting")
-        }
+        IntroScreen(
+            onIntroCompleted = {
+                Logger.d("Intro completed, start HomeActivity")
+            }
+        )
     }
 }
