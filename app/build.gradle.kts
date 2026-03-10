@@ -3,6 +3,7 @@ import java.util.Calendar
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.kotlinAndroid)
+    alias(libs.plugins.composeCompiler)
     alias(libs.plugins.ksp)
     alias(libs.plugins.materialThemeBuilder)
     alias(libs.plugins.autoresconfig)
@@ -77,6 +78,7 @@ android {
         viewBinding = true
         buildConfig = true
         aidl = true
+        compose = true
     }
 
     buildTypes {
@@ -151,7 +153,17 @@ configurations.configureEach {
 }
 
 dependencies {
-
+    // Compose BOM 与依赖（版本由 BOM 统一管理）
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // Activity 与 ViewModel 集成
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     implementation(libs.androidx.swiperefreshlayout)
 

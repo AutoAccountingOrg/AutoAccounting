@@ -73,6 +73,29 @@ object ThemeUtils {
         return context.createConfigurationContext(override)
     }
 
+    /**
+     * 对外暴露统一的夜间模式判断，避免 Compose 与 View 各算各的。
+     *
+     * @param context 任意有效上下文
+     * @return true 表示当前应使用深色主题
+     */
+    fun shouldUseDarkTheme(context: Context): Boolean {
+        return isNightModeEnabled(context.resources.configuration)
+    }
+
+    /**
+     * 返回已按用户设定修正过 UI_MODE 的上下文。
+     *
+     * Compose 在读取 `values-night` 资源时也必须用这份上下文，
+     * 否则“跟随系统/强制深色/强制浅色”会失效。
+     *
+     * @param context 原始上下文
+     * @return UI_MODE 已修正的上下文
+     */
+    fun resolvedUiModeContext(context: Context): Context {
+        return wrapContextWithResolvedUiMode(context)
+    }
+
     @StyleRes
     fun getNightThemeStyleRes(context: Context): Int {
         return if (PrefManager.blackDarkTheme && isNightModeEnabled(context.resources.configuration))
