@@ -29,16 +29,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import net.ankio.auto.R
+import net.ankio.auto.ui.theme.PreviewAll
+import net.ankio.auto.ui.theme.PreviewAllThemes
+import net.ankio.auto.ui.theme.ThemePreviewConfig
+import net.ankio.auto.ui.theme.ThemePreviewParameterProvider
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 卡片在分组中的位置，决定圆角方向。
@@ -93,11 +104,9 @@ fun ExpandableCard(
     headerTrailing: @Composable (() -> Unit)? = null,
     expandedContent: @Composable () -> Unit
 ) {
-    val bgColor = if (expanded) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+    val colors = MiuixTheme.colorScheme
+    /* 展开用 surfaceContainerHigh，与 surfaceContainer 同属 surface 层级，避免 primary 强对比 */
+    val bgColor = if (expanded) colors.secondaryContainerVariant else colors.secondaryContainer
     val shape = groupedShape(position)
 
     Surface(
@@ -107,7 +116,7 @@ fun ExpandableCard(
             .clickable(onClick = onClick),
         shape = shape,
         color = bgColor,
-        tonalElevation = if (expanded) 2.dp else 0.dp
+        shadowElevation = if (expanded) 2.dp else 0.dp
     ) {
         Row(
             modifier = Modifier.padding(20.dp),
@@ -117,7 +126,7 @@ fun ExpandableCard(
                 painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = colors.primary
             )
             Spacer(Modifier.width(16.dp))
 
@@ -126,8 +135,8 @@ fun ExpandableCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MiuixTheme.textStyles.title3,
+                        color = colors.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     if (headerTrailing != null) {
@@ -160,4 +169,36 @@ fun ExpandableCard(
 @Composable
 fun CardGroupSpacer() {
     Spacer(Modifier.height(2.dp))
+}
+
+/** ExpandableCard 预览：3 张手风琴卡片，支持 Light/Dark/Monet，避免 PrefManager 初始化 */
+@PreviewAll
+@Composable
+private fun ExpandableCardGroupPreview(
+    @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
+) {
+    val titles = listOf("Xposed Mode", "LSPatch Mode", "OCR Mode")
+    var expanded by remember { mutableIntStateOf(0) }
+
+    PreviewAllThemes(config) {
+        Column(Modifier.padding(16.dp)) {
+            titles.forEachIndexed { i, title ->
+                ExpandableCard(
+                    iconRes = R.drawable.ic_overlay,
+                    title = title,
+                    expanded = expanded == i,
+                    position = cardPosition(i, titles.size),
+                    onClick = { expanded = i }
+                ) {
+                    Text(
+                        text = "Description for $title",
+                        style = MiuixTheme.textStyles.body1,
+                        color = MiuixTheme.colorScheme.onSurfaceContainer,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
+                if (i < titles.lastIndex) CardGroupSpacer()
+            }
+        }
+    }
 }
