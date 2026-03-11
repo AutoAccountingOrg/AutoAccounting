@@ -26,6 +26,7 @@ fragmentKtx = "1.8.6"
 roomVersion = "2.7.1"
 
 # UI Components
+miuix = "0.8.7"
 material = "1.13.0"
 flexbox = "3.0.0"
 round = "1.1.2"
@@ -131,6 +132,9 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompatVersion" }
+
+# Miuix
+miuix = { module = "top.yukonga.miuix.kmp:miuix-android", version.ref = "miuix" }
 
 # Compose
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

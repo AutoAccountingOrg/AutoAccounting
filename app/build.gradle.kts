@@ -164,6 +164,8 @@ dependencies {
     // Activity 与 ViewModel 集成
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    // Miuix UI
+    implementation(libs.miuix)
 
     implementation(libs.androidx.swiperefreshlayout)
 
@@ -228,6 +230,7 @@ dependencies {
 
     implementation("com.github.bumptech.glide:glide:4.16.0")
 
+    // Miuix 已通过 libs.miuix (0.8.7) 引入，勿重复声明
     implementation("com.tencent.bugly:crashreport:latest.release")
     implementation("net.lingala.zip4j:zip4j:2.11.5")
     implementation(kotlin("reflect"))
