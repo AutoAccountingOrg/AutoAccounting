@@ -38,13 +38,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import net.ankio.auto.ui.theme.PreviewAll
+import net.ankio.auto.ui.theme.PreviewAllThemes
+import net.ankio.auto.ui.theme.ThemePreviewConfig
+import net.ankio.auto.ui.theme.ThemePreviewParameterProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -60,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.android.accessibility.selecttospeak.SelectToSpeakService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -77,6 +82,7 @@ import net.ankio.auto.ui.components.cardPosition
 import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.utils.SystemUtils
 import net.ankio.auto.xposed.XposedModule
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 权限项数据。
@@ -225,7 +231,7 @@ fun PermissionScreen(
     }
 
     /* ── 每次 ON_RESUME 自动刷新（从设置页返回时触发） ── */
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) refreshStates()
@@ -241,21 +247,21 @@ fun PermissionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MiuixTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(24.dp)
     ) {
         /* 标题 */
         Text(
             text = stringResource(R.string.auth_title),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onBackground
+            style = MiuixTheme.textStyles.title1,
+            color = MiuixTheme.colorScheme.onBackground
         )
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.auth_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MiuixTheme.textStyles.body1,
+            color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.72f)
         )
         Spacer(Modifier.height(24.dp))
 
@@ -274,9 +280,9 @@ fun PermissionScreen(
                 }
 
                 val (stateIcon, stateTint) = when (states[i]) {
-                    PermState.GRANTED -> R.drawable.ic_success to MaterialTheme.colorScheme.primary
-                    PermState.MISSING_REQUIRED -> R.drawable.ic_error to MaterialTheme.colorScheme.error
-                    PermState.MISSING_OPTIONAL -> R.drawable.ic_warning to MaterialTheme.colorScheme.tertiary
+                    PermState.GRANTED -> R.drawable.ic_success to MiuixTheme.colorScheme.primary
+                    PermState.MISSING_REQUIRED -> R.drawable.ic_error to MiuixTheme.colorScheme.error
+                    PermState.MISSING_OPTIONAL -> R.drawable.ic_warning to MiuixTheme.colorScheme.primary
                 }
 
                 ExpandableCard(
@@ -303,8 +309,8 @@ fun PermissionScreen(
                 ) {
                     Text(
                         text = stringResource(perm.descRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MiuixTheme.textStyles.body1,
+                        color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 }
@@ -316,7 +322,7 @@ fun PermissionScreen(
 
         /* 底部按钮 */
         Row(modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(
+            Button(
                 onClick = onBack,
                 modifier = Modifier.weight(1f)
             ) {
@@ -331,14 +337,19 @@ fun PermissionScreen(
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = { handleNext(perms, states, onNext) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColorsPrimary()
             ) {
-                Text(stringResource(R.string.action_next))
+                Text(
+                    stringResource(R.string.action_next),
+                    color = MiuixTheme.colorScheme.onPrimary
+                )
                 Spacer(Modifier.width(8.dp))
                 Icon(
                     painterResource(R.drawable.ic_arrow_forward_24),
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
+                    tint = MiuixTheme.colorScheme.onPrimary
                 )
             }
         }
@@ -372,4 +383,131 @@ private fun handleNext(
     }
 
     onNext()
+}
+
+/** 权限页预览：静态示例展示三种权限状态（已授予/缺失必需/缺失可选），避免 PrefManager */
+@PreviewAll
+@Composable
+private fun PermissionScreenPreview(
+    @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
+) {
+    val samplePerms = listOf(
+        PermItem(
+            R.drawable.ic_overlay,
+            R.string.perm_overlay_title,
+            R.string.perm_overlay_desc,
+            true,
+            { true },
+            {}),
+        PermItem(
+            R.drawable.ic_network,
+            R.string.perm_network_title,
+            R.string.perm_network_desc,
+            true,
+            { false },
+            {}),
+        PermItem(
+            R.drawable.ic_sms,
+            R.string.perm_sms_title,
+            R.string.perm_sms_desc_optional,
+            false,
+            { false },
+            {})
+    )
+    val sampleStates =
+        listOf(PermState.GRANTED, PermState.MISSING_REQUIRED, PermState.MISSING_OPTIONAL)
+
+    PreviewAllThemes(config) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MiuixTheme.colorScheme.background)
+                .windowInsetsPadding(WindowInsets.systemBars)
+                .padding(24.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.auth_title),
+                style = MiuixTheme.textStyles.title1,
+                color = MiuixTheme.colorScheme.onBackground
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.auth_subtitle),
+                style = MiuixTheme.textStyles.body1,
+                color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+            )
+            Spacer(Modifier.height(24.dp))
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                samplePerms.forEachIndexed { i, perm ->
+                    val optionalLabel = stringResource(R.string.perm_optional)
+                    val title = if (perm.isRequired) stringResource(perm.titleRes)
+                    else "${stringResource(perm.titleRes)}（$optionalLabel）"
+                    val (stateIcon, stateTint) = when (sampleStates[i]) {
+                        PermState.GRANTED -> R.drawable.ic_success to MiuixTheme.colorScheme.primary
+                        PermState.MISSING_REQUIRED -> R.drawable.ic_error to MiuixTheme.colorScheme.error
+                        PermState.MISSING_OPTIONAL -> R.drawable.ic_warning to MiuixTheme.colorScheme.primary
+                    }
+                    ExpandableCard(
+                        iconRes = perm.iconRes,
+                        title = title,
+                        expanded = i == 1,
+                        position = cardPosition(i, samplePerms.size),
+                        onClick = {},
+                        headerTrailing = {
+                            Icon(
+                                painterResource(stateIcon),
+                                null,
+                                Modifier.size(24.dp),
+                                tint = stateTint
+                            )
+                        }
+                    ) {
+                        Text(
+                            stringResource(perm.descRes),
+                            style = MiuixTheme.textStyles.body1,
+                            color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                            modifier = Modifier.padding(top = 12.dp)
+                        )
+                    }
+                    if (i < samplePerms.lastIndex) CardGroupSpacer()
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = {}, modifier = Modifier.weight(1f)) {
+                    Icon(
+                        painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.action_back))
+                }
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = {},
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColorsPrimary()
+                ) {
+                    Text(
+                        stringResource(R.string.action_next),
+                        color = MiuixTheme.colorScheme.onPrimary
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        painterResource(R.drawable.ic_arrow_forward_24),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MiuixTheme.colorScheme.onPrimary
+                    )
+                }
+            }
+        }
+    }
 }

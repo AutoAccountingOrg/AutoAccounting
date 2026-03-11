@@ -25,13 +25,18 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.storage.Logger
+import net.ankio.auto.ui.theme.PreviewAll
+import net.ankio.auto.ui.theme.PreviewAllThemes
+import net.ankio.auto.ui.theme.ThemePreviewConfig
+import net.ankio.auto.ui.theme.ThemePreviewParameterProvider
 
 /**
  * 引导流程的顶层 Screen。
@@ -98,13 +103,21 @@ private fun PlaceholderPage(name: String) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MiuixTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.systemBars),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = name,
-            color = MaterialTheme.colorScheme.onBackground
+            color = MiuixTheme.colorScheme.onBackground
         )
     }
+}
+
+@PreviewAll
+@Composable
+private fun PlaceholderPagePreview(
+    @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
+) {
+    PreviewAllThemes(config) { PlaceholderPage("Keep Alive") }
 }
