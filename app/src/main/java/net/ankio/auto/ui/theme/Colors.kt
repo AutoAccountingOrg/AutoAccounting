@@ -93,7 +93,6 @@ fun seedColorFromThemeKey(themeKey: String): Int {
 fun colorSchemeFromSeed(
     seedColor: Int,
     darkTheme: Boolean,
-    pureBlack: Boolean
 ): ColorScheme {
     val scheme = SchemeTonalSpot(Hct.fromInt(seedColor), darkTheme, 0.0)
 
@@ -136,26 +135,7 @@ fun colorSchemeFromSeed(
         surfaceContainerLowest = scheme.surfaceContainerLowest.toComposeColor()
     )
 
-    if (!darkTheme || !pureBlack) {
-        return baseScheme
-    }
-
-    /**
-     * 纯黑模式只覆盖关键表面层级。
-     *
-     * 这样既保留种子色的语义关系，也能得到真正的 AMOLED 纯黑背景。
-     */
-    return baseScheme.copy(
-        background = Color.Black,
-        surface = Color.Black,
-        surfaceDim = Color.Black,
-        surfaceBright = Color(0xFF121212),
-        surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = Color(0xFF050505),
-        surfaceContainer = Color(0xFF0A0A0A),
-        surfaceContainerHigh = Color(0xFF101010),
-        surfaceContainerHighest = Color(0xFF161616)
-    )
+    return baseScheme
 }
 
 /**
