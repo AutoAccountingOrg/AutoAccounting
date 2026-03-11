@@ -34,10 +34,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -51,9 +51,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import net.ankio.auto.R
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import net.ankio.auto.ui.theme.PreviewAll
+import net.ankio.auto.ui.theme.PreviewAllThemes
+import net.ankio.auto.ui.theme.ThemePreviewConfig
+import net.ankio.auto.ui.theme.ThemePreviewParameterProvider
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
+
+@PreviewAll
+@Composable
+private fun HomeScreenPreview(
+    @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
+) {
+    PreviewAllThemes(config) { HomeScreen(onStart = {}) }
+}
 
 /**
  * 引导页 – 首页欢迎页面。
@@ -77,11 +91,13 @@ fun HomeScreen(onStart: () -> Unit) {
         label = "breathingProgress"
     )
 
-    /* 渐变色取自主题 */
-    val primaryContainer = MaterialTheme.colorScheme.primaryContainer.toArgb()
-    val secondaryContainer = MaterialTheme.colorScheme.secondaryContainer.toArgb()
-    val lightColor = ColorUtils.blendARGB(primaryContainer, android.graphics.Color.WHITE, 0.25f)
-    val darkColor = ColorUtils.blendARGB(secondaryContainer, android.graphics.Color.BLACK, 0.25f)
+    /* 渐变色取自 Miuix 主题，避免硬编码白/黑 */
+    val colors = MiuixTheme.colorScheme
+    val primaryContainer = colors.primaryContainer.toArgb()
+    val secondaryContainer = colors.secondaryContainer.toArgb()
+    val lightColor =
+        ColorUtils.blendARGB(primaryContainer, colors.surfaceContainerHigh.toArgb(), 0.25f)
+    val darkColor = ColorUtils.blendARGB(secondaryContainer, colors.background.toArgb(), 0.25f)
 
     val matrix = android.graphics.Matrix()
 
@@ -129,14 +145,14 @@ fun HomeScreen(onStart: () -> Unit) {
             Spacer(Modifier.height(20.dp))
             Text(
                 text = stringResource(R.string.intro_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground
+                style = MiuixTheme.textStyles.title1,
+                color = MiuixTheme.colorScheme.onBackground
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.intro_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                style = MiuixTheme.textStyles.body1,
+                color = MiuixTheme.colorScheme.onBackground.copy(alpha = 0.7f)
             )
         }
 
@@ -146,14 +162,21 @@ fun HomeScreen(onStart: () -> Unit) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(0.7f)
-                .padding(bottom = 32.dp)
+                .padding(bottom = 32.dp),
+
+            colors = ButtonDefaults.buttonColorsPrimary()
         ) {
-            Text(stringResource(R.string.get_started))
+            Text(
+                stringResource(R.string.get_started),
+                color = MiuixTheme.colorScheme.onPrimary,
+            )
             Spacer(Modifier.width(8.dp))
             Icon(
                 painterResource(R.drawable.ic_arrow_forward_24),
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(18.dp),
+                tint = MiuixTheme.colorScheme.onPrimary
+
             )
         }
     }
