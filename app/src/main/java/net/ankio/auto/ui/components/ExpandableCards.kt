@@ -120,7 +120,7 @@ fun ExpandableCard(
     ) {
         Row(
             modifier = Modifier.padding(20.dp),
-            verticalAlignment = Alignment.Top
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 painterResource(iconRes),

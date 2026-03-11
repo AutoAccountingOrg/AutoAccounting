@@ -32,11 +32,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,13 +45,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import net.ankio.auto.ui.theme.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import net.ankio.auto.R
 import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.ui.components.CardGroupSpacer
 import net.ankio.auto.ui.components.ExpandableCard
 import net.ankio.auto.ui.components.cardPosition
+import net.ankio.auto.ui.theme.PreviewAll
+import net.ankio.auto.ui.theme.PreviewAllThemes
+import net.ankio.auto.ui.theme.ThemePreviewConfig
+import net.ankio.auto.ui.theme.ThemePreviewParameterProvider
 import net.ankio.auto.utils.PrefManager
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 模式选择项数据。
@@ -99,17 +106,47 @@ private val modeItems = listOf(
  * @param onBack 返回上一页回调
  * @param onNext 进入下一页回调
  */
+/** 入口：从 ViewModel/PrefManager 读取初始状态，委托给无状态内容层 */
 @Composable
 fun ModeScreen(
     vm: IntroViewModel,
     onBack: () -> Unit,
     onNext: () -> Unit
 ) {
-    /* 当前选中索引，恢复已持久化的选择 */
-    var selectedIndex by remember {
-        val saved = WorkMode.entries.indexOf(PrefManager.workMode)
-        mutableIntStateOf(if (saved >= 0) saved else 0)
-    }
+    val saved = WorkMode.entries.indexOf(PrefManager.workMode)
+    ModeScreenContent(
+        initialIndex = if (saved >= 0) saved else 0,
+        onBack = onBack,
+        onNext = { index ->
+            PrefManager.workMode = modeItems[index].mode
+            onNext()
+        }
+    )
+}
+
+@PreviewAll
+@Composable
+private fun ModeScreenPreview(
+    @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
+) {
+    PreviewAllThemes(config) { ModeScreenContent(initialIndex = 0, onBack = {}, onNext = { _ -> }) }
+}
+
+
+/**
+ * ModeScreen 无状态内容层，不依赖 ViewModel 和 PrefManager，可直接预览。
+ *
+ * @param initialIndex 初始选中索引
+ * @param onBack       返回回调
+ * @param onNext       下一步回调，参数为当前选中索引
+ */
+@Composable
+private fun ModeScreenContent(
+    initialIndex: Int = 0,
+    onBack: () -> Unit,
+    onNext: (selectedIndex: Int) -> Unit
+) {
+    var selectedIndex by remember { mutableIntStateOf(initialIndex) }
 
     Column(
         modifier = Modifier
@@ -118,7 +155,6 @@ fun ModeScreen(
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(24.dp)
     ) {
-        /* 标题 */
         Text(
             text = stringResource(R.string.select_work_mode),
             style = MaterialTheme.typography.headlineSmall,
@@ -132,7 +168,6 @@ fun ModeScreen(
         )
         Spacer(Modifier.height(24.dp))
 
-        /* 模式卡片组（手风琴） */
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -159,34 +194,32 @@ fun ModeScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        /* 底部按钮 */
         Row(modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(
-                onClick = onBack,
-                modifier = Modifier.weight(1f)
-            ) {
+            Button(onClick = onBack, modifier = Modifier.weight(1f)) {
                 Icon(
                     painterResource(R.drawable.ic_arrow_back),
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.action_back))
             }
             Spacer(Modifier.width(8.dp))
             Button(
-                onClick = {
-                    PrefManager.workMode = modeItems[selectedIndex].mode
-                    onNext()
-                },
-                modifier = Modifier.weight(1f)
+                onClick = { onNext(selectedIndex) },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColorsPrimary()
             ) {
-                Text(stringResource(R.string.action_next))
+                Text(
+                    stringResource(R.string.action_next),
+                    color = MiuixTheme.colorScheme.onPrimary,
+                )
                 Spacer(Modifier.width(8.dp))
                 Icon(
                     painterResource(R.drawable.ic_arrow_forward_24),
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
+                    tint = MiuixTheme.colorScheme.onPrimary
                 )
             }
         }
