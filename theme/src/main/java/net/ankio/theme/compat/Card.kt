@@ -16,12 +16,15 @@
 package net.ankio.theme.compat
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
@@ -29,7 +32,11 @@ import net.ankio.theme.AnkioTheme
 import net.ankio.theme.LocalUiMode
 import net.ankio.theme.UiMode
 
-/** Card：Miuix 无独立 Card，用 ThemeSurface 模拟；Material 用 Card */
+/**
+ * Card：Miuix 无独立 Card，用 ThemeSurface 模拟；Material 用 Card。
+ *
+ * @param onClick 点击回调，null 时卡片不可点击
+ */
 @Composable
 fun ThemeCard(
     modifier: Modifier = Modifier,
@@ -37,27 +44,48 @@ fun ThemeCard(
     colors: androidx.compose.material3.CardColors = CardDefaults.cardColors(),
     elevation: androidx.compose.material3.CardElevation = CardDefaults.cardElevation(),
     border: BorderStroke? = null,
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val scheme = AnkioTheme.colorScheme
     when (LocalUiMode.current) {
-        UiMode.Material -> Card(
-            modifier = modifier,
-            shape = shape,
-            colors = colors,
-            elevation = elevation,
-            border = border,
-            content = content
-        )
+        UiMode.Material -> if (onClick != null) {
+            Card(
+                onClick = onClick,
+                modifier = modifier,
+                shape = shape,
+                colors = colors,
+                elevation = elevation,
+                border = border,
+                content = content
+            )
+        } else {
+            Card(
+                modifier = modifier,
+                shape = shape,
+                colors = colors,
+                elevation = elevation,
+                border = border,
+                content = content
+            )
+        }
 
-        UiMode.Miuix -> ThemeSurface(
-            modifier = modifier,
-            shape = shape,
-            color = scheme.surfaceContainerLow,
-            contentColor = scheme.onSurface,
-            border = border,
-            shadowElevation = 1.dp,
-            content = { Column { content() } }
-        )
+        UiMode.Miuix -> {
+            val surfaceModifier = if (onClick != null) {
+                modifier.clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    onClick = onClick
+                )
+            } else modifier
+            ThemeSurface(
+                modifier = surfaceModifier,
+                shape = shape,
+                color = scheme.surfaceContainerLow,
+                contentColor = scheme.onSurface,
+                border = border,
+                shadowElevation = 1.dp,
+                content = { Column { content() } }
+            )
+        }
     }
 }

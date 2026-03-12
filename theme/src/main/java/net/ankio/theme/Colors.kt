@@ -64,6 +64,9 @@ private val themeSeedMap = linkedMapOf(
 /** 给设置页或 Compose 预览用的候选主色列表 */
 val keyColorOptions: List<Int> = themeSeedMap.values.toList()
 
+/** 主题色 key 列表，供 UiSettingsScreen 等使用 */
+val themeKeyOptions: List<String> = themeSeedMap.keys.toList()
+
 /** 将 Android ARGB Int 转为 Compose Color */
 fun Int.toComposeColor(): Color = Color(this)
 
