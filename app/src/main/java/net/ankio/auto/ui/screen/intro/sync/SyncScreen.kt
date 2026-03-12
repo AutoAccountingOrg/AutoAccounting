@@ -147,7 +147,7 @@ fun SyncScreen(
                     }
                 }
             } else {
-                /* 不支持同步：卡片内展示说明 */
+                /* 不支持同步：卡片内展示说明（含应用名 + 工作模式） */
                 ThemeSurface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -168,7 +168,11 @@ fun SyncScreen(
                         )
                         Spacer(Modifier.height(12.dp))
                         ThemeText(
-                            text = stringResource(R.string.sync_not_supported),
+                            text = stringResource(
+                                R.string.sync_not_supported,
+                                syncVm.appName,
+                                stringResource(syncVm.workModeResId)
+                            ),
                             style = AnkioTheme.textStyles.body1,
                             color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
                         )
@@ -265,7 +269,11 @@ private fun SyncScreenPreview(
                         )
                         Spacer(Modifier.height(12.dp))
                         ThemeText(
-                            text = stringResource(R.string.sync_not_supported),
+                            text = stringResource(
+                                R.string.sync_not_supported,
+                                "随手记",
+                                stringResource(R.string.ocr_mode_title)
+                            ),
                             style = AnkioTheme.textStyles.body1,
                             color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
                         )
