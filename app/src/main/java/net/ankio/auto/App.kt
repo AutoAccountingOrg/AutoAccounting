@@ -16,6 +16,7 @@
 package net.ankio.auto
 
 import android.app.Application
+import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import com.tencent.bugly.crashreport.CrashReport
@@ -28,7 +29,7 @@ import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.utils.CoroutineUtils
 import net.ankio.auto.utils.ExceptionHandler
 import net.ankio.auto.utils.PrefManager
-import net.ankio.auto.utils.PrefManager.darkTheme
+import net.ankio.theme.ThemeSettings
 import net.ankio.auto.utils.SystemUtils
 import rikka.material.app.LocaleDelegate
 import java.util.Locale
@@ -85,6 +86,7 @@ open class App : Application() {
      * 初始化系统组件
      */
     private fun initSystemComponents() {
+        ThemeSettings.init(this)
         SystemUtils.init(this)
     }
 
@@ -119,7 +121,7 @@ open class App : Application() {
      * 初始化主题
      */
     private fun initTheme() {
-        AppCompatDelegate.setDefaultNightMode(darkTheme)
+        AppCompatDelegate.setDefaultNightMode(ThemeSettings.colorModeToNightMode())
     }
 
     /**
