@@ -214,6 +214,7 @@ dependencies {
     implementation(libs.xmltojson)
 
     implementation(project(":server"))
+    implementation(project(":theme"))
     implementation(project(":shell"))
     implementation(project(":ocr"))
     // ocr 模块的运行时依赖（使用项目对象引用保证路径正确）
