@@ -544,25 +544,7 @@ object PrefManager {
         get() = getString(Setting.SYSTEM_LANGUAGE, DefaultData.SYSTEM_LANGUAGE)
         set(value) = putString(Setting.SYSTEM_LANGUAGE, value)
 
-    /** 跟随系统强调色开关 - 是否使用系统动态颜色 */
-    var followSystemAccent: Boolean
-        get() = getBoolean(Setting.UI_FOLLOW_SYSTEM_ACCENT, DefaultData.UI_FOLLOW_SYSTEM_ACCENT)
-        set(value) = putBoolean(Setting.UI_FOLLOW_SYSTEM_ACCENT, value)
-
-    /** 主题色标识 - 应用主题色名称（如 "MATERIAL_DEFAULT"） */
-    var themeColor: String
-        get() = getString(Setting.UI_THEME_COLOR, DefaultData.UI_THEME_COLOR)
-        set(value) = putString(Setting.UI_THEME_COLOR, value)
-
-    /** 深色主题模式 - 取值遵循 AppCompatDelegate.MODE_NIGHT_* */
-    var darkTheme: Int
-        get() = getInt(Setting.UI_DARK_THEME_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-        set(value) = putInt(Setting.UI_DARK_THEME_MODE, value)
-
-    /** 纯黑暗色开关 - 深色模式下是否使用纯黑背景 */
-    var blackDarkTheme: Boolean
-        get() = getBoolean(Setting.UI_PURE_BLACK, DefaultData.UI_PURE_BLACK)
-        set(value) = putBoolean(Setting.UI_PURE_BLACK, value)
+    // 主题相关（colorMode/followSystemAccent/themeColor）已迁移至 ThemeManager
 
     // -------- 更新设置 --------
     /** 自动检查应用更新开关 */
