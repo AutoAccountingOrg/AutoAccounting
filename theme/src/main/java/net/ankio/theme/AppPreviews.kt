@@ -40,9 +40,9 @@ data class ThemePreviewConfig(
     override fun toString() = name
 }
 
-/** 10 种主题预览：5 种 ColorMode × 2 种 UI 风格（Miuix / Material），含 DARK_AMOLED */
+/** 8 种主题预览：4 种 ColorMode × 2 种 UI 风格（Miuix / Material） */
 class ThemePreviewParameterProvider : PreviewParameterProvider<ThemePreviewConfig> {
-    override val values = sequenceOf(
+    private val configs = listOf(
         ThemePreviewConfig(
             "Miuix Light",
             AppSettings(ColorMode.LIGHT, previewSeed),
@@ -64,12 +64,6 @@ class ThemePreviewParameterProvider : PreviewParameterProvider<ThemePreviewConfi
         ThemePreviewConfig(
             "Miuix MonetDark",
             AppSettings(ColorMode.MONET_DARK, previewSeed),
-            true,
-            UiMode.Miuix
-        ),
-        ThemePreviewConfig(
-            "Miuix AMOLED",
-            AppSettings(ColorMode.DARK_AMOLED, previewSeed),
             true,
             UiMode.Miuix
         ),
@@ -97,17 +91,16 @@ class ThemePreviewParameterProvider : PreviewParameterProvider<ThemePreviewConfi
             true,
             UiMode.Material
         ),
-        ThemePreviewConfig(
-            "Material AMOLED",
-            AppSettings(ColorMode.DARK_AMOLED, previewSeed),
-            true,
-            UiMode.Material
-        ),
     )
+
+    override val values = configs.asSequence()
+
+    /** 预览面板显示名称，替代默认的 config0/config1... */
+    override fun getDisplayName(index: Int): String? = configs.getOrNull(index)?.name
 }
 
 /**
- * 10 种主题预览的注解。
+ * 8 种主题预览的注解。
  *
  * 用法：
  * ```
@@ -120,7 +113,7 @@ class ThemePreviewParameterProvider : PreviewParameterProvider<ThemePreviewConfi
  * }
  * ```
  */
-@Preview(showSystemUi = true)
+@Preview(showSystemUi = false)
 annotation class PreviewAll
 
 /**
@@ -151,7 +144,3 @@ fun PreviewAllThemes(
     }
 }
 
-/** 亮色 + 暗色预览 */
-@Preview(name = "Light", showSystemUi = true)
-@Preview(name = "Dark", showSystemUi = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
-annotation class PreviewLightDark

@@ -74,7 +74,6 @@ private fun UiSettingsScreenPreview(
             3 to "Follow system (Monet)",
             4 to "Light (Monet)",
             5 to "Dark (Monet)",
-            6 to "Dark (AMOLED)",
         ),
         themeColorEntries = emptyList(), // 使用 theme 库自带的 theme_color_xxx 多语言
     )
