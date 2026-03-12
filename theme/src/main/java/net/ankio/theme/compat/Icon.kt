@@ -19,12 +19,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import net.ankio.theme.LocalUiMode
 import net.ankio.theme.UiMode
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 
-/** 图标：Miuix 用 MiuixIcon，Material 用 Icon */
+/** 图标：Miuix 用 MiuixIcon，Material 用 Icon。支持 drawable 或 ImageVector。 */
 @Composable
 fun ThemeIcon(
     @androidx.annotation.DrawableRes resId: Int,
@@ -39,9 +41,33 @@ fun ThemeIcon(
             modifier = modifier,
             tint = tint
         )
-
         UiMode.Miuix -> MiuixIcon(
             painter = painterResource(resId),
+            contentDescription = contentDescription,
+            modifier = modifier,
+            tint = tint
+        )
+    }
+}
+
+/** ImageVector 重载，使用 Compose 图标库（如 Icons.Filled.xxx） */
+@Composable
+fun ThemeIcon(
+    imageVector: ImageVector,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color
+) {
+    when (LocalUiMode.current) {
+        UiMode.Material -> Icon(
+            imageVector = imageVector,
+            contentDescription = contentDescription,
+            modifier = modifier,
+            tint = tint
+        )
+
+        UiMode.Miuix -> MiuixIcon(
+            painter = rememberVectorPainter(imageVector),
             contentDescription = contentDescription,
             modifier = modifier,
             tint = tint

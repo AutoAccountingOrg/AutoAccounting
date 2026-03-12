@@ -29,6 +29,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 
 private val previewSeed = seedColorFromThemeKey("MATERIAL_DEFAULT")
+private val previewSeedRed = seedColorFromThemeKey("MATERIAL_RED")
 
 /** 主题预览配置，供 @PreviewAll 使用 */
 data class ThemePreviewConfig(
@@ -81,13 +82,13 @@ class ThemePreviewParameterProvider : PreviewParameterProvider<ThemePreviewConfi
         ),
         ThemePreviewConfig(
             "Material MonetLight",
-            AppSettings(ColorMode.MONET_LIGHT, previewSeed),
+            AppSettings(ColorMode.MONET_LIGHT, previewSeedRed),
             false,
             UiMode.Material
         ),
         ThemePreviewConfig(
             "Material MonetDark",
-            AppSettings(ColorMode.MONET_DARK, previewSeed),
+            AppSettings(ColorMode.MONET_DARK, previewSeedRed),
             true,
             UiMode.Material
         ),
