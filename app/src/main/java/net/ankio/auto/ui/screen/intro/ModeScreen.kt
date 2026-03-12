@@ -15,8 +15,13 @@
 
 package net.ankio.auto.ui.screen.intro
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.DocumentScanner
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,17 +37,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
+import net.ankio.theme.AnkioTheme
+import net.ankio.theme.compat.ThemeIcon
+import net.ankio.theme.compat.ThemePrimaryButton
+import net.ankio.theme.compat.ThemeSecondaryButton
+import net.ankio.theme.compat.ThemeText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -51,12 +56,11 @@ import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.ui.components.CardGroupSpacer
 import net.ankio.auto.ui.components.ExpandableCard
 import net.ankio.auto.ui.components.cardPosition
-import net.ankio.auto.ui.theme.PreviewAll
-import net.ankio.auto.ui.theme.PreviewAllThemes
-import net.ankio.auto.ui.theme.ThemePreviewConfig
-import net.ankio.auto.ui.theme.ThemePreviewParameterProvider
+import net.ankio.theme.PreviewAll
+import net.ankio.theme.PreviewAllThemes
+import net.ankio.theme.ThemePreviewConfig
+import net.ankio.theme.ThemePreviewParameterProvider
 import net.ankio.auto.utils.PrefManager
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 模式选择项数据。
@@ -68,7 +72,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  */
 private data class ModeItem(
     val mode: WorkMode,
-    @DrawableRes val iconRes: Int,
+    val iconVector: ImageVector,
     @StringRes val titleRes: Int,
     @StringRes val descRes: Int
 )
@@ -77,19 +81,19 @@ private data class ModeItem(
 private val modeItems = listOf(
     ModeItem(
         WorkMode.Xposed,
-        R.drawable.xposed_framework_icon,
+        Icons.Filled.Extension,
         R.string.xposed_mode_title,
         R.string.xposed_mode_description
     ),
     ModeItem(
         WorkMode.LSPatch,
-        R.drawable.xposed_framework_icon,
+        Icons.Filled.Extension,
         R.string.lspatch_mode_title,
         R.string.lspatch_mode_description
     ),
     ModeItem(
         WorkMode.Ocr,
-        R.drawable.scanner_svgrepo_com,
+        Icons.Filled.DocumentScanner,
         R.string.ocr_mode_title,
         R.string.ocr_mode_description
     )
@@ -146,23 +150,24 @@ private fun ModeScreenContent(
 ) {
     var selectedIndex by remember { mutableIntStateOf(initialIndex) }
 
+    val colors = AnkioTheme.colorScheme
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MiuixTheme.colorScheme.background)
+            .background(colors.background)
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(24.dp)
     ) {
-        Text(
+        ThemeText(
             text = stringResource(R.string.select_work_mode),
-            style = MiuixTheme.textStyles.title1,
-            color = MiuixTheme.colorScheme.onBackground
+            style = AnkioTheme.textStyles.title1,
+            color = colors.onBackground
         )
         Spacer(Modifier.height(8.dp))
-        Text(
+        ThemeText(
             text = stringResource(R.string.select_work_mode_subtitle),
-            style = MiuixTheme.textStyles.body1,
-            color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+            style = AnkioTheme.textStyles.body1,
+            color = colors.onSurface.copy(alpha = 0.72f)
         )
         Spacer(Modifier.height(24.dp))
 
@@ -173,16 +178,16 @@ private fun ModeScreenContent(
         ) {
             modeItems.forEachIndexed { i, item ->
                 ExpandableCard(
-                    iconRes = item.iconRes,
+                    iconVector = item.iconVector,
                     title = stringResource(item.titleRes),
                     expanded = selectedIndex == i,
                     position = cardPosition(i, modeItems.size),
                     onClick = { selectedIndex = i }
                 ) {
-                    Text(
+                    ThemeText(
                         text = stringResource(item.descRes),
-                        style = MiuixTheme.textStyles.body1,
-                        color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                        style = AnkioTheme.textStyles.body1,
+                        color = colors.onSurface.copy(alpha = 0.72f),
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 }
@@ -193,31 +198,36 @@ private fun ModeScreenContent(
         Spacer(Modifier.height(24.dp))
 
         Row(modifier = Modifier.fillMaxWidth()) {
-            Button(onClick = onBack, modifier = Modifier.weight(1f)) {
-                Icon(
-                    painterResource(R.drawable.ic_arrow_back),
+            ThemeSecondaryButton(onClick = onBack, modifier = Modifier.weight(1f)) {
+                ThemeIcon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
+                    tint = colors.onSurface
                 )
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.action_back))
+                ThemeText(
+                    stringResource(R.string.action_back),
+                    AnkioTheme.textStyles.body1,
+                    colors.onSurface
+                )
             }
             Spacer(Modifier.width(8.dp))
-            Button(
+            ThemePrimaryButton(
                 onClick = { onNext(selectedIndex) },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColorsPrimary()
+                modifier = Modifier.weight(1f)
             ) {
-                Text(
+                ThemeText(
                     stringResource(R.string.action_next),
-                    color = MiuixTheme.colorScheme.onPrimary,
+                    AnkioTheme.textStyles.body1,
+                    colors.onPrimary
                 )
                 Spacer(Modifier.width(8.dp))
-                Icon(
-                    painterResource(R.drawable.ic_arrow_forward_24),
+                ThemeIcon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = MiuixTheme.colorScheme.onPrimary
+                    tint = colors.onPrimary
                 )
             }
         }

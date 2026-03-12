@@ -15,7 +15,9 @@
 
 package net.ankio.auto.ui.components
 
-import androidx.annotation.DrawableRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -37,19 +39,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Surface
-import top.yukonga.miuix.kmp.basic.Text
+import net.ankio.theme.AnkioTheme
+import net.ankio.theme.compat.ThemeIcon
+import net.ankio.theme.compat.ThemeSurface
+import net.ankio.theme.compat.ThemeText
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import net.ankio.auto.R
-import net.ankio.auto.ui.theme.PreviewAll
-import net.ankio.auto.ui.theme.PreviewAllThemes
-import net.ankio.auto.ui.theme.ThemePreviewConfig
-import net.ankio.auto.ui.theme.ThemePreviewParameterProvider
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import net.ankio.theme.PreviewAll
+import net.ankio.theme.PreviewAllThemes
+import net.ankio.theme.ThemePreviewConfig
+import net.ankio.theme.ThemePreviewParameterProvider
 
 /**
  * 卡片在分组中的位置，决定圆角方向。
@@ -86,7 +87,7 @@ fun groupedShape(position: CardPosition): RoundedCornerShape {
  * - 收起：仅显示 header（标题 + headerTrailing），背景 SurfaceContainer
  * - 展开：追加 detail 内容，背景 PrimaryContainer，带垂直展开动画
  *
- * @param iconRes        左侧图标 drawable
+ * @param iconVector     左侧图标（Compose 图标库 ImageVector）
  * @param title          标题文字
  * @param expanded       是否展开
  * @param position       在卡片组中的位置（决定圆角）
@@ -96,7 +97,7 @@ fun groupedShape(position: CardPosition): RoundedCornerShape {
  */
 @Composable
 fun ExpandableCard(
-    @DrawableRes iconRes: Int,
+    iconVector: ImageVector,
     title: String,
     expanded: Boolean,
     position: CardPosition,
@@ -104,12 +105,12 @@ fun ExpandableCard(
     headerTrailing: @Composable (() -> Unit)? = null,
     expandedContent: @Composable () -> Unit
 ) {
-    val colors = MiuixTheme.colorScheme
-    /* 展开用 surfaceContainerHigh，与 surfaceContainer 同属 surface 层级，避免 primary 强对比 */
-    val bgColor = if (expanded) colors.secondaryContainerVariant else colors.secondaryContainer
+    val colors = AnkioTheme.colorScheme
+    /* 展开用 surfaceContainerHigh，收起用 surfaceContainer */
+    val bgColor = if (expanded) colors.surfaceContainerHigh else colors.surfaceContainer
     val shape = groupedShape(position)
 
-    Surface(
+    ThemeSurface(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
@@ -122,8 +123,8 @@ fun ExpandableCard(
             modifier = Modifier.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                painterResource(iconRes),
+            ThemeIcon(
+                imageVector = iconVector,
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
                 tint = colors.primary
@@ -133,9 +134,9 @@ fun ExpandableCard(
             Column(modifier = Modifier.weight(1f)) {
                 /* header 行：标题 + 可选尾部内容 */
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
+                    ThemeText(
                         text = title,
-                        style = MiuixTheme.textStyles.title3,
+                        style = AnkioTheme.textStyles.title3,
                         color = colors.onSurface,
                         modifier = Modifier.weight(1f)
                     )
@@ -184,16 +185,16 @@ private fun ExpandableCardGroupPreview(
         Column(Modifier.padding(16.dp)) {
             titles.forEachIndexed { i, title ->
                 ExpandableCard(
-                    iconRes = R.drawable.ic_overlay,
+                    iconVector = Icons.Filled.Layers,
                     title = title,
                     expanded = expanded == i,
                     position = cardPosition(i, titles.size),
                     onClick = { expanded = i }
                 ) {
-                    Text(
+                    ThemeText(
                         text = "Description for $title",
-                        style = MiuixTheme.textStyles.body1,
-                        color = MiuixTheme.colorScheme.onSurfaceContainer,
+                        style = AnkioTheme.textStyles.body1,
+                        color = AnkioTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 }
