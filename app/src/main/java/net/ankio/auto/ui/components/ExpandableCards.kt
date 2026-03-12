@@ -22,6 +22,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -87,11 +88,12 @@ fun groupedShape(position: CardPosition): RoundedCornerShape {
  * - 收起：仅显示 header（标题 + headerTrailing），背景 SurfaceContainer
  * - 展开：追加 detail 内容，背景 PrimaryContainer，带垂直展开动画
  *
- * @param iconVector     左侧图标（Compose 图标库 ImageVector）
+ * @param iconVector     左侧图标（Compose 图标库 ImageVector），当 iconContent 为 null 时使用
  * @param title          标题文字
  * @param expanded       是否展开
  * @param position       在卡片组中的位置（决定圆角）
  * @param onClick        点击回调（由调用方决定展开/触发动作的逻辑）
+ * @param iconContent    自定义图标内容，非 null 时替代 iconVector（用于 App 图标等）
  * @param headerTrailing header 行尾部的额外内容（如状态图标），默认无
  * @param expandedContent 展开后显示的内容
  */
@@ -102,6 +104,7 @@ fun ExpandableCard(
     expanded: Boolean,
     position: CardPosition,
     onClick: () -> Unit,
+    iconContent: @Composable (() -> Unit)? = null,
     headerTrailing: @Composable (() -> Unit)? = null,
     expandedContent: @Composable () -> Unit
 ) {
@@ -123,12 +126,16 @@ fun ExpandableCard(
             modifier = Modifier.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ThemeIcon(
-                imageVector = iconVector,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = colors.primary
-            )
+            if (iconContent != null) {
+                iconContent()
+            } else {
+                ThemeIcon(
+                    imageVector = iconVector,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = colors.primary
+                )
+            }
             Spacer(Modifier.width(16.dp))
 
             Column(modifier = Modifier.weight(1f)) {

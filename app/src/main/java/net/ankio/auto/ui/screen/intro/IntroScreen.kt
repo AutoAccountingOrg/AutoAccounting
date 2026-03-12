@@ -25,18 +25,18 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.theme.PreviewAll
-import net.ankio.auto.ui.theme.PreviewAllThemes
-import net.ankio.auto.ui.theme.ThemePreviewConfig
-import net.ankio.auto.ui.theme.ThemePreviewParameterProvider
+import net.ankio.theme.PreviewAll
+import net.ankio.theme.PreviewAllThemes
+import net.ankio.theme.ThemePreviewConfig
+import net.ankio.theme.ThemePreviewParameterProvider
 
 /**
  * 引导流程的顶层 Screen。
@@ -87,8 +87,17 @@ fun IntroScreen(
                 onNext = { vm.navigateTo(IntroPage.KEEP) }
             )
 
-            IntroPage.KEEP -> PlaceholderPage("Keep Alive")
-            IntroPage.APP -> PlaceholderPage("App Selection")
+            IntroPage.KEEP -> KeepScreen(
+                vm = vm,
+                onBack = { vm.navigateTo(IntroPage.PERMISSION) },
+                onNext = { vm.navigateTo(IntroPage.APP) }
+            )
+
+            IntroPage.APP -> AppScreen(
+                vm = vm,
+                onBack = { vm.navigateTo(IntroPage.KEEP) },
+                onNext = { vm.navigateTo(IntroPage.FEATURE) }
+            )
             IntroPage.FEATURE -> PlaceholderPage("Features")
             IntroPage.SYNC -> PlaceholderPage("Sync")
             IntroPage.AI -> PlaceholderPage("AI Settings")
@@ -103,14 +112,11 @@ private fun PlaceholderPage(name: String) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MiuixTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.systemBars),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = name,
-            color = MiuixTheme.colorScheme.onBackground
-        )
+        Text(text = name, color = MaterialTheme.colorScheme.onBackground)
     }
 }
 
