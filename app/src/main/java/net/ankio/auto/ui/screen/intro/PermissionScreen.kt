@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemePrimaryButton
@@ -259,7 +258,7 @@ fun PermissionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(AnkioTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(24.dp)
     ) {
@@ -267,13 +266,13 @@ fun PermissionScreen(
         ThemeText(
             text = stringResource(R.string.auth_title),
             style = AnkioTheme.textStyles.title1,
-            color = MaterialTheme.colorScheme.onBackground
+            color = AnkioTheme.colorScheme.onBackground
         )
         Spacer(Modifier.height(8.dp))
         ThemeText(
             text = stringResource(R.string.auth_subtitle),
             style = AnkioTheme.textStyles.body1,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+            color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
         )
         Spacer(Modifier.height(24.dp))
 
@@ -292,9 +291,9 @@ fun PermissionScreen(
                 }
 
                 val (stateIcon, stateTint) = when (states[i]) {
-                    PermState.GRANTED -> Icons.Filled.CheckCircle to MaterialTheme.colorScheme.primary
-                    PermState.MISSING_REQUIRED -> Icons.Filled.Error to MaterialTheme.colorScheme.error
-                    PermState.MISSING_OPTIONAL -> Icons.Filled.Warning to MaterialTheme.colorScheme.primary
+                    PermState.GRANTED -> Icons.Filled.CheckCircle to AnkioTheme.colorScheme.primary
+                    PermState.MISSING_REQUIRED -> Icons.Filled.Error to AnkioTheme.colorScheme.error
+                    PermState.MISSING_OPTIONAL -> Icons.Filled.Warning to AnkioTheme.colorScheme.primary
                 }
 
                 ExpandableCard(
@@ -322,7 +321,7 @@ fun PermissionScreen(
                     ThemeText(
                         text = stringResource(perm.descRes),
                         style = AnkioTheme.textStyles.body1,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                        color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 }
@@ -339,13 +338,13 @@ fun PermissionScreen(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onSurface
+                    tint = AnkioTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.width(8.dp))
                 ThemeText(
                     text = stringResource(R.string.action_back),
                     style = AnkioTheme.textStyles.button,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = AnkioTheme.colorScheme.onSurface
                 )
             }
             Spacer(Modifier.width(8.dp))
@@ -356,14 +355,14 @@ fun PermissionScreen(
                 ThemeText(
                     text = stringResource(R.string.action_next),
                     style = AnkioTheme.textStyles.button,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = AnkioTheme.colorScheme.onPrimary
                 )
                 Spacer(Modifier.width(8.dp))
                 ThemeIcon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onPrimary
+                    tint = AnkioTheme.colorScheme.onPrimary
                 )
             }
         }
@@ -435,20 +434,20 @@ private fun PermissionScreenPreview(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(AnkioTheme.colorScheme.background)
                 .windowInsetsPadding(WindowInsets.systemBars)
                 .padding(24.dp)
         ) {
             ThemeText(
                 text = stringResource(R.string.auth_title),
                 style = AnkioTheme.textStyles.title1,
-                color = MaterialTheme.colorScheme.onBackground
+                color = AnkioTheme.colorScheme.onBackground
             )
             Spacer(Modifier.height(8.dp))
             ThemeText(
                 text = stringResource(R.string.auth_subtitle),
                 style = AnkioTheme.textStyles.body1,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+                color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
             )
             Spacer(Modifier.height(24.dp))
 
@@ -462,9 +461,9 @@ private fun PermissionScreenPreview(
                     val title = if (perm.isRequired) stringResource(perm.titleRes)
                     else "${stringResource(perm.titleRes)}（$optionalLabel）"
                     val (stateIcon, stateTint) = when (sampleStates[i]) {
-                        PermState.GRANTED -> Icons.Filled.CheckCircle to MaterialTheme.colorScheme.primary
-                        PermState.MISSING_REQUIRED -> Icons.Filled.Error to MaterialTheme.colorScheme.error
-                        PermState.MISSING_OPTIONAL -> Icons.Filled.Warning to MaterialTheme.colorScheme.primary
+                        PermState.GRANTED -> Icons.Filled.CheckCircle to AnkioTheme.colorScheme.primary
+                        PermState.MISSING_REQUIRED -> Icons.Filled.Error to AnkioTheme.colorScheme.error
+                        PermState.MISSING_OPTIONAL -> Icons.Filled.Warning to AnkioTheme.colorScheme.primary
                     }
                     ExpandableCard(
                         iconVector = perm.iconVector,
@@ -484,7 +483,7 @@ private fun PermissionScreenPreview(
                         ThemeText(
                             text = stringResource(perm.descRes),
                             style = AnkioTheme.textStyles.body1,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                            color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                             modifier = Modifier.padding(top = 12.dp)
                         )
                     }
@@ -499,13 +498,13 @@ private fun PermissionScreenPreview(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = AnkioTheme.colorScheme.onSurface
                     )
                     Spacer(Modifier.width(8.dp))
                     ThemeText(
                         text = stringResource(R.string.action_back),
                         style = AnkioTheme.textStyles.button,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = AnkioTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -513,14 +512,14 @@ private fun PermissionScreenPreview(
                     ThemeText(
                         text = stringResource(R.string.action_next),
                         style = AnkioTheme.textStyles.button,
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = AnkioTheme.colorScheme.onPrimary
                     )
                     Spacer(Modifier.width(8.dp))
                     ThemeIcon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onPrimary
+                        tint = AnkioTheme.colorScheme.onPrimary
                     )
                 }
             }
