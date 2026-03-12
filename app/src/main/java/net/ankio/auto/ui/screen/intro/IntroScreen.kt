@@ -71,35 +71,45 @@ fun IntroScreen(
         label = "IntroPageTransition"
     ) { page ->
         when (page) {
-            IntroPage.HOME -> HomeScreen(
+            IntroPage.HOME -> net.ankio.auto.ui.screen.intro.home.HomeScreen(
                 onStart = { vm.navigateTo(IntroPage.MODE) }
             )
 
-            IntroPage.MODE -> ModeScreen(
+            IntroPage.MODE -> net.ankio.auto.ui.screen.intro.mode.ModeScreen(
                 vm = vm,
                 onBack = { vm.navigateTo(IntroPage.HOME) },
                 onNext = { vm.navigateTo(IntroPage.PERMISSION) }
             )
 
-            IntroPage.PERMISSION -> PermissionScreen(
+            IntroPage.PERMISSION -> net.ankio.auto.ui.screen.intro.permission.PermissionScreen(
                 vm = vm,
                 onBack = { vm.navigateTo(IntroPage.MODE) },
                 onNext = { vm.navigateTo(IntroPage.KEEP) }
             )
 
-            IntroPage.KEEP -> KeepScreen(
+            IntroPage.KEEP -> net.ankio.auto.ui.screen.intro.keep.KeepScreen(
                 vm = vm,
                 onBack = { vm.navigateTo(IntroPage.PERMISSION) },
                 onNext = { vm.navigateTo(IntroPage.APP) }
             )
 
-            IntroPage.APP -> AppScreen(
+            IntroPage.APP -> net.ankio.auto.ui.screen.intro.app.AppScreen(
                 vm = vm,
                 onBack = { vm.navigateTo(IntroPage.KEEP) },
                 onNext = { vm.navigateTo(IntroPage.FEATURE) }
             )
-            IntroPage.FEATURE -> PlaceholderPage("Features")
-            IntroPage.SYNC -> PlaceholderPage("Sync")
+
+            IntroPage.FEATURE -> net.ankio.auto.ui.screen.intro.feature.FeatureScreen(
+                vm = vm,
+                onBack = { vm.navigateTo(IntroPage.APP) },
+                onNext = { vm.navigateTo(IntroPage.SYNC) }
+            )
+
+            IntroPage.SYNC -> net.ankio.auto.ui.screen.intro.sync.SyncScreen(
+                vm = vm,
+                onBack = { vm.navigateTo(IntroPage.FEATURE) },
+                onNext = { vm.navigateTo(IntroPage.AI) }
+            )
             IntroPage.AI -> PlaceholderPage("AI Settings")
             IntroPage.SUCCESS -> PlaceholderPage("Success")
         }
