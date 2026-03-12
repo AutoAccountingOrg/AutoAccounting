@@ -24,6 +24,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
@@ -34,10 +38,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
+import net.ankio.theme.AnkioTheme
+import net.ankio.theme.compat.ThemeIcon
+import net.ankio.theme.compat.ThemePrimaryButton
+import net.ankio.theme.compat.ThemeText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -52,11 +56,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import net.ankio.auto.R
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import net.ankio.auto.ui.theme.PreviewAll
-import net.ankio.auto.ui.theme.PreviewAllThemes
-import net.ankio.auto.ui.theme.ThemePreviewConfig
-import net.ankio.auto.ui.theme.ThemePreviewParameterProvider
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import net.ankio.theme.PreviewAll
+import net.ankio.theme.PreviewAllThemes
+import net.ankio.theme.ThemePreviewConfig
+import net.ankio.theme.ThemePreviewParameterProvider
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
@@ -91,8 +94,8 @@ fun HomeScreen(onStart: () -> Unit) {
         label = "breathingProgress"
     )
 
-    /* 渐变色取自 Miuix 主题，避免硬编码白/黑 */
-    val colors = MiuixTheme.colorScheme
+    /* 渐变色取自主题，避免硬编码白/黑 */
+    val colors = AnkioTheme.colorScheme
     val primaryContainer = colors.primaryContainer.toArgb()
     val secondaryContainer = colors.secondaryContainer.toArgb()
     val lightColor =
@@ -143,40 +146,38 @@ fun HomeScreen(onStart: () -> Unit) {
                     .clip(RoundedCornerShape(24.dp))
             )
             Spacer(Modifier.height(20.dp))
-            Text(
+            ThemeText(
                 text = stringResource(R.string.intro_title),
-                style = MiuixTheme.textStyles.title1,
-                color = MiuixTheme.colorScheme.onBackground
+                style = AnkioTheme.textStyles.title1,
+                color = colors.onBackground
             )
             Spacer(Modifier.height(4.dp))
-            Text(
+            ThemeText(
                 text = stringResource(R.string.intro_subtitle),
-                style = MiuixTheme.textStyles.body1,
-                color = MiuixTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                style = AnkioTheme.textStyles.body1,
+                color = colors.onBackground.copy(alpha = 0.7f)
             )
         }
 
         /* ── 底部"开始"按钮 ── */
-        Button(
+        ThemePrimaryButton(
             onClick = onStart,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(0.7f)
-                .padding(bottom = 32.dp),
-
-            colors = ButtonDefaults.buttonColorsPrimary()
+                .padding(bottom = 32.dp)
         ) {
-            Text(
+            ThemeText(
                 stringResource(R.string.get_started),
-                color = MiuixTheme.colorScheme.onPrimary,
+                AnkioTheme.textStyles.body1,
+                colors.onPrimary
             )
             Spacer(Modifier.width(8.dp))
-            Icon(
-                painterResource(R.drawable.ic_arrow_forward_24),
+            ThemeIcon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MiuixTheme.colorScheme.onPrimary
-
+                tint = colors.onPrimary
             )
         }
     }
