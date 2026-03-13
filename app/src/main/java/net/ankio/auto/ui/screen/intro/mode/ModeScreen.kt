@@ -99,7 +99,6 @@ private val modeItems = listOf(
  */
 @Composable
 fun ModeScreen(
-    vm: net.ankio.auto.ui.screen.intro.IntroViewModel,
     onBack: () -> Unit,
     onNext: () -> Unit,
     modeVm: ModeViewModel = viewModel()
@@ -107,7 +106,7 @@ fun ModeScreen(
     val selectedIndex by modeVm.selectedIndexState
 
     ModeScreenContent(
-        selectedIndex = selectedIndex,
+        selectedIndex = modeVm.selectedIndexState.value,
         onSelect = { modeVm.selectMode(it) },
         onBack = onBack,
         onNext = onNext
@@ -126,7 +125,6 @@ private fun ModeScreenContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(24.dp)
     ) {

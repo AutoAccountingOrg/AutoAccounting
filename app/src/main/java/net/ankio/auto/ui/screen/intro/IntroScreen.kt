@@ -33,6 +33,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.storage.Logger
+import net.ankio.auto.ui.screen.intro.ai.AiScreen
+import net.ankio.auto.ui.screen.intro.app.AppScreen
+import net.ankio.auto.ui.screen.intro.feature.FeatureScreen
+import net.ankio.auto.ui.screen.intro.home.HomeScreen
+import net.ankio.auto.ui.screen.intro.keep.KeepScreen
+import net.ankio.auto.ui.screen.intro.mode.ModeScreen
+import net.ankio.auto.ui.screen.intro.permission.PermissionScreen
+import net.ankio.auto.ui.screen.intro.sync.SyncScreen
 import net.ankio.theme.PreviewAll
 import net.ankio.theme.PreviewAllThemes
 import net.ankio.theme.ThemePreviewConfig
@@ -56,8 +64,6 @@ fun IntroScreen(
         return
     }
 
-    Logger.d("vm.currentPage: ${vm.currentPage}")
-
     AnimatedContent(
         targetState = vm.currentPage,
         transitionSpec = {
@@ -71,46 +77,50 @@ fun IntroScreen(
         label = "IntroPageTransition"
     ) { page ->
         when (page) {
-            IntroPage.HOME -> net.ankio.auto.ui.screen.intro.home.HomeScreen(
+            IntroPage.HOME -> HomeScreen(
                 onStart = { vm.navigateTo(IntroPage.MODE) }
             )
 
-            IntroPage.MODE -> net.ankio.auto.ui.screen.intro.mode.ModeScreen(
-                vm = vm,
+            IntroPage.MODE -> ModeScreen(
                 onBack = { vm.navigateTo(IntroPage.HOME) },
                 onNext = { vm.navigateTo(IntroPage.PERMISSION) }
             )
 
-            IntroPage.PERMISSION -> net.ankio.auto.ui.screen.intro.permission.PermissionScreen(
+            IntroPage.PERMISSION -> PermissionScreen(
                 vm = vm,
                 onBack = { vm.navigateTo(IntroPage.MODE) },
                 onNext = { vm.navigateTo(IntroPage.KEEP) }
             )
 
-            IntroPage.KEEP -> net.ankio.auto.ui.screen.intro.keep.KeepScreen(
+            IntroPage.KEEP -> KeepScreen(
                 vm = vm,
                 onBack = { vm.navigateTo(IntroPage.PERMISSION) },
                 onNext = { vm.navigateTo(IntroPage.APP) }
             )
 
-            IntroPage.APP -> net.ankio.auto.ui.screen.intro.app.AppScreen(
+            IntroPage.APP -> AppScreen(
                 vm = vm,
                 onBack = { vm.navigateTo(IntroPage.KEEP) },
                 onNext = { vm.navigateTo(IntroPage.FEATURE) }
             )
 
-            IntroPage.FEATURE -> net.ankio.auto.ui.screen.intro.feature.FeatureScreen(
+            IntroPage.FEATURE -> FeatureScreen(
                 vm = vm,
                 onBack = { vm.navigateTo(IntroPage.APP) },
                 onNext = { vm.navigateTo(IntroPage.SYNC) }
             )
 
-            IntroPage.SYNC -> net.ankio.auto.ui.screen.intro.sync.SyncScreen(
+            IntroPage.SYNC -> SyncScreen(
                 vm = vm,
                 onBack = { vm.navigateTo(IntroPage.FEATURE) },
                 onNext = { vm.navigateTo(IntroPage.AI) }
             )
-            IntroPage.AI -> PlaceholderPage("AI Settings")
+
+            IntroPage.AI -> AiScreen(
+                vm = vm,
+                onBack = { vm.navigateTo(IntroPage.AI) },
+                onNext = { vm.navigateTo(IntroPage.SUCCESS) }
+            )
             IntroPage.SUCCESS -> PlaceholderPage("Success")
         }
     }

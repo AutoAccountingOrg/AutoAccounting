@@ -20,6 +20,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,8 +28,13 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.CompositionLocalProvider
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.theme.AutoTheme
+import net.ankio.theme.AnkioTheme
+import net.ankio.theme.LocalUiMode
+import net.ankio.theme.UiMode
+import net.ankio.theme.AutoTheme
+import net.ankio.theme.ThemeSettings
 
 /**
  * Compose 体系的基础 Activity，完全不依赖 XML 主题。
@@ -46,9 +52,16 @@ abstract class BaseComposeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            AutoTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    Content()
+            CompositionLocalProvider(
+                LocalUiMode provides UiMode.fromValue(ThemeSettings.uiMode),
+            ) {
+                AutoTheme {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = AnkioTheme.colorScheme.surface,
+                    ) {
+                        Content()
+                    }
                 }
             }
         }
