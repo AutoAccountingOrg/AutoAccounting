@@ -52,7 +52,8 @@ fun ThemeSlider(
             enabled = enabled,
             valueRange = valueRange,
             steps = steps,
-            onValueChangeFinished = onValueChangeFinished
+            onValueChangeFinished = onValueChangeFinished,
+            showKeyPoints = true
         )
     }
 }

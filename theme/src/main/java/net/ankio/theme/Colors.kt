@@ -22,16 +22,26 @@ import com.google.android.material.color.utilities.Hct
 import com.google.android.material.color.utilities.SchemeTonalSpot
 
 /**
- * 额外业务色。
- * 不属于标准 Material 3 token，但业务层会直接使用。
+ * 单类语义色的 text（主色/文字）与 bg（背景色）配对。
+ * text 用于图标、文字；bg 用于容器、高亮背景。
+ */
+@Immutable
+data class SemanticColorPair(
+    val text: Color,
+    val bg: Color,
+)
+
+/**
+ * 五类语义色：信息、警告、错误、成功、调试。
+ * 不属于标准 Material 3 token，业务层通过 [AutoThemeTokens.extraColors] 或 [AnkioTheme.colorScheme] 使用。
  */
 @Immutable
 data class AppExtraColors(
-    val info: Color,
-    val danger: Color,
-    val success: Color,
-    val dangerBackground: Color,
-    val successBackground: Color
+    val info: SemanticColorPair,
+    val warning: SemanticColorPair,
+    val error: SemanticColorPair,
+    val success: SemanticColorPair,
+    val debug: SemanticColorPair,
 )
 
 /**
@@ -122,23 +132,53 @@ fun colorSchemeFromSeed(seedColor: Int, darkTheme: Boolean): ColorScheme {
     )
 }
 
-/** 返回业务扩展色 */
+/** 返回业务扩展色，根据深浅模式提供适配的 text/bg 配色 */
 fun appExtraColors(darkTheme: Boolean): AppExtraColors {
     return if (darkTheme) {
         AppExtraColors(
-            info = Color(0xFF3B71CA),
-            danger = Color(0xFFDC4C64),
-            success = Color(0xFF14A44D),
-            dangerBackground = Color(0x26DC4C64),
-            successBackground = Color(0x2614A44D)
+            info = SemanticColorPair(
+                text = Color(0xFF64B5F6),
+                bg = Color(0x3364B5F6),
+            ),
+            warning = SemanticColorPair(
+                text = Color(0xFFFFB74D),
+                bg = Color(0x33FFB74D),
+            ),
+            error = SemanticColorPair(
+                text = Color(0xFFEF5350),
+                bg = Color(0x33EF5350),
+            ),
+            success = SemanticColorPair(
+                text = Color(0xFF66BB6A),
+                bg = Color(0x3366BB6A),
+            ),
+            debug = SemanticColorPair(
+                text = Color(0xFFB0BEC5),
+                bg = Color(0x33B0BEC5),
+            ),
         )
     } else {
         AppExtraColors(
-            info = Color(0xFF155FDA),
-            danger = Color(0xFFE52544),
-            success = Color(0xFF189D4C),
-            dangerBackground = Color(0x1AE52544),
-            successBackground = Color(0x1A189D4C)
+            info = SemanticColorPair(
+                text = Color(0xFF1976D2),
+                bg = Color(0x1F1976D2),
+            ),
+            warning = SemanticColorPair(
+                text = Color(0xFFF57C00),
+                bg = Color(0x1FF57C00),
+            ),
+            error = SemanticColorPair(
+                text = Color(0xFFC62828),
+                bg = Color(0x1FC62828),
+            ),
+            success = SemanticColorPair(
+                text = Color(0xFF2E7D32),
+                bg = Color(0x1F2E7D32),
+            ),
+            debug = SemanticColorPair(
+                text = Color(0xFF6C757D),
+                bg = Color(0x1F6C757D),
+            ),
         )
     }
 }

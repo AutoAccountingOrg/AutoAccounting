@@ -17,6 +17,7 @@ package net.ankio.theme.compat
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -60,7 +61,7 @@ fun ThemeSecondaryButton(
     content: @Composable RowScope.() -> Unit
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> OutlinedButton(
+        UiMode.Material -> FilledTonalButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,

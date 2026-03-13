@@ -187,7 +187,7 @@ private fun MaterialAutoTheme(
     )
 }
 
-/** Compose 侧扩展色访问器，用法：AutoThemeTokens.extraColors.danger */
+/** Compose 侧扩展色访问器，用法：AutoThemeTokens.extraColors.error.text */
 @Stable
 object AutoThemeTokens {
     val extraColors: AppExtraColors

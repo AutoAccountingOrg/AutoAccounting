@@ -19,6 +19,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
+import net.ankio.theme.AppExtraColors
 import top.yukonga.miuix.kmp.theme.Colors as MiuixColors
 
 /**
@@ -32,6 +33,8 @@ import top.yukonga.miuix.kmp.theme.Colors as MiuixColors
 @Stable
 @Immutable
 data class ThemeColorScheme(
+    /** 语义色：info/warning/error/success，每类含 text 与 bg */
+    val semantic: AppExtraColors,
     val primary: Color,
     val onPrimary: Color,
     val primaryContainer: Color,
@@ -62,8 +65,10 @@ data class ThemeColorScheme(
     val outlineVariant: Color,
 ) {
     companion object {
-        /** Material ColorScheme 转 ThemeColorScheme，一比一透传 */
-        fun fromMaterial(scheme: ColorScheme): ThemeColorScheme = ThemeColorScheme(
+        /** Material ColorScheme 转 ThemeColorScheme，透传并注入语义色 */
+        fun fromMaterial(scheme: ColorScheme, semantic: AppExtraColors): ThemeColorScheme =
+            ThemeColorScheme(
+                semantic = semantic,
             primary = scheme.primary,
             onPrimary = scheme.onPrimary,
             primaryContainer = scheme.primaryContainer,
@@ -96,7 +101,9 @@ data class ThemeColorScheme(
         )
 
         /** Miuix Colors 转 ThemeColorScheme，缺失项按语义映射 */
-        fun fromMiuix(c: MiuixColors): ThemeColorScheme = ThemeColorScheme(
+        fun fromMiuix(c: MiuixColors, semantic: AppExtraColors): ThemeColorScheme =
+            ThemeColorScheme(
+                semantic = semantic,
             primary = c.primary,
             onPrimary = c.onPrimary,
             primaryContainer = c.primaryContainer,

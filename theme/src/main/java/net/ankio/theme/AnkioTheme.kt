@@ -29,9 +29,16 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 object AnkioTheme {
     val colorScheme: ThemeColorScheme
         @Composable @ReadOnlyComposable
-        get() = when (LocalUiMode.current) {
-            UiMode.Material -> ThemeColorScheme.fromMaterial(MaterialTheme.colorScheme)
-            UiMode.Miuix -> ThemeColorScheme.fromMiuix(MiuixTheme.colorScheme)
+        get() {
+            val semantic = AutoThemeTokens.extraColors
+            return when (LocalUiMode.current) {
+                UiMode.Material -> ThemeColorScheme.fromMaterial(
+                    MaterialTheme.colorScheme,
+                    semantic
+                )
+
+                UiMode.Miuix -> ThemeColorScheme.fromMiuix(MiuixTheme.colorScheme, semantic)
+            }
         }
 
     val textStyles: ThemeTextStyles
