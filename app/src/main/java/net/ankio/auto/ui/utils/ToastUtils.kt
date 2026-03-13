@@ -16,74 +16,40 @@
 package net.ankio.auto.ui.utils
 
 import android.app.Application
-import android.content.Context
 import android.view.Gravity
-import android.view.View
-import com.hjq.toast.ToastParams
-import com.hjq.toast.Toaster
-import com.hjq.toast.style.CustomToastStyle
-import net.ankio.auto.R
 import net.ankio.auto.autoApp
 import net.ankio.auto.utils.PrefManager
-import net.ankio.auto.utils.ThemeUtils
+import net.ankio.theme.toast.ThemeToast
 
-
+/** Toast 工具，委托给 ThemeToast，支持 PrefManager 位置配置 */
 object ToastUtils {
 
-    class CustomToastStyleAnkio(id: Int, gravity: Int) :
-        CustomToastStyle(id, gravity, 0, 200, 0f, 0f) {
-        override fun createView(context: Context?): View {
-            return super.createView(ThemeUtils.themedCtx(context!!))
-        }
-    }
-
     fun init(application: Application) {
-        Toaster.init(application)
+        ThemeToast.init(application)
     }
 
-    fun info(int: Int) {
-        info(autoApp.getString(int))
-    }
-
-    fun error(int: Int) {
-        error(autoApp.getString(int))
-    }
-
-    fun warn(int: Int) {
-        warn(autoApp.getString(int))
-    }
-
-
-    fun position(): Int {
-        return when (PrefManager.toastPosition) {
-            "top" -> Gravity.TOP
-            "center" -> Gravity.CENTER
-            "bottom" -> Gravity.BOTTOM
-            else -> Gravity.BOTTOM
-        }
-    }
+    fun info(resId: Int) = info(autoApp.getString(resId))
+    fun error(resId: Int) = error(autoApp.getString(resId))
+    fun warn(resId: Int) = warn(autoApp.getString(resId))
 
     fun info(msg: String) {
-        Toaster.show(ToastParams().apply {
-            text = msg
-            style = CustomToastStyleAnkio(R.layout.toast_info, position())
-
-        })
+        ThemeToast.show(msg, ThemeToast.Style.Info, config())
     }
 
     fun warn(msg: String) {
-        Toaster.show(ToastParams().apply {
-            text = msg
-            style = CustomToastStyleAnkio(R.layout.toast_warn, position())
-            
-        })
+        ThemeToast.show(msg, ThemeToast.Style.Warning, config())
     }
 
     fun error(msg: String) {
-        Toaster.show(ToastParams().apply {
-            text = msg
-            style = CustomToastStyleAnkio(R.layout.toast_error, position())
-
-        })
+        ThemeToast.show(msg, ThemeToast.Style.Error, config())
     }
+
+    /** 供 RepeatToast 等使用，返回 Gravity 值 */
+    fun position(): Int = when (PrefManager.toastPosition) {
+        "top" -> Gravity.TOP
+        "center" -> Gravity.CENTER
+        else -> Gravity.BOTTOM
+    }
+
+    private fun config() = ThemeToast.Config.fromPosition(PrefManager.toastPosition)
 }
