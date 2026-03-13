@@ -19,6 +19,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import net.ankio.theme.AppExtraColors
 import top.yukonga.miuix.kmp.theme.Colors as MiuixColors
 
@@ -91,10 +92,10 @@ data class ThemeColorScheme(
             onSurface = scheme.onSurface,
             surfaceVariant = scheme.surfaceVariant,
             onSurfaceVariant = scheme.onSurfaceVariant,
-            // surfaceContainer* 在部分 Material 版本中不存在，用 surface/surfaceVariant 回退
-            surfaceContainer = scheme.surface,
-            surfaceContainerLow = scheme.surface,
-            surfaceContainerHigh = scheme.surfaceVariant,
+                // surfaceContainer* 在部分 Material 版本中不存在，用 lerp 在 surface 与 surfaceVariant 间插值生成明度层级（MD3 做法）
+                surfaceContainer = lerp(scheme.surface, scheme.surfaceVariant, 0.5f),
+                surfaceContainerLow = lerp(scheme.surface, scheme.surfaceVariant, 0.25f),
+                surfaceContainerHigh = lerp(scheme.surface, scheme.surfaceVariant, 0.75f),
             surfaceContainerHighest = scheme.surfaceVariant,
             outline = scheme.outline,
             outlineVariant = scheme.outlineVariant,
@@ -127,7 +128,11 @@ data class ThemeColorScheme(
             surfaceVariant = c.surfaceVariant,
             onSurfaceVariant = c.onSurfaceContainerVariant, // Miuix 无 onSurfaceVariant
             surfaceContainer = c.surfaceContainer,
-            surfaceContainerLow = c.surfaceContainer, // Miuix 无 surfaceContainerLow
+                surfaceContainerLow = lerp(
+                    c.surface,
+                    c.surfaceContainer,
+                    0.5f
+                ), // Miuix 无 surfaceContainerLow，插值生成
             surfaceContainerHigh = c.surfaceContainerHigh,
             surfaceContainerHighest = c.surfaceContainerHighest,
             outline = c.outline,
