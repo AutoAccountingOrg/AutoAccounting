@@ -357,6 +357,8 @@
     <string name="setting_ai_feature_available_summary">AI 功能总开关，关闭后将禁用识别与分析</string>
     <string name="setting_category_ai_config">AI 配置</string>
     <string name="ai_test_connection">测试连接</string>
+    <string name="ai_test_text">测试文本能力</string>
+    <string name="ai_test_vision">测试视觉能力</string>
     <string name="ai_test_result">测试结果</string>
     <string name="ai_test_success_message">AI 连接成功！模型工作正常。</string>
     <string name="ai_test_failed_message">AI 连接失败：%s</string>
@@ -501,6 +503,9 @@
 </string>
 
     <string name="perm_xposed_tip">打开 LSPosed 管理器，启用模块，然后返回此处。</string>
+    <string name="perm_xposed_reboot_title">重启手机以启动后台服务</string>
+    <string name="perm_xposed_reboot_desc">Xposed 模块在开机时加载。在 LSPosed 中启用模块后，请重启设备以激活后台服务。</string>
+    <string name="perm_xposed_reboot_tip">请重启手机后返回此处继续。</string>
     <string name="keepalive_title">保持自动记账运行</string>
     <string name="keepalive_subtitle">
         为确保持续后台运行，请配置这些设置：
@@ -559,6 +564,7 @@
     <string name="sync_subtitle">自动记账需要访问目标应用的分类、资产和账本才能正确记录交易。</string>
     <string name="action_sync">开始同步</string>
     <string name="sync_state_not">数据尚未同步</string>
+    <string name="sync_not_supported">在 %1$s + %2$s 的情况下不支持资产同步。请在自动记账中手动创建资产、分类、账本等数据。</string>
 
     <!-- Page title & subtitle -->
     <string name="title_feature_select">选择您需要的功能</string>
@@ -622,6 +628,20 @@
     <string name="keepalive_notification_desc">允许应用发送通知以保持前台服务运行。</string>
 
     <string name="settings_theme">主题</string>
+    <string name="settings_color_mode">颜色模式</string>
+    <string name="color_mode_system_miui">跟随系统（MIUI）</string>
+    <string name="color_mode_light_miui">浅色（MIUI）</string>
+    <string name="color_mode_dark_miui">深色（MIUI）</string>
+    <string name="color_mode_system_monet">跟随系统（Monet）</string>
+    <string name="color_mode_light_monet">浅色（Monet）</string>
+    <string name="color_mode_dark_monet">深色（Monet）</string>
+    <string name="color_mode_dark_amoled">深色（AMOLED）</string>
+    <string name="settings_ui_mode">界面风格</string>
+    <string name="settings_ui_mode_summary">Miuix（澎湃风格）或 Material Design</string>
+    <string name="settings_ui_mode_miuix">Miuix</string>
+    <string name="settings_ui_mode_material">Material</string>
+    <string name="settings_miuix_monet">Miuix 动态色</string>
+    <string name="settings_miuix_monet_summary">Miuix 模式下启用动态色（MIUI 设备可能冲突）</string>
     <string name="settings_system_theme_color">系统主题颜色</string>
     <string name="settings_theme_color">主题颜色</string>
     <string name="dark_theme">深色主题</string>
@@ -1026,6 +1046,7 @@
     <string name="setting_category_bill_display">账单显示</string>
     <string name="setting_category_category_asset">分类与资产</string>
     <string name="setting_category_appearance">外观</string>
+    <string name="setting_category_general">通用</string>
     <string name="setting_category_backup_sync">备份与同步</string>
     <string name="setting_category_about">关于</string>
     <string name="setting_local_backup_path">本地备份路径</string>
@@ -1079,8 +1100,11 @@
     <string name="setting_title_data_management">数据管理</string>
     <string name="setting_desc_data_management">自动备份 · 本地备份 · WebDAV备份</string>
 
+    <string name="setting_title_appearance">外观设置</string>
+    <string name="setting_desc_appearance">UI风格 · 颜色模式 · 主题色</string>
+
     <string name="setting_title_system">系统设置</string>
-    <string name="setting_desc_system">外观设置 · 更新设置 · 高级功能</string>
+    <string name="setting_desc_system">更新设置 · 高级功能</string>
 
     <string name="setting_title_about">关于应用</string>
     <string name="setting_desc_about">应用信息 · 交流社区 · 作者信息</string>

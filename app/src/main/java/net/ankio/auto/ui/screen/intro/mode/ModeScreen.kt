@@ -43,12 +43,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.R
 import net.ankio.auto.constant.WorkMode
+import net.ankio.auto.service.CoreService
 import net.ankio.auto.ui.components.CardGroupSpacer
 import net.ankio.auto.ui.components.ExpandableCard
 import net.ankio.auto.ui.components.cardPosition
@@ -103,11 +105,14 @@ fun ModeScreen(
     onNext: () -> Unit,
     modeVm: ModeViewModel = viewModel()
 ) {
-    val selectedIndex by modeVm.selectedIndexState
-
+    val context = LocalContext.current
     ModeScreenContent(
-        selectedIndex = modeVm.selectedIndexState.value,
-        onSelect = { modeVm.selectMode(it) },
+        selectedIndex = modeVm.selectedIndexState.intValue,
+        onSelect = {
+            modeVm.selectMode(it)
+            // 切换模式时立即停止后台服务，避免旧模式服务继续运行
+            CoreService.stop(context)
+        },
         onBack = onBack,
         onNext = onNext
     )

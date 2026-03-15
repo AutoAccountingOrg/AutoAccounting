@@ -371,6 +371,8 @@
     <string name="setting_ai_feature_available_summary">Master switch for AI recognition and analysis</string>
     <string name="setting_category_ai_config">AI Configuration</string>
     <string name="ai_test_connection">Test Connection</string>
+    <string name="ai_test_text">Test Text</string>
+    <string name="ai_test_vision">Test Vision</string>
     <string name="ai_test_result">Test Result</string>
     <string name="ai_test_success_message">AI connection successful! The model is working properly.</string>
     <string name="ai_test_failed_message">AI connection failed: %s</string>
@@ -527,6 +529,9 @@
 </string>
 
     <string name="perm_xposed_tip">Open LSPosed Manager, enable the module, and then return here.</string>
+    <string name="perm_xposed_reboot_title">Restart to Start Background Service</string>
+    <string name="perm_xposed_reboot_desc">Xposed modules load at boot. After enabling the module in LSPosed, restart your device to activate the background service.</string>
+    <string name="perm_xposed_reboot_tip">Please restart your device and return here to continue.</string>
     <string name="keepalive_title">Keep Auto Accounting Running</string>
     <string name="keepalive_subtitle">
         To ensure continuous background operation, please configure these settings:
@@ -590,7 +595,7 @@
     <string name="sync_subtitle">AutoAccounting needs access to the target app\'s categories, assets, and ledgers in order to record transactions correctly.</string>
     <string name="action_sync">Start Sync</string>
     <string name="sync_state_not">Data not yet synced</string>
-
+    <string name="sync_not_supported">Asset sync is not supported with %1$s + %2$s. Please manually create assets, categories, ledgers, etc. in Auto Accounting.</string>
 
     <!-- Page title & subtitle -->
     <string name="title_feature_select">Select the features you need</string>
@@ -669,6 +674,20 @@
 
 
     <string name="settings_theme">Theme</string>
+    <string name="settings_color_mode">Color Mode</string>
+    <string name="color_mode_system_miui">Follow System (MIUI)</string>
+    <string name="color_mode_light_miui">Light (MIUI)</string>
+    <string name="color_mode_dark_miui">Dark (MIUI)</string>
+    <string name="color_mode_system_monet">Follow System (Monet)</string>
+    <string name="color_mode_light_monet">Light (Monet)</string>
+    <string name="color_mode_dark_monet">Dark (Monet)</string>
+    <string name="color_mode_dark_amoled">Dark (AMOLED)</string>
+    <string name="settings_ui_mode">UI Style</string>
+    <string name="settings_ui_mode_summary">Miuix (HyperOS) or Material Design</string>
+    <string name="settings_ui_mode_miuix">Miuix</string>
+    <string name="settings_ui_mode_material">Material</string>
+    <string name="settings_miuix_monet">Miuix Monet</string>
+    <string name="settings_miuix_monet_summary">Enable dynamic color in Miuix mode (MIUI devices may conflict)</string>
     <string name="settings_system_theme_color">System Theme Color</string>
     <string name="settings_theme_color">Theme Color</string>
     <string name="dark_theme">Dark Theme</string>
@@ -963,6 +982,7 @@
     <string name="setting_category_bill_display">Bill Display</string>
     <string name="setting_category_category_asset">Categories &amp; Assets</string>
     <string name="setting_category_appearance">Appearance</string>
+    <string name="setting_category_general">General</string>
     <string name="setting_category_backup_sync">Backup &amp; Sync</string>
     <string name="setting_category_about">About</string>
 
@@ -1087,8 +1107,11 @@
     <string name="setting_title_data_management">Data Management</string>
     <string name="setting_desc_data_management">Auto Backup · Local Backup · WebDAV Backup</string>
 
+    <string name="setting_title_appearance">Appearance</string>
+    <string name="setting_desc_appearance">UI Style · Color Mode · Theme Color</string>
+
     <string name="setting_title_system">System Settings</string>
-    <string name="setting_desc_system">Appearance · Update Settings · Advanced Features</string>
+    <string name="setting_desc_system">Update Settings · Advanced Features</string>
 
     <string name="setting_title_about">About App</string>
     <string name="setting_desc_about">App Info · Community · Author Info</string>
