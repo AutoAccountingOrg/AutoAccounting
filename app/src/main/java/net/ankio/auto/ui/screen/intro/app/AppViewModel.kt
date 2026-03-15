@@ -15,19 +15,21 @@
 
 package net.ankio.auto.ui.screen.intro.app
 
+import android.content.Context
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.lifecycle.ViewModel
 import net.ankio.auto.adapter.AppAdapterManager
 import net.ankio.auto.adapter.IAppAdapter
+import net.ankio.auto.utils.CustomTabsHelper
 import net.ankio.auto.utils.PrefManager
+import net.ankio.auto.utils.isAppInstalled
+import androidx.core.net.toUri
 
-/** 记账应用选择页 ViewModel */
+/** 记账应用选择页 ViewModel：应用列表、选择、点击打开链接均由 VM 处理 */
 class AppViewModel : ViewModel() {
 
-    /** 应用列表（静态，从 AdapterManager 获取） */
     val apps: List<IAppAdapter> = AppAdapterManager.adapterList()
 
-    /** 当前选中索引，从 PrefManager 恢复 */
     val selectedIndexState = mutableIntStateOf(
         AppAdapterManager.adapterList().indexOfFirst { it.pkg == PrefManager.bookApp }
             .takeIf { it >= 0 } ?: 0
@@ -37,5 +39,17 @@ class AppViewModel : ViewModel() {
     fun selectApp(index: Int) {
         selectedIndexState.intValue = index
         PrefManager.bookApp = apps[index].pkg
+    }
+
+    /** 点击卡片：已选中则尝试打开未安装应用的官网，否则选中 */
+    fun onCardClick(context: Context, index: Int) {
+        if (selectedIndexState.intValue == index) {
+            val app = apps[index]
+            if (!context.isAppInstalled(app.pkg) && app.link.isNotEmpty()) {
+                CustomTabsHelper.launchUrl(context, app.link.toUri())
+            }
+        } else {
+            selectApp(index)
+        }
     }
 }

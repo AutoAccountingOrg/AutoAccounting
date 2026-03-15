@@ -57,8 +57,6 @@ import net.ankio.auto.adapter.IAppAdapter
 import net.ankio.auto.ui.components.CardGroupSpacer
 import net.ankio.auto.ui.components.ExpandableCard
 import net.ankio.auto.ui.components.cardPosition
-import net.ankio.auto.utils.CustomTabsHelper
-import net.ankio.auto.utils.isAppInstalled
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemePrimaryButton
@@ -68,7 +66,6 @@ import net.ankio.theme.PreviewAll
 import net.ankio.theme.PreviewAllThemes
 import net.ankio.theme.ThemePreviewConfig
 import net.ankio.theme.ThemePreviewParameterProvider
-import androidx.core.net.toUri
 
 /**
  * 引导页 – 记账应用选择。
@@ -89,16 +86,7 @@ fun AppScreen(
     AppScreenContent(
         apps = appVm.apps,
         selectedIndex = selectedIndex,
-        onCardClick = { i ->
-            if (selectedIndex == i) {
-                val app = appVm.apps[i]
-                if (!context.isAppInstalled(app.pkg) && app.link.isNotEmpty()) {
-                    CustomTabsHelper.launchUrl(context, app.link.toUri())
-                }
-            } else {
-                appVm.selectApp(i)
-            }
-        },
+        onCardClick = { appVm.onCardClick(context, it) },
         onBack = onBack,
         onNextClick = {
             appVm.selectApp(selectedIndex)

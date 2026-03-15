@@ -15,26 +15,17 @@
 
 package net.ankio.auto.ui.screen.intro.permission
 
-import android.app.Activity
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Accessibility
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,7 +52,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import net.ankio.theme.PreviewAll
 import net.ankio.theme.PreviewAllThemes
@@ -76,32 +66,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.launch
-import com.google.android.accessibility.selecttospeak.SelectToSpeakService
 import net.ankio.auto.R
-import net.ankio.auto.autoApp
-import net.ankio.auto.constant.WorkMode
-import net.ankio.auto.service.CoreService
-import net.ankio.auto.service.NotificationService
-import net.ankio.auto.service.OverlayService
-import net.ankio.auto.service.SmsReceiver
-import net.ankio.auto.service.ocr.OcrTools
 import net.ankio.auto.ui.components.CardGroupSpacer
 import net.ankio.auto.ui.components.ExpandableCard
 import net.ankio.auto.ui.components.cardPosition
-import net.ankio.auto.ui.utils.ToastUtils
-
-/** 权限项：直接持有 VM 的 state，Screen 观察 state 变化 */
-private data class PermItem(
-    val state: MutableState<Boolean>,
-    val iconVector: ImageVector,
-    @StringRes val titleRes: Int,
-    @StringRes val descRes: Int,
-    val isRequired: Boolean = true,
-    val onClick: () -> Unit
-)
 
 /**
  * 引导页 – 权限申请。
@@ -116,96 +85,9 @@ fun PermissionScreen(
     permissionVm: PermissionViewModel = viewModel()
 ) {
     val context = LocalContext.current
+    val perms = remember(permissionVm, context) { permissionVm.buildPerms(context) }
 
-    /* ── 根据工作模式构建权限项，直接持有 VM 的 state ── */
-    val perms = remember(permissionVm) {
-        buildList {
-            add(
-                PermItem(
-                    permissionVm.overlayState,
-                    Icons.Filled.Layers,
-                    R.string.perm_overlay_title,
-                    R.string.perm_overlay_desc,
-                    true,
-                    { OverlayService.startPermissionActivity(context) }
-                )
-            )
-            if (WorkMode.isOcr()) {
-                add(
-                    PermItem(
-                        permissionVm.ocrAccessibilityState,
-                        Icons.Filled.Accessibility,
-                        R.string.perm_ocr_perm_accessibility,
-                        R.string.ocr_auth_accessibility_description,
-                        false,
-                        { permissionVm.viewModelScope.launch { OcrTools.requestPermission() } }
-                    )
-                )
-            }
-            if (!WorkMode.isXposed()) {
-                add(
-                    PermItem(
-                        permissionVm.smsState,
-                        Icons.Filled.Sms,
-                        R.string.perm_sms_title,
-                        R.string.perm_sms_desc_optional,
-                        false,
-                        { (context as? Activity)?.let { SmsReceiver.startPermissionActivity(it) } }
-                    )
-                )
-                add(
-                    PermItem(
-                        permissionVm.notificationState,
-                        Icons.Filled.Notifications,
-                        R.string.perm_notification_title,
-                        R.string.perm_notification_desc_optional,
-                        false,
-                        { NotificationService.startPermissionActivity(context) }
-                    )
-                )
-            } else {
-                add(
-                    PermItem(
-                        permissionVm.xposedState,
-                        Icons.Filled.Extension,
-                        R.string.perm_xposed_title,
-                        R.string.perm_xposed_desc,
-                        true,
-                        { ToastUtils.info(R.string.perm_xposed_tip) }
-                    )
-                )
-                add(
-                    PermItem(
-                        permissionVm.xposedRebootState,
-                        Icons.Filled.Refresh,
-                        R.string.perm_xposed_reboot_title,
-                        R.string.perm_xposed_reboot_desc,
-                        true,
-                        { ToastUtils.info(R.string.perm_xposed_reboot_tip) }
-                    )
-                )
-            }
-            add(
-                PermItem(
-                    permissionVm.networkState,
-                    Icons.Filled.NetworkCheck,
-                    R.string.perm_network_title,
-                    R.string.perm_network_desc,
-                    true,
-                    {
-                        context.startActivity(
-                            Intent(
-                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.fromParts("package", context.packageName, null)
-                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    }
-                )
-            )
-        }
-    }
-
-    /* ── 每次 ON_RESUME 自动刷新 ── */
+    /* 每次 ON_RESUME 自动刷新 */
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -231,14 +113,13 @@ fun PermissionScreen(
         onExpandedChange = { permissionVm.setExpandedIndex(it) },
         onCardClick = { i ->
             if (expandedIndex == i) {
-                perms[i].onClick()
-                permissionVm.refreshAll(context)
+                permissionVm.onPermAction(context, perms[i])
             } else {
                 permissionVm.setExpandedIndex(i)
             }
         },
         onBack = onBack,
-        onNextClick = { handleNext(context, perms, permissionVm, onNext) }
+        onNextClick = { permissionVm.handleNext(context, perms, onNext) }
     )
 }
 
@@ -358,39 +239,6 @@ private fun PermissionScreenContent(
     }
 }
 
-/** 必需权限全部授予才放行，可选权限缺失仅提示。LSPatch/OCR 模式下点击下一步时自动启动 CoreService。 */
-private fun handleNext(
-    context: Context,
-    perms: List<PermItem>,
-    permissionVm: PermissionViewModel,
-    onNext: () -> Unit
-) {
-    val requiredAllGranted = perms.all { perm ->
-        !perm.isRequired || perm.state.value
-    }
-
-    if (!requiredAllGranted) {
-        ToastUtils.error(R.string.perm_required_not_complete)
-        return
-    }
-
-    val missingOptional = perms.count { perm ->
-        !perm.isRequired && !perm.state.value
-    }
-    if (missingOptional > 0) {
-        ToastUtils.info(
-            autoApp.getString(R.string.perm_optional_missing_hint, missingOptional)
-        )
-    }
-
-    // LSPatch/OCR 模式：点击下一步时自动启动后台服务
-    if (WorkMode.isOcrOrLSPatch() && context is Activity) {
-        CoreService.start(context, null)
-    }
-
-    onNext()
-}
-
 /** 权限页预览：复用 PermissionScreenContent，传入示例权限列表 */
 @PreviewAll
 @Composable
@@ -404,22 +252,22 @@ private fun PermissionScreenPreview(
                 Icons.Filled.Layers,
                 R.string.perm_overlay_title,
                 R.string.perm_overlay_desc,
-                true,
-                {}),
+                true
+            ),
             PermItem(
                 mutableStateOf(false),
                 Icons.Filled.NetworkCheck,
                 R.string.perm_network_title,
                 R.string.perm_network_desc,
-                true,
-                {}),
+                true
+            ),
             PermItem(
                 mutableStateOf(false),
                 Icons.Filled.Sms,
                 R.string.perm_sms_title,
                 R.string.perm_sms_desc_optional,
-                false,
-                {})
+                false
+            )
         )
     }
     var expandedIndex by remember { mutableIntStateOf(-1) }

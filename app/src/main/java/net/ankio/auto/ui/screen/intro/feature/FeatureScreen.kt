@@ -15,18 +15,8 @@
 
 package net.ankio.auto.ui.screen.intro.feature
 
-import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.AttachMoney
-import androidx.compose.material.icons.filled.Label
-import androidx.compose.material.icons.filled.LocalOffer
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Money
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,13 +46,10 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.R
-import net.ankio.auto.adapter.AppAdapterManager
 import net.ankio.auto.constant.BookFeatures
 import net.ankio.auto.ui.components.CardGroupSpacer
 import net.ankio.auto.ui.components.ExpandableCard
-import net.ankio.auto.ui.screen.intro.IntroPage
 import net.ankio.auto.ui.components.cardPosition
-import net.ankio.auto.utils.PrefManager
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemePrimaryButton
@@ -72,76 +60,6 @@ import net.ankio.theme.PreviewAll
 import net.ankio.theme.PreviewAllThemes
 import net.ankio.theme.ThemePreviewConfig
 import net.ankio.theme.ThemePreviewParameterProvider
-
-/** 功能项数据：图标、标题、描述、PrefManager 读写 */
-private data class FeatureItem(
-    val feature: BookFeatures,
-    val iconVector: ImageVector,
-    @StringRes val titleRes: Int,
-    @StringRes val descRes: Int,
-    val getter: () -> Boolean,
-    val setter: (Boolean) -> Unit
-)
-
-/** 功能列表，顺序与原版 XML 一致 */
-private fun featureItems(): List<FeatureItem> = listOf(
-    FeatureItem(
-        BookFeatures.ASSET_MANAGE,
-        Icons.Filled.AccountBalance,
-        R.string.feature_asset_manage,
-        R.string.feature_asset_manage_desc,
-        { PrefManager.featureAssetManage },
-        { PrefManager.featureAssetManage = it }
-    ),
-    FeatureItem(
-        BookFeatures.MULTI_BOOK,
-        Icons.Filled.MenuBook,
-        R.string.feature_multi_book,
-        R.string.feature_multi_book_desc,
-        { PrefManager.featureMultiBook },
-        { PrefManager.featureMultiBook = it }
-    ),
-    FeatureItem(
-        BookFeatures.REIMBURSEMENT,
-        Icons.Filled.Receipt,
-        R.string.feature_reimbursement,
-        R.string.feature_reimbursement_desc,
-        { PrefManager.featureReimbursement },
-        { PrefManager.featureReimbursement = it }
-    ),
-    FeatureItem(
-        BookFeatures.DEBT,
-        Icons.Filled.Money,
-        R.string.feature_leading,
-        R.string.feature_leading_desc,
-        { PrefManager.featureDebt },
-        { PrefManager.featureDebt = it }
-    ),
-    FeatureItem(
-        BookFeatures.FEE,
-        Icons.Filled.LocalOffer,
-        R.string.feature_fee,
-        R.string.feature_fee_desc,
-        { PrefManager.featureFee },
-        { PrefManager.featureFee = it }
-    ),
-    FeatureItem(
-        BookFeatures.MULTI_CURRENCY,
-        Icons.Filled.AttachMoney,
-        R.string.feature_multi_currency,
-        R.string.feature_multi_currency_desc,
-        { PrefManager.featureMultiCurrency },
-        { PrefManager.featureMultiCurrency = it }
-    ),
-    FeatureItem(
-        BookFeatures.TAG,
-        Icons.Filled.Label,
-        R.string.feature_tag,
-        R.string.feature_tag_desc,
-        { PrefManager.featureTag },
-        { PrefManager.featureTag = it }
-    )
-)
 
 /**
  * 引导页 – 功能选择（资产管理、多账本、报销等）。
@@ -155,16 +73,15 @@ fun FeatureScreen(
     onNext: () -> Unit,
     featureVm: FeatureViewModel = viewModel()
 ) {
-    val bookAdapter = remember { AppAdapterManager.adapter() }
-    val supportedFeatures = remember(bookAdapter) { bookAdapter.features() }
     val expandedIndex by featureVm.expandedIndexState
 
     FeatureScreenContent(
-        supportedFeatures = supportedFeatures.toSet(),
+        supportedFeatures = featureVm.supportedFeatures,
+        featureItems = featureVm.featureItems,
         expandedIndex = expandedIndex,
         onExpandedChange = { featureVm.toggleExpandedIndex(it) },
         onBack = onBack,
-        onNextClick = { vm.navigateTo(IntroPage.SYNC) }
+        onNextClick = onNext
     )
 }
 
@@ -172,6 +89,7 @@ fun FeatureScreen(
 @Composable
 private fun FeatureScreenContent(
     supportedFeatures: Set<BookFeatures>,
+    featureItems: List<FeatureItem>,
     expandedIndex: Int,
     onExpandedChange: (Int) -> Unit,
     onBack: () -> Unit,
@@ -202,7 +120,7 @@ private fun FeatureScreenContent(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
         ) {
-            featureItems().forEachIndexed { i, item ->
+            featureItems.forEachIndexed { i, item ->
                 val supported = item.feature in supportedFeatures
                 var checked by remember(item.feature) { mutableStateOf(item.getter()) }
                 if (!supported) {
@@ -212,7 +130,7 @@ private fun FeatureScreenContent(
                     iconVector = item.iconVector,
                     title = stringResource(item.titleRes),
                     expanded = expandedIndex == i,
-                    position = cardPosition(i, featureItems().size),
+                    position = cardPosition(i, featureItems.size),
                     onClick = { onExpandedChange(i) },
                     headerTrailing = {
                         ThemeSwitch(
@@ -234,7 +152,7 @@ private fun FeatureScreenContent(
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 }
-                if (i < featureItems().lastIndex) CardGroupSpacer()
+                if (i < featureItems.lastIndex) CardGroupSpacer()
             }
         }
 
@@ -280,10 +198,12 @@ private fun FeatureScreenContent(
 private fun FeatureScreenPreview(
     @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
 ) {
+    val featureVm: FeatureViewModel = viewModel()
     var expandedIndex by remember { mutableIntStateOf(-1) }
     PreviewAllThemes(config) {
         FeatureScreenContent(
             supportedFeatures = BookFeatures.entries.toSet(),
+            featureItems = featureVm.featureItems,
             expandedIndex = expandedIndex,
             onExpandedChange = { expandedIndex = if (expandedIndex == it) -1 else it },
             onBack = {},
