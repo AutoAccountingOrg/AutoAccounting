@@ -45,6 +45,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -158,6 +159,24 @@ fun FeatureScreen(
     val supportedFeatures = remember(bookAdapter) { bookAdapter.features() }
     val expandedIndex by featureVm.expandedIndexState
 
+    FeatureScreenContent(
+        supportedFeatures = supportedFeatures.toSet(),
+        expandedIndex = expandedIndex,
+        onExpandedChange = { featureVm.toggleExpandedIndex(it) },
+        onBack = onBack,
+        onNextClick = { vm.navigateTo(IntroPage.SYNC) }
+    )
+}
+
+/** 无状态内容层，主 Screen 与 Preview 复用 */
+@Composable
+private fun FeatureScreenContent(
+    supportedFeatures: Set<BookFeatures>,
+    expandedIndex: Int,
+    onExpandedChange: (Int) -> Unit,
+    onBack: () -> Unit,
+    onNextClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -194,7 +213,7 @@ fun FeatureScreen(
                     title = stringResource(item.titleRes),
                     expanded = expandedIndex == i,
                     position = cardPosition(i, featureItems().size),
-                    onClick = { featureVm.toggleExpandedIndex(i) },
+                    onClick = { onExpandedChange(i) },
                     headerTrailing = {
                         ThemeSwitch(
                             checked = if (supported) checked else false,
@@ -237,10 +256,7 @@ fun FeatureScreen(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            ThemePrimaryButton(
-                onClick = { vm.navigateTo(IntroPage.SYNC) },
-                modifier = Modifier.weight(1f)
-            ) {
+            ThemePrimaryButton(onClick = onNextClick, modifier = Modifier.weight(1f)) {
                 ThemeText(
                     text = stringResource(R.string.action_next),
                     style = AnkioTheme.textStyles.button,
@@ -258,95 +274,20 @@ fun FeatureScreen(
     }
 }
 
-/** 功能选择页预览 */
+/** 功能选择页预览：复用 FeatureScreenContent，全部功能可用 */
 @PreviewAll
 @Composable
 private fun FeatureScreenPreview(
     @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
 ) {
+    var expandedIndex by remember { mutableIntStateOf(-1) }
     PreviewAllThemes(config) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(AnkioTheme.colorScheme.background)
-                .windowInsetsPadding(WindowInsets.systemBars)
-                .padding(24.dp)
-        ) {
-            ThemeText(
-                text = stringResource(R.string.title_feature_select),
-                style = AnkioTheme.textStyles.title1,
-                color = AnkioTheme.colorScheme.onBackground
-            )
-            Spacer(Modifier.height(8.dp))
-            ThemeText(
-                text = stringResource(R.string.subtitle_feature_select),
-                style = AnkioTheme.textStyles.body1,
-                color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
-            )
-            Spacer(Modifier.height(24.dp))
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                featureItems().forEachIndexed { i, item ->
-                    var checked by remember(item.feature) { mutableStateOf(item.getter()) }
-                    ExpandableCard(
-                        iconVector = item.iconVector,
-                        title = stringResource(item.titleRes),
-                        expanded = i == 0,
-                        position = cardPosition(i, featureItems().size),
-                        onClick = {},
-                        headerTrailing = {
-                            ThemeSwitch(
-                                checked = checked,
-                                onCheckedChange = { checked = it; item.setter(it) },
-                                enabled = true
-                            )
-                        }
-                    ) {
-                        ThemeText(
-                            text = stringResource(item.descRes),
-                            style = AnkioTheme.textStyles.body1,
-                            color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                            modifier = Modifier.padding(top = 12.dp)
-                        )
-                    }
-                    if (i < featureItems().lastIndex) CardGroupSpacer()
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-            Row(modifier = Modifier.fillMaxWidth()) {
-                ThemeSecondaryButton(onClick = {}, modifier = Modifier.weight(1f)) {
-                    ThemeIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = AnkioTheme.colorScheme.onSurface
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    ThemeText(
-                        text = stringResource(R.string.action_back),
-                        style = AnkioTheme.textStyles.button,
-                        color = AnkioTheme.colorScheme.onSurface
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                ThemePrimaryButton(onClick = {}, modifier = Modifier.weight(1f)) {
-                    ThemeText(
-                        text = stringResource(R.string.action_next),
-                        style = AnkioTheme.textStyles.button,
-                        color = AnkioTheme.colorScheme.onPrimary
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    ThemeIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = AnkioTheme.colorScheme.onPrimary
-                    )
-                }
-            }
-        }
+        FeatureScreenContent(
+            supportedFeatures = BookFeatures.entries.toSet(),
+            expandedIndex = expandedIndex,
+            onExpandedChange = { expandedIndex = if (expandedIndex == it) -1 else it },
+            onBack = {},
+            onNextClick = {}
+        )
     }
 }

@@ -78,6 +78,28 @@ fun SyncScreen(
 
     val syncState by syncVm.syncState
 
+    SyncScreenContent(
+        syncSupported = syncVm.syncSupported,
+        syncState = syncState,
+        appName = syncVm.appName,
+        workModeResId = syncVm.workModeResId,
+        onBack = onBack,
+        onNext = onNext,
+        onTriggerSync = { syncVm.triggerSync() }
+    )
+}
+
+/** 无状态内容层，主 Screen 与 Preview 复用 */
+@Composable
+private fun SyncScreenContent(
+    syncSupported: Boolean,
+    syncState: SyncState,
+    appName: String,
+    workModeResId: Int,
+    onBack: () -> Unit,
+    onNext: () -> Unit,
+    onTriggerSync: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -98,14 +120,12 @@ fun SyncScreen(
         )
         Spacer(Modifier.height(24.dp))
 
-        /* 中间内容可滚动，底部按钮固定 */
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
         ) {
-            if (syncVm.syncSupported) {
-                /* 支持同步：卡片内展示状态、同步按钮 */
+            if (syncSupported) {
                 ThemeSurface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -135,7 +155,7 @@ fun SyncScreen(
                         )
                         Spacer(Modifier.height(20.dp))
                         ThemePrimaryButton(
-                            onClick = { syncVm.triggerSync() },
+                            onClick = onTriggerSync,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             ThemeText(
@@ -147,7 +167,6 @@ fun SyncScreen(
                     }
                 }
             } else {
-                /* 不支持同步：卡片内展示说明（含应用名 + 工作模式） */
                 ThemeSurface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -170,8 +189,8 @@ fun SyncScreen(
                         ThemeText(
                             text = stringResource(
                                 R.string.sync_not_supported,
-                                syncVm.appName,
-                                stringResource(syncVm.workModeResId)
+                                appName,
+                                stringResource(workModeResId)
                             ),
                             style = AnkioTheme.textStyles.body1,
                             color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
@@ -183,7 +202,6 @@ fun SyncScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        /* 底部导航按钮，固定可见 */
         Row(modifier = Modifier.fillMaxWidth()) {
             ThemeSecondaryButton(onClick = onBack, modifier = Modifier.weight(1f)) {
                 ThemeIcon(
@@ -218,100 +236,21 @@ fun SyncScreen(
     }
 }
 
-/** 同步页预览：不支持同步场景 */
+/** 同步页预览：复用 SyncScreenContent，不支持同步场景 */
 @PreviewAll
 @Composable
 private fun SyncScreenPreview(
     @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
 ) {
     PreviewAllThemes(config) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(AnkioTheme.colorScheme.background)
-                .windowInsetsPadding(WindowInsets.systemBars)
-                .padding(24.dp)
-        ) {
-            ThemeText(
-                text = stringResource(R.string.sync_title),
-                style = AnkioTheme.textStyles.title1,
-                color = AnkioTheme.colorScheme.onBackground
-            )
-            Spacer(Modifier.height(8.dp))
-            ThemeText(
-                text = stringResource(R.string.sync_subtitle),
-                style = AnkioTheme.textStyles.body1,
-                color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
-            )
-            Spacer(Modifier.height(24.dp))
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                ThemeSurface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp)),
-                    shape = RoundedCornerShape(24.dp),
-                    color = AnkioTheme.colorScheme.surfaceContainerHigh,
-                    shadowElevation = 2.dp
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        ThemeIcon(
-                            imageVector = Icons.Filled.Warning,
-                            contentDescription = null,
-                            modifier = Modifier.size(56.dp),
-                            tint = AnkioTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        ThemeText(
-                            text = stringResource(
-                                R.string.sync_not_supported,
-                                "随手记",
-                                stringResource(R.string.ocr_mode_title)
-                            ),
-                            style = AnkioTheme.textStyles.body1,
-                            color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-            Row(modifier = Modifier.fillMaxWidth()) {
-                ThemeSecondaryButton(onClick = {}, modifier = Modifier.weight(1f)) {
-                    ThemeIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = AnkioTheme.colorScheme.onSurface
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    ThemeText(
-                        text = stringResource(R.string.action_back),
-                        style = AnkioTheme.textStyles.button,
-                        color = AnkioTheme.colorScheme.onSurface
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                ThemePrimaryButton(onClick = {}, modifier = Modifier.weight(1f)) {
-                    ThemeText(
-                        text = stringResource(R.string.action_next),
-                        style = AnkioTheme.textStyles.button,
-                        color = AnkioTheme.colorScheme.onPrimary
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    ThemeIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = AnkioTheme.colorScheme.onPrimary
-                    )
-                }
-            }
-        }
+        SyncScreenContent(
+            syncSupported = false,
+            syncState = SyncState.NOT_SYNCED,
+            appName = "随手记",
+            workModeResId = R.string.ocr_mode_title,
+            onBack = {},
+            onNext = {},
+            onTriggerSync = {}
+        )
     }
 }

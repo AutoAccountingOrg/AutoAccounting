@@ -90,7 +90,6 @@ private data class KeepItem(
  */
 @Composable
 fun KeepScreen(
-    vm: net.ankio.auto.ui.screen.intro.IntroViewModel,
     onBack: () -> Unit,
     onNext: () -> Unit,
     keepVm: KeepViewModel = viewModel()
@@ -162,7 +161,6 @@ private fun KeepScreenContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AnkioTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(24.dp)
     ) {

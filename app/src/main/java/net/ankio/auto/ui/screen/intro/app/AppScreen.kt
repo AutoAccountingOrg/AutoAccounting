@@ -86,10 +86,39 @@ fun AppScreen(
     val context = LocalContext.current
     val selectedIndex by appVm.selectedIndexState
 
+    AppScreenContent(
+        apps = appVm.apps,
+        selectedIndex = selectedIndex,
+        onCardClick = { i ->
+            if (selectedIndex == i) {
+                val app = appVm.apps[i]
+                if (!context.isAppInstalled(app.pkg) && app.link.isNotEmpty()) {
+                    CustomTabsHelper.launchUrl(context, app.link.toUri())
+                }
+            } else {
+                appVm.selectApp(i)
+            }
+        },
+        onBack = onBack,
+        onNextClick = {
+            appVm.selectApp(selectedIndex)
+            onNext()
+        }
+    )
+}
+
+/** 无状态内容层，主 Screen 与 Preview 复用 */
+@Composable
+private fun AppScreenContent(
+    apps: List<IAppAdapter>,
+    selectedIndex: Int,
+    onCardClick: (Int) -> Unit,
+    onBack: () -> Unit,
+    onNextClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AnkioTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(24.dp)
     ) {
@@ -111,21 +140,13 @@ fun AppScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
         ) {
-            appVm.apps.forEachIndexed { i, app ->
+            apps.forEachIndexed { i, app ->
                 ExpandableCard(
                     iconVector = Icons.Filled.AccountBalance,
                     title = app.name,
                     expanded = selectedIndex == i,
-                    position = cardPosition(i, appVm.apps.size),
-                    onClick = {
-                        if (selectedIndex == i) {
-                            if (!context.isAppInstalled(app.pkg) && app.link.isNotEmpty()) {
-                                CustomTabsHelper.launchUrl(context, app.link.toUri())
-                            }
-                        } else {
-                            appVm.selectApp(i)
-                        }
-                    },
+                    position = cardPosition(i, apps.size),
+                    onClick = { onCardClick(i) },
                     iconContent = {
                         if (app.icon.startsWith("http")) {
                             AsyncImage(
@@ -155,7 +176,7 @@ fun AppScreen(
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 }
-                if (i < appVm.apps.lastIndex) CardGroupSpacer()
+                if (i < apps.lastIndex) CardGroupSpacer()
             }
         }
 
@@ -177,13 +198,7 @@ fun AppScreen(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            ThemePrimaryButton(
-                onClick = {
-                    appVm.selectApp(selectedIndex)
-                    onNext()
-                },
-                modifier = Modifier.weight(1f)
-            ) {
+            ThemePrimaryButton(onClick = onNextClick, modifier = Modifier.weight(1f)) {
                 ThemeText(
                     text = stringResource(R.string.action_next),
                     style = AnkioTheme.textStyles.button,
@@ -201,7 +216,7 @@ fun AppScreen(
     }
 }
 
-/** 记账应用选择页预览 */
+/** 记账应用选择页预览：复用 AppScreenContent */
 @PreviewAll
 @Composable
 private fun AppScreenPreview(
@@ -210,101 +225,12 @@ private fun AppScreenPreview(
     val sampleApps = AppAdapterManager.adapterList()
     var selectedIndex by remember { mutableIntStateOf(0) }
     PreviewAllThemes(config) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(AnkioTheme.colorScheme.background)
-                .windowInsetsPadding(WindowInsets.systemBars)
-                .padding(24.dp)
-        ) {
-            ThemeText(
-                text = stringResource(R.string.select_ledger_title),
-                style = AnkioTheme.textStyles.title1,
-                color = AnkioTheme.colorScheme.onBackground
-            )
-            Spacer(Modifier.height(8.dp))
-            ThemeText(
-                text = stringResource(R.string.select_ledger_subtitle),
-                style = AnkioTheme.textStyles.body1,
-                color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
-            )
-            Spacer(Modifier.height(24.dp))
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                sampleApps.forEachIndexed { i, app ->
-                    ExpandableCard(
-                        iconVector = Icons.Filled.AccountBalance,
-                        title = app.name,
-                        expanded = selectedIndex == i,
-                        position = cardPosition(i, sampleApps.size),
-                        onClick = { selectedIndex = i },
-                        iconContent = {
-                            if (app.icon.startsWith("http")) {
-                                AsyncImage(
-                                    model = app.icon,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clip(CircleShape),
-                                    contentScale = ContentScale.Crop
-                                )
-                            } else {
-                                Image(
-                                    painter = painterResource(R.drawable.ic_launcher),
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clip(CircleShape),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-                        }
-                    ) {
-                        ThemeText(
-                            text = app.desc,
-                            style = AnkioTheme.textStyles.body1,
-                            color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                            modifier = Modifier.padding(top = 12.dp)
-                        )
-                    }
-                    if (i < sampleApps.lastIndex) CardGroupSpacer()
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-            Row(modifier = Modifier.fillMaxWidth()) {
-                ThemeSecondaryButton(onClick = {}, modifier = Modifier.weight(1f)) {
-                    ThemeIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = AnkioTheme.colorScheme.onSurface
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    ThemeText(
-                        text = stringResource(R.string.action_back),
-                        style = AnkioTheme.textStyles.button,
-                        color = AnkioTheme.colorScheme.onSurface
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                ThemePrimaryButton(onClick = {}, modifier = Modifier.weight(1f)) {
-                    ThemeText(
-                        text = stringResource(R.string.action_next),
-                        style = AnkioTheme.textStyles.button,
-                        color = AnkioTheme.colorScheme.onPrimary
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    ThemeIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = AnkioTheme.colorScheme.onPrimary
-                    )
-                }
-            }
-        }
+        AppScreenContent(
+            apps = sampleApps,
+            selectedIndex = selectedIndex,
+            onCardClick = { selectedIndex = it },
+            onBack = {},
+            onNextClick = {}
+        )
     }
 }
