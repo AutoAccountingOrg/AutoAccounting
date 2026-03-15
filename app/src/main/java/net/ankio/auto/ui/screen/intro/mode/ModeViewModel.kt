@@ -15,23 +15,29 @@
 
 package net.ankio.auto.ui.screen.intro.mode
 
+import android.content.Context
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.lifecycle.ViewModel
 import net.ankio.auto.constant.WorkMode
+import net.ankio.auto.service.CoreService
 import net.ankio.auto.utils.PrefManager
 
 /** 工作模式顺序，与原版 XML 一致 */
 private val modeOrder = listOf(WorkMode.Xposed, WorkMode.LSPatch, WorkMode.Ocr)
 
-/** 工作模式选择页 ViewModel */
+/** 工作模式选择页 ViewModel：选择逻辑与切换时停止服务均由 VM 处理 */
 class ModeViewModel : ViewModel() {
 
-    /** 当前选中索引 State，从 PrefManager 恢复，供 Compose 订阅 */
     val selectedIndexState = mutableIntStateOf(
         modeOrder.indexOf(PrefManager.workMode).takeIf { it >= 0 } ?: 0
     )
 
-    /** 选择模式并持久化 */
+    /** 选择模式并持久化，切换时停止后台服务 */
+    fun onModeSelect(context: Context, index: Int) {
+        selectMode(index)
+        CoreService.stop(context)
+    }
+
     fun selectMode(index: Int) {
         selectedIndexState.intValue = index
         PrefManager.workMode = modeOrder[index]

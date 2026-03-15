@@ -116,7 +116,7 @@ fun IntroScreen(
 
             IntroPage.AI -> AiScreen(
                 vm = vm,
-                onBack = { vm.navigateTo(IntroPage.AI) },
+                onBack = { vm.navigateTo(IntroPage.SYNC) },
                 onNext = { vm.navigateTo(IntroPage.SUCCESS) }
             )
             IntroPage.SUCCESS -> PlaceholderPage("Success")

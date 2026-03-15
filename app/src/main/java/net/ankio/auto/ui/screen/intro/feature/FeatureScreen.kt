@@ -98,7 +98,6 @@ private fun FeatureScreenContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AnkioTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(24.dp)
     ) {

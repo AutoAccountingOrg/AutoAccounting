@@ -22,11 +22,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.NetworkCheck
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,7 +45,6 @@ import net.ankio.theme.compat.ThemeSecondaryButton
 import net.ankio.theme.compat.ThemeText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -85,7 +81,7 @@ fun PermissionScreen(
     permissionVm: PermissionViewModel = viewModel()
 ) {
     val context = LocalContext.current
-    val perms = remember(permissionVm, context) { permissionVm.buildPerms(context) }
+    val perms = remember(permissionVm, context) { permissionVm.buildPerms() }
 
     /* 每次 ON_RESUME 自动刷新 */
     val lifecycleOwner = LocalLifecycleOwner.current

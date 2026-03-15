@@ -79,7 +79,7 @@ class PermissionViewModel : ViewModel() {
     val expandedIndexState = mutableIntStateOf(-1)
 
     /** 根据 WorkMode 构建权限列表，Screen 仅负责展示 */
-    fun buildPerms(context: Context): List<PermItem> = buildList {
+    fun buildPerms(): List<PermItem> = buildList {
         add(
             PermItem(
                 overlayState,
