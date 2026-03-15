@@ -87,13 +87,11 @@ fun IntroScreen(
             )
 
             IntroPage.PERMISSION -> PermissionScreen(
-                vm = vm,
                 onBack = { vm.navigateTo(IntroPage.MODE) },
                 onNext = { vm.navigateTo(IntroPage.KEEP) }
             )
 
             IntroPage.KEEP -> KeepScreen(
-                vm = vm,
                 onBack = { vm.navigateTo(IntroPage.PERMISSION) },
                 onNext = { vm.navigateTo(IntroPage.APP) }
             )
