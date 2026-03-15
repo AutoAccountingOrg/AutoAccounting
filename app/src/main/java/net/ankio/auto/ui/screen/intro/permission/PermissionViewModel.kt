@@ -15,46 +15,64 @@
 
 package net.ankio.auto.ui.screen.intro.permission
 
+import android.content.Context
+import android.content.pm.PackageManager
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.android.accessibility.selecttospeak.SelectToSpeakService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.ankio.auto.constant.WorkMode
+import net.ankio.auto.http.LocalNetwork
+import net.ankio.auto.service.NotificationService
+import net.ankio.auto.service.OverlayService
+import net.ankio.auto.service.SmsReceiver
+import net.ankio.auto.utils.SystemUtils
+import net.ankio.auto.xposed.XposedModule
 
-/** 权限卡片三种状态 */
+/** 权限卡片三种状态，ordinal 对应 IntState 的值 */
 enum class PermState { GRANTED, MISSING_REQUIRED, MISSING_OPTIONAL }
 
-/** 权限申请页 ViewModel */
+/** 权限申请页 ViewModel，每个权限一个可观察的 IntState，Screen 直接观察 */
 class PermissionViewModel : ViewModel() {
 
-    /** 各权限项状态，供 Compose 订阅 */
-    val states = mutableStateListOf<PermState>()
+    val overlayState = mutableStateOf(false)
+    val ocrAccessibilityState = mutableStateOf(false)
+    val smsState = mutableStateOf(false)
+    val notificationState = mutableStateOf(false)
+    val xposedState = mutableStateOf(false)
+    val xposedRebootState = mutableStateOf(false)
+    val networkState = mutableStateOf(false)
 
-    /** 手风琴展开索引，-1 表示全部收起 */
     val expandedIndexState = mutableIntStateOf(-1)
 
-    /** 在 IO 线程批量刷新权限状态 */
-    fun refreshStates(perms: List<Pair<() -> Boolean, Boolean>>) {
+    /** 根据 WorkMode 刷新所有相关权限状态 */
+    fun refreshAll(context: Context) {
         viewModelScope.launch {
-            val results = withContext(Dispatchers.IO) {
-                perms.map { it.first() }
+            overlayState.value = OverlayService.hasPermission()
+            if (WorkMode.isOcr()) {
+                ocrAccessibilityState.value =
+                    SystemUtils.isAccessibilityServiceEnabled(SelectToSpeakService::class.java)
             }
-            while (states.size < perms.size) states.add(PermState.MISSING_REQUIRED)
-            while (states.size > perms.size) states.removeAt(states.lastIndex)
-            results.forEachIndexed { i, granted ->
-                val isRequired = perms[i].second
-                states[i] = when {
-                    granted -> PermState.GRANTED
-                    isRequired -> PermState.MISSING_REQUIRED
-                    else -> PermState.MISSING_OPTIONAL
-                }
+            if (!WorkMode.isXposed()) {
+                smsState.value = SmsReceiver.hasPermission()
+                notificationState.value = NotificationService.hasPermission()
+            } else {
+                xposedState.value = XposedModule.active()
+                xposedRebootState.value = withContext(Dispatchers.IO) { LocalNetwork.isReachable() }
             }
+            networkState.value = ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.ACCESS_NETWORK_STATE
+            ) == PackageManager.PERMISSION_GRANTED
         }
     }
 
-    /** 设置手风琴展开索引 */
+
     fun setExpandedIndex(index: Int) {
         expandedIndexState.intValue = index
     }
