@@ -59,6 +59,14 @@ object LocalNetwork {
     }
 
     /**
+     * 判断本地服务是否联通。
+     * 发起 GET / 请求，成功返回 true，失败（连接超时、连接拒绝等）返回 false。
+     */
+    suspend fun isReachable(): Boolean = withContext(Dispatchers.IO) {
+        get<String>("").isSuccess
+    }
+
+    /**
      * 发起 GET 请求，返回 Result<String>
      */
     suspend inline fun <reified T> get(
