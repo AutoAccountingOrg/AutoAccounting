@@ -19,18 +19,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.screen.intro.ai.AiScreen
@@ -40,11 +29,8 @@ import net.ankio.auto.ui.screen.intro.home.HomeScreen
 import net.ankio.auto.ui.screen.intro.keep.KeepScreen
 import net.ankio.auto.ui.screen.intro.mode.ModeScreen
 import net.ankio.auto.ui.screen.intro.permission.PermissionScreen
+import net.ankio.auto.ui.screen.intro.success.SuccessScreen
 import net.ankio.auto.ui.screen.intro.sync.SyncScreen
-import net.ankio.theme.PreviewAll
-import net.ankio.theme.PreviewAllThemes
-import net.ankio.theme.ThemePreviewConfig
-import net.ankio.theme.ThemePreviewParameterProvider
 
 /**
  * 引导流程的顶层 Screen。
@@ -118,29 +104,10 @@ fun IntroScreen(
                 onBack = { vm.navigateTo(IntroPage.SYNC) },
                 onNext = { vm.navigateTo(IntroPage.SUCCESS) }
             )
-            IntroPage.SUCCESS -> PlaceholderPage("Success")
+            IntroPage.SUCCESS -> SuccessScreen(
+                onCompleted = { vm.completeIntro() }
+            )
         }
     }
 }
 
-/** 占位页面，后续逐个替换为真实内容 */
-@Composable
-private fun PlaceholderPage(name: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .windowInsetsPadding(WindowInsets.systemBars),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = name, color = MaterialTheme.colorScheme.onBackground)
-    }
-}
-
-@PreviewAll
-@Composable
-private fun PlaceholderPagePreview(
-    @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
-) {
-    PreviewAllThemes(config) { PlaceholderPage("Keep Alive") }
-}
