@@ -42,6 +42,7 @@ class MainActivity : BaseComposeActivity() {
         IntroScreen(
             onIntroCompleted = {
                 Logger.d("Intro completed, start HomeActivity")
+                start<HomeActivity>(finishCurrent = true)
             }
         )
     }

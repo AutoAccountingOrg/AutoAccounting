@@ -16,33 +16,31 @@
 package net.ankio.auto.ui.activity
 
 import android.os.Bundle
-import android.view.MenuItem
 import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.NavigationUI
-import androidx.navigation.ui.setupWithNavController
 import kotlinx.coroutines.launch
-import net.ankio.auto.App
 import net.ankio.auto.R
-import net.ankio.auto.databinding.ActivityMainBinding
-import net.ankio.auto.storage.backup.BackupManager
-import net.ankio.auto.ui.api.BaseActivity
+import net.ankio.auto.ui.api.BaseComposeActivity
 import net.ankio.auto.ui.api.BaseSheetDialog
 import net.ankio.auto.ui.dialog.UpdateDialog
-import net.ankio.auto.ui.utils.slideDown
-import net.ankio.auto.ui.utils.slideUp
+import net.ankio.auto.ui.screen.home.HomeScreen
 import net.ankio.auto.ui.vm.HomeActivityVm
 import net.ankio.auto.update.AppUpdateHelper
 import net.ankio.auto.update.RuleUpdateHelper
 import net.ankio.auto.utils.CustomTabsHelper
 
-class HomeActivity : BaseActivity() {
+class HomeActivity : BaseComposeActivity() {
     private val vm: HomeActivityVm by viewModels()
 
-    private val binding: ActivityMainBinding by lazy {
-        ActivityMainBinding.inflate(layoutInflater)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupUpdateListeners()
     }
 
     /** 注册 VM 的 LiveData 观察，用于展示规则/应用更新弹窗 */
@@ -75,56 +73,22 @@ class HomeActivity : BaseActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(binding.root)
-        setupUpdateListeners()
-        val navHostFragment = supportFragmentManager
-            .findFragmentById(R.id.nav_host_fragment) as NavHostFragment?
-            ?: throw IllegalStateException("NavHostFragment not found")
-        val navController = navHostFragment.navController
-        binding.bottomNavigation.setupWithNavController(navController)
+    @Composable
+    override fun Content() {
+        val lifecycleOwner = LocalLifecycleOwner.current
 
-        navController.addOnDestinationChangedListener { _, destination, _ ->
-
-            // 这里判断destination.id是否在底部tab范围内
-            val idsToShowBottomNav = setOf(
-                R.id.homeFragment,
-                R.id.dataFragment,
-                R.id.ruleFragment,
-                R.id.orderFragment,
-                R.id.settingFragment
-            )
-            if (destination.id in idsToShowBottomNav) {
-                binding.bottomNavigation.slideUp()
-            } else {
-                binding.bottomNavigation.slideDown()
+        DisposableEffect(lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> vm.startSyncUpdateTask()
+                    Lifecycle.Event.ON_STOP -> vm.startAutoBackup()
+                    else -> {}
+                }
             }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
         }
-        binding.bottomNavigation.setOnItemSelectedListener { item: MenuItem ->
-            if (navController.currentDestination?.parent == null) {
-                true
-            } else {
-                NavigationUI.onNavDestinationSelected(item, navController)
-            }
-        }
-    }
 
-    override fun onResume() {
-        super.onResume()
-        vm.startSyncUpdateTask()
-    }
-
-    override fun onStop() {
-        super.onStop()
-        vm.startAutoBackup()
-    }
-
-    override fun onDestroy() {
-        // 取消所有未完成的动画，防止内存泄漏
-        // 这是修复 LeakCanary 报告的 BottomNavigationItemView 内存泄漏问题
-        binding.bottomNavigation.clearAnimation()
-        binding.bottomNavigation.animate().cancel()
-        super.onDestroy()
+        HomeScreen()
     }
 }

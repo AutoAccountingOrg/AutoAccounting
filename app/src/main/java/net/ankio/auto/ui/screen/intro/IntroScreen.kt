@@ -20,6 +20,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.screen.intro.ai.AiScreen
@@ -46,7 +47,9 @@ fun IntroScreen(
     vm: IntroViewModel = viewModel()
 ) {
     if (vm.introCompleted) {
-        onIntroCompleted()
+        LaunchedEffect(Unit) {
+            onIntroCompleted()
+        }
         return
     }
 
