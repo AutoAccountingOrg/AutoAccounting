@@ -20,8 +20,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import net.ankio.theme.compat.ThemeSurface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
@@ -56,7 +55,7 @@ abstract class BaseComposeActivity : ComponentActivity() {
                 LocalUiMode provides UiMode.fromValue(ThemeSettings.uiMode),
             ) {
                 AutoTheme {
-                    Surface(
+                    ThemeSurface(
                         modifier = Modifier.fillMaxSize(),
                         color = AnkioTheme.colorScheme.surface,
                     ) {
@@ -67,7 +66,7 @@ abstract class BaseComposeActivity : ComponentActivity() {
         }
     }
 
-    /** 子类实现此方法提供页面内容，已被 AutoTheme + Surface 包裹 */
+    /** 子类实现此方法提供页面内容，已被 AutoTheme + ThemeSurface 包裹 */
     @Composable
     abstract fun Content()
 
