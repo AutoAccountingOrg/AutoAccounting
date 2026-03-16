@@ -16,6 +16,7 @@
 package net.ankio.theme.compat
 
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.runtime.Composable
@@ -39,13 +40,17 @@ fun ThemeNavigationBar(
     content: @Composable RowScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> NavigationBar(
-            modifier = modifier,
-            containerColor = containerColor,
-            contentColor = contentColor,
-            tonalElevation = NavigationBarDefaults.Elevation,
-            content = content,
-        )
+        UiMode.Material -> Column(modifier = modifier) {
+            if (showDivider) {
+                ThemeHorizontalDivider()
+            }
+            NavigationBar(
+                containerColor = containerColor,
+                contentColor = contentColor,
+                tonalElevation = NavigationBarDefaults.Elevation,
+                content = content,
+            )
+        }
 
         UiMode.Miuix -> MiuixNavigationBar(
             modifier = modifier,

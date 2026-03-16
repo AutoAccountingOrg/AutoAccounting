@@ -30,9 +30,10 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import net.ankio.theme.AnkioTheme
@@ -103,10 +104,12 @@ fun ThemeTextField(
     textStyle: TextStyle = AnkioTheme.textStyles.main,
 ) {
     val colors = AnkioTheme.colorScheme
-    val labelComposable: (@Composable () -> Unit)? =
+    val labelComposable: (@Composable () -> Unit)? = remember(label) {
         if (label.isNotEmpty()) ({ Text(label) }) else null
-    val placeholderComposable: (@Composable () -> Unit)? =
+    }
+    val placeholderComposable: (@Composable () -> Unit)? = remember(placeholder) {
         if (placeholder.isNotEmpty()) ({ Text(placeholder) }) else null
+    }
 
     when (LocalUiMode.current) {
         UiMode.Material -> {
@@ -206,15 +209,21 @@ fun ThemeTextField(
             }
             val useLabelAsPlaceholder = label.isEmpty() && placeholder.isNotEmpty()
             // 右侧图标：边距 + 统一 tint（onSurfaceVariant）
-            val wrappedTrailingIcon = trailingIcon?.let { icon ->
-                @Composable {
-                    Box(modifier = Modifier.padding(end = 12.dp)) {
-                        CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) {
-                            icon()
+            val wrappedTrailingIcon = remember(trailingIcon, colors.onSurfaceVariant) {
+                trailingIcon?.let { icon ->
+                    @Composable {
+                        Box(modifier = Modifier.padding(end = 12.dp)) {
+                            CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) {
+                                icon()
+                            }
                         }
                     }
                 }
             }
+            val miuixTextStyle = remember(textStyle, colors.onSurface) {
+                textStyle.copy(color = colors.onSurface)
+            }
+            val cursorBrush = remember(borderColor) { SolidColor(borderColor) }
 
             Column(modifier = modifier) {
                 MiuixTextField(
@@ -230,14 +239,14 @@ fun ThemeTextField(
                     readOnly = readOnly,
                     leadingIcon = leadingIcon,
                     trailingIcon = wrappedTrailingIcon,
-                    textStyle = textStyle.copy(color = colors.onSurface),
+                    textStyle = miuixTextStyle,
                     keyboardOptions = keyboardOptions,
                     keyboardActions = keyboardActions,
                     singleLine = singleLine,
                     maxLines = maxLines,
                     minLines = minLines,
                     visualTransformation = visualTransformation,
-                    cursorBrush = SolidColor(borderColor),
+                    cursorBrush = cursorBrush,
                 )
                 if (supportingText != null) {
                     Spacer(modifier = Modifier.height(4.dp))

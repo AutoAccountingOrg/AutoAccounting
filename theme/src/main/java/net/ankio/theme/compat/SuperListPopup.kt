@@ -70,7 +70,11 @@ fun ThemeSuperListPopup(
 
     when (LocalUiMode.current) {
         UiMode.Material -> Popup(
-            alignment = Alignment.TopStart,
+            alignment = when (alignment.toString()) {
+                PopupPositionProvider.Align.End.toString() -> Alignment.TopEnd
+                "Center" -> Alignment.TopCenter
+                else -> Alignment.TopStart
+            },
             offset = offset,
             onDismissRequest = onDismissRequest,
         ) {

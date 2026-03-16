@@ -18,7 +18,6 @@ package net.ankio.theme.compat
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import net.ankio.theme.LocalUiMode
@@ -52,7 +51,7 @@ fun ThemePrimaryButton(
     }
 }
 
-/** 次要按钮：Miuix 用 MiuixButton，Material 用 OutlinedButton */
+/** 次要按钮：Miuix 用 MiuixButton，Material 用 FilledTonalButton */
 @Composable
 fun ThemeSecondaryButton(
     onClick: () -> Unit,

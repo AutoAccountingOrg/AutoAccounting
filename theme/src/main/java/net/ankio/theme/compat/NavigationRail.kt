@@ -16,8 +16,10 @@
 package net.ankio.theme.compat
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,13 +45,18 @@ fun ThemeNavigationRail(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> NavigationRail(
-            modifier = modifier,
-            containerColor = containerColor,
-            contentColor = contentColor,
-            header = header,
-            content = content,
-        )
+        UiMode.Material -> Row(modifier = modifier) {
+            NavigationRail(
+                modifier = Modifier.widthIn(min = minWidth),
+                containerColor = containerColor,
+                contentColor = contentColor,
+                header = header,
+                content = content,
+            )
+            if (showDivider) {
+                ThemeVerticalDivider(modifier = Modifier.fillMaxHeight())
+            }
+        }
 
         UiMode.Miuix -> MiuixNavigationRail(
             modifier = modifier,

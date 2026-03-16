@@ -30,11 +30,17 @@ fun ThemeLinearProgressIndicator(
     modifier: Modifier = Modifier,
     progress: Float? = null
 ) {
-    val progressValue = progress ?: 0f
     when (LocalUiMode.current) {
-        UiMode.Material -> LinearProgressIndicator(
-            modifier = modifier,
-            progress = { progressValue })
+        UiMode.Material -> {
+            if (progress == null) {
+                LinearProgressIndicator(modifier = modifier)
+            } else {
+                LinearProgressIndicator(
+                    modifier = modifier,
+                    progress = { progress },
+                )
+            }
+        }
 
         UiMode.Miuix -> MiuixLinearProgressIndicator(modifier = modifier, progress = progress)
     }
@@ -46,11 +52,17 @@ fun ThemeCircularProgressIndicator(
     modifier: Modifier = Modifier,
     progress: Float? = null
 ) {
-    val progressValue = progress ?: 0f
     when (LocalUiMode.current) {
-        UiMode.Material -> CircularProgressIndicator(
-            modifier = modifier,
-            progress = { progressValue })
+        UiMode.Material -> {
+            if (progress == null) {
+                CircularProgressIndicator(modifier = modifier)
+            } else {
+                CircularProgressIndicator(
+                    modifier = modifier,
+                    progress = { progress },
+                )
+            }
+        }
 
         UiMode.Miuix -> MiuixCircularProgressIndicator(modifier = modifier, progress = progress)
     }
