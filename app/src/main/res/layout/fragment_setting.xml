@@ -188,6 +188,16 @@
                 app:settingIcon="@drawable/setting2_icon_backup"
                 app:settingTitle="@string/setting_title_data_management" />
 
+            <!-- 外观设置（独立 UI 设置组件） -->
+            <net.ankio.auto.ui.components.SettingItemView
+                android:id="@+id/setting_appearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:settingDesc="@string/setting_desc_appearance"
+                app:settingIcon="@drawable/setting2_icon_theme"
+                app:settingTitle="@string/setting_title_appearance" />
+
             <!-- 系统设置 -->
             <net.ankio.auto.ui.components.SettingItemView
                 android:id="@+id/setting_system"
