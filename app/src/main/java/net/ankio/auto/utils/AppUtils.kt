@@ -22,6 +22,7 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.os.Build
 import net.ankio.auto.autoApp
+import net.ankio.theme.ThemeSettings
 
 
 /**
@@ -36,12 +37,10 @@ fun Context.isAppInstalled(packageName: String?): Boolean =
 
 
 /**
- * 将Context转换为主题化的Context
- * 应用当前主题设置（动态颜色、夜间模式等）
+ * 将 Context 转换为主题化 Context。
+ * 应用夜间模式等主题设置，供 View 膨胀使用。
  */
-fun Context.toThemeCtx(): Context {
-    return ThemeUtils.themedCtx(this)
-}
+fun Context.toThemeCtx(): Context = ThemeSettings.themedContext(this)
 
 data class InstalledAppInfo(
     val name: String,

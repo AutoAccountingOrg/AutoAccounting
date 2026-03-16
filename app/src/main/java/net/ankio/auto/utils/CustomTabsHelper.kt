@@ -5,9 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
-import net.ankio.auto.storage.Logger
 import androidx.core.net.toUri
 import net.ankio.auto.autoApp
+import net.ankio.theme.ThemeSettings
+import net.ankio.auto.storage.Logger
 
 /**
  * CustomTabs 浏览器启动工具
@@ -26,7 +27,7 @@ object CustomTabsHelper {
             val builder = CustomTabsIntent.Builder().setShowTitle(true)
 
             // 统一处理夜间模式
-            val finalUri = if (ThemeUtils.isDark) {
+            val finalUri = if (ThemeSettings.isDark) {
                 uri.buildUpon().appendQueryParameter("night", "1").build()
             } else {
                 uri
@@ -57,7 +58,7 @@ object CustomTabsHelper {
      */
     private fun launchUrlWithFallback(context: Context, uri: Uri): Boolean {
         // 统一处理夜间模式
-        val finalUri = if (ThemeUtils.isDark) {
+        val finalUri = if (ThemeSettings.isDark) {
             uri.buildUpon().appendQueryParameter("night", "1").build()
         } else {
             uri

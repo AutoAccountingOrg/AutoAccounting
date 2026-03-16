@@ -18,13 +18,12 @@ package net.ankio.auto.xposed.core
 import android.app.AndroidAppHelper
 import android.app.Application
 import android.app.Instrumentation
-import com.hjq.toast.Toaster
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.IXposedHookZygoteInit
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.callbacks.XC_LoadPackage
-import kotlinx.coroutines.runBlocking
 import net.ankio.auto.BuildConfig
+import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.xposed.XposedModule
 import net.ankio.auto.xposed.core.api.HookerManifest
 import net.ankio.auto.xposed.core.hook.Hooker
@@ -154,7 +153,7 @@ class App : IXposedHookLoadPackage, IXposedHookZygoteInit {
             // 设置允许明文
             NetSecurityUtils.allowCleartextTraffic()
             // 初始化Toast
-            application?.let { Toaster.init(it) }
+            application?.let { ToastUtils.init(it) }
             //
             if (!AdaptationUtils.autoAdaption(targetApp)) {
                 XposedLogger.w("Auto adaptation failed, ${AppRuntime.manifest.appName} will not be hooked")

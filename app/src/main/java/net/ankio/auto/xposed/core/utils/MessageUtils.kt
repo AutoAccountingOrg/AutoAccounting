@@ -16,7 +16,7 @@
 package net.ankio.auto.xposed.core.utils
 
 import android.widget.Toast
-import com.hjq.toast.Toaster
+import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.xposed.core.logger.XposedLogger
 import net.ankio.auto.xposed.core.utils.CoroutineUtils.Companion.withMain
 
@@ -32,7 +32,7 @@ object MessageUtils {
         }
         withMain {
             try {
-                Toaster.show(msg)
+                ToastUtils.info(msg)
             } catch (e: Throwable) {
                 Toast.makeText(AppRuntime.application, msg, Toast.LENGTH_LONG).show()
             } finally {
