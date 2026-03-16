@@ -16,7 +16,6 @@
 package net.ankio.theme.compat
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -50,7 +49,14 @@ fun ThemeFloatingToolbar(
             colors = CardDefaults.cardColors(containerColor = color),
             shape = RoundedCornerShape(cornerRadius),
             elevation = CardDefaults.cardElevation(defaultElevation = shadowElevation),
-            content = { Column { content() } },
+            content = {
+                Column {
+                    if (showDivider) {
+                        ThemeHorizontalDivider()
+                    }
+                    content()
+                }
+            },
         )
 
         UiMode.Miuix -> MiuixFloatingToolbar(

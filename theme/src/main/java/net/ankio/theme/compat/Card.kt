@@ -22,7 +22,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.LocalUiMode
@@ -33,6 +35,8 @@ import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
 /**
  * Card：Miuix 用 Miuix Card，Material 用 Material Card。
+ * Miuix 底层不支持 Material 的 CardColors/CardElevation/BorderStroke，
+ * 可通过 miuix* 参数做语义对齐。
  *
  * @param onClick 点击回调，null 时卡片不可点击
  */
@@ -43,10 +47,12 @@ fun ThemeCard(
     colors: androidx.compose.material3.CardColors = CardDefaults.cardColors(),
     elevation: androidx.compose.material3.CardElevation = CardDefaults.cardElevation(),
     border: BorderStroke? = null,
+    miuixContainerColor: Color = AnkioTheme.colorScheme.surfaceContainerLow,
+    miuixContentColor: Color = AnkioTheme.colorScheme.onSurface,
+    miuixCornerRadius: Dp = 12.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val scheme = AnkioTheme.colorScheme
     when (LocalUiMode.current) {
         UiMode.Material -> if (onClick != null) {
             Card(
@@ -71,14 +77,14 @@ fun ThemeCard(
 
         UiMode.Miuix -> {
             val miuixColors = MiuixCardDefaults.defaultColors(
-                color = scheme.surfaceContainerLow,
-                contentColor = scheme.onSurface
+                color = miuixContainerColor,
+                contentColor = miuixContentColor,
             )
             if (onClick != null) {
                 MiuixCard(
                     modifier = modifier,
                     colors = miuixColors,
-                    cornerRadius = 12.dp,
+                    cornerRadius = miuixCornerRadius,
                     pressFeedbackType = PressFeedbackType.Sink,
                     showIndication = true,
                     onClick = onClick,
@@ -88,7 +94,7 @@ fun ThemeCard(
                 MiuixCard(
                     modifier = modifier,
                     colors = miuixColors,
-                    cornerRadius = 12.dp,
+                    cornerRadius = miuixCornerRadius,
                     content = content
                 )
             }

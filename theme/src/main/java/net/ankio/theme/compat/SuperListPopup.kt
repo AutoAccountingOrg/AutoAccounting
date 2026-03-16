@@ -16,6 +16,8 @@
 package net.ankio.theme.compat
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -64,6 +66,7 @@ fun ThemeSuperListPopup(
     offset: IntOffset = IntOffset.Zero,
     maxHeight: androidx.compose.ui.unit.Dp? = null,
     minWidth: androidx.compose.ui.unit.Dp = 200.dp,
+    enableContainerScroll: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     if (!show) return
@@ -85,14 +88,20 @@ fun ThemeSuperListPopup(
                 shape = MaterialTheme.shapes.medium,
                 tonalElevation = 3.dp,
             ) {
-                val scrollState = rememberScrollState()
-                Column(
-                    modifier = Modifier
-                        .widthIn(min = minWidth)
-                        .verticalScroll(scrollState)
-                        .then(if (maxHeight != null) Modifier.heightIn(max = maxHeight) else Modifier)
-                ) {
-                    content()
+                val contentModifier = Modifier
+                    .widthIn(min = minWidth)
+                    .then(if (maxHeight != null) Modifier.heightIn(max = maxHeight) else Modifier)
+                if (enableContainerScroll) {
+                    val scrollState = rememberScrollState()
+                    Column(
+                        modifier = contentModifier.verticalScroll(scrollState)
+                    ) {
+                        content()
+                    }
+                } else {
+                    Column(modifier = contentModifier) {
+                        content()
+                    }
                 }
             }
         }
@@ -122,6 +131,30 @@ fun ThemeListPopupColumn(
     when (LocalUiMode.current) {
         UiMode.Material -> Column(modifier = Modifier) { content() }
         UiMode.Miuix -> ListPopupColumn(content = content)
+    }
+}
+
+/**
+ * 大数据量列表弹窗列（懒加载版）。
+ * 与 ThemeSuperListPopup 搭配时，建议将 enableContainerScroll 设为 false。
+ */
+@Composable
+fun <T> ThemeLazyListPopupColumn(
+    items: List<T>,
+    modifier: Modifier = Modifier,
+    key: ((index: Int, item: T) -> Any)? = null,
+    itemContent: @Composable (item: T) -> Unit,
+) {
+    LazyColumn(modifier = modifier) {
+        if (key != null) {
+            itemsIndexed(items = items, key = { index, item -> key(index, item) }) { _, item ->
+                itemContent(item)
+            }
+        } else {
+            itemsIndexed(items = items) { _, item ->
+                itemContent(item)
+            }
+        }
     }
 }
 
