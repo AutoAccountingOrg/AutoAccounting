@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,7 +98,8 @@ fun HomeScreen(onStart: () -> Unit) {
         ColorUtils.blendARGB(primaryContainer, colors.surfaceContainerHigh.toArgb(), 0.25f)
     val darkColor = ColorUtils.blendARGB(secondaryContainer, colors.background.toArgb(), 0.25f)
 
-    val matrix = android.graphics.Matrix()
+    val matrix = remember { android.graphics.Matrix() }
+    val paint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
 
     Box(
         modifier = Modifier
@@ -120,12 +122,8 @@ fun HomeScreen(onStart: () -> Unit) {
                 matrix.setTranslate(cxOff, cyOff)
                 shader.setLocalMatrix(matrix)
 
-                drawContext.canvas.nativeCanvas.drawRect(
-                    0f, 0f, w, h,
-                    android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                        this.shader = shader
-                    }
-                )
+                paint.shader = shader
+                drawContext.canvas.nativeCanvas.drawRect(0f, 0f, w, h, paint)
             }
     ) {
         Column(

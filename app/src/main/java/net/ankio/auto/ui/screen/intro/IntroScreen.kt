@@ -109,7 +109,6 @@ fun IntroScreen(
             )
 
             IntroPage.SYNC -> SyncScreen(
-                vm = vm,
                 onBack = { vm.navigateTo(IntroPage.FEATURE) },
                 onNext = { vm.navigateTo(IntroPage.AI) }
             )

@@ -123,7 +123,7 @@ private fun FeatureScreenContent(
                 val supported = item.feature in supportedFeatures
                 var checked by remember(item.feature) { mutableStateOf(item.getter()) }
                 if (!supported) {
-                    LaunchedEffect(supported) { item.setter(false) }
+                    LaunchedEffect(item.feature) { item.setter(false) }
                 }
                 ExpandableCard(
                     iconVector = item.iconVector,
@@ -197,7 +197,7 @@ private fun FeatureScreenContent(
 private fun FeatureScreenPreview(
     @PreviewParameter(ThemePreviewParameterProvider::class) config: ThemePreviewConfig
 ) {
-    val featureVm: FeatureViewModel = viewModel()
+    val featureVm = remember { FeatureViewModel() }
     var expandedIndex by remember { mutableIntStateOf(-1) }
     PreviewAllThemes(config) {
         FeatureScreenContent(

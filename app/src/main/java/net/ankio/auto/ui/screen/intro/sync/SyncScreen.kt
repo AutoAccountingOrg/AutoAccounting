@@ -66,7 +66,6 @@ import net.ankio.theme.compat.ThemeSurface
  */
 @Composable
 fun SyncScreen(
-    vm: net.ankio.auto.ui.screen.intro.IntroViewModel,
     onBack: () -> Unit,
     onNext: () -> Unit,
     syncVm: SyncViewModel = viewModel()

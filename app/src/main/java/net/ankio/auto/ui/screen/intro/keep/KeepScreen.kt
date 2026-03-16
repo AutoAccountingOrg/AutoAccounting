@@ -75,7 +75,7 @@ fun KeepScreen(
     keepVm: KeepViewModel = viewModel()
 ) {
     val context = LocalContext.current
-    val items = remember(keepVm, context) { keepVm.buildItems(context) }
+    val items = remember(context) { keepVm.buildItems(context) }
     val expandedIndex by keepVm.expandedIndexState
 
     KeepScreenContent(

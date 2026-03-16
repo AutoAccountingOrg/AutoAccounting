@@ -45,6 +45,7 @@ import net.ankio.theme.compat.ThemeSecondaryButton
 import net.ankio.theme.compat.ThemeText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -81,7 +82,7 @@ fun PermissionScreen(
     permissionVm: PermissionViewModel = viewModel()
 ) {
     val context = LocalContext.current
-    val perms = remember(permissionVm, context) { permissionVm.buildPerms() }
+    val perms = remember { permissionVm.buildPerms() }
 
     /* 每次 ON_RESUME 自动刷新 */
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -96,9 +97,8 @@ fun PermissionScreen(
     }
 
     /* ── 首次加载时刷新 ── */
-    DisposableEffect(perms) {
+    LaunchedEffect(Unit) {
         permissionVm.refreshAll(context)
-        onDispose { }
     }
 
     val expandedIndex by permissionVm.expandedIndexState
