@@ -41,7 +41,8 @@ enum class SettingCardPosition {
     First, Middle, Last, Single
 }
 
-private fun SettingCardPosition.toShape(): Shape = when (this) {
+/** 供 ThemeSuperDropdown 等复用分组圆角 */
+internal fun SettingCardPosition.toShape(): Shape = when (this) {
     SettingCardPosition.First -> RoundedCornerShape(
         topStart = 12.dp,
         topEnd = 12.dp,

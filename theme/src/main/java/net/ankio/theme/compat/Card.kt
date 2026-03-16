@@ -16,24 +16,23 @@
 package net.ankio.theme.compat
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.LocalUiMode
 import net.ankio.theme.UiMode
+import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
 /**
- * Card：Miuix 无独立 Card，用 ThemeSurface 模拟；Material 用 Card。
+ * Card：Miuix 用 Miuix Card，Material 用 Material Card。
  *
  * @param onClick 点击回调，null 时卡片不可点击
  */
@@ -71,21 +70,28 @@ fun ThemeCard(
         }
 
         UiMode.Miuix -> {
-            val surfaceModifier = if (onClick != null) {
-                modifier.clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    onClick = onClick
-                )
-            } else modifier
-            ThemeSurface(
-                modifier = surfaceModifier,
-                shape = shape,
+            val miuixColors = MiuixCardDefaults.defaultColors(
                 color = scheme.surfaceContainerLow,
-                contentColor = scheme.onSurface,
-                border = border,
-                shadowElevation = 1.dp,
-                content = { Column { content() } }
+                contentColor = scheme.onSurface
             )
+            if (onClick != null) {
+                MiuixCard(
+                    modifier = modifier,
+                    colors = miuixColors,
+                    cornerRadius = 12.dp,
+                    pressFeedbackType = PressFeedbackType.Sink,
+                    showIndication = true,
+                    onClick = onClick,
+                    content = content
+                )
+            } else {
+                MiuixCard(
+                    modifier = modifier,
+                    colors = miuixColors,
+                    cornerRadius = 12.dp,
+                    content = content
+                )
+            }
         }
     }
 }

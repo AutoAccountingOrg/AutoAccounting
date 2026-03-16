@@ -15,6 +15,7 @@
 
 package net.ankio.theme.settings
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -53,6 +54,7 @@ data class UiSettingsOptions(
 )
 
 
+@SuppressLint("RememberReturnType")
 @PreviewAll
 @Composable
 private fun UiSettingsScreenPreview(
@@ -62,7 +64,6 @@ private fun UiSettingsScreenPreview(
     // remember 在 composition 阶段同步执行，确保 init 在任何 ThemeSettings 访问之前完成
     remember {
         ThemeSettings.init(ctx)
-        Unit
     }
     /** 预览用 UiSettingsOptions（英语） */
     val previewOptions = UiSettingsOptions(
