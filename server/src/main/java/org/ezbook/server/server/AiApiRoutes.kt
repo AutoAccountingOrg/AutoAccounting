@@ -52,6 +52,7 @@ fun Route.aiApiRoutes() {
 
         fun systemOf(params: Map<String, String>) = params["system"] ?: ""
         fun userOf(params: Map<String, String>) = params["user"] ?: ""
+        fun imageOf(params: Map<String, String>) = params["image"] ?: ""
 
         get("/providers") {
             call.respond(
@@ -75,12 +76,17 @@ fun Route.aiApiRoutes() {
             call.respond(HttpStatusCode.OK, ResultModel.ok(info))
         }
 
-        // 发送请求（支持前端传入 provider/apiUri/apiKey/model 参数构造临时 Provider）
+        // 发送请求（支持前端传入 provider/apiUri/apiKey/model/image 参数）
         post("/request") {
             val body = call.receive<Map<String, String>>()
             applyIncomingSettings(body)
             val provider = resolveProvider(body)
-            val result = AiManager.getInstance().request(systemOf(body), userOf(body), provider)
+            val result = AiManager.getInstance().request(
+                systemOf(body),
+                userOf(body),
+                provider,
+                imageOf(body)
+            )
             result.fold(
                 onSuccess = { resp -> call.respond(HttpStatusCode.OK, ResultModel.ok(resp)) },
                 onFailure = { e ->

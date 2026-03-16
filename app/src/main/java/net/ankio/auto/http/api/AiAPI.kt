@@ -60,7 +60,8 @@ object AiAPI {
         }
 
     /**
-     * 向 AI 服务发送对话请求
+     * 向 AI 服务发送对话请求。
+     * @param image 可选，图片 Base64（含 data:image/xxx;base64, 前缀），非空时以视觉模式调用
      */
     suspend fun request(
         systemPrompt: String,
@@ -68,11 +69,12 @@ object AiAPI {
         provider: String? = null,
         apiKey: String? = null,
         apiUri: String? = null,
-        model: String? = null
+        model: String? = null,
+        image: String? = null
     ): Result<String> = withContext(Dispatchers.IO) {
 
         return@withContext runCatchingExceptCancel {
-            val payload = mutableMapOf(
+            val payload = mutableMapOf<String, String>(
                 "system" to systemPrompt,
                 "user" to userPrompt
             )
@@ -80,6 +82,7 @@ object AiAPI {
             apiKey?.takeIf { it.isNotEmpty() }?.let { payload["apiKey"] = it }
             apiUri?.takeIf { it.isNotEmpty() }?.let { payload["apiUri"] = it }
             model?.takeIf { it.isNotEmpty() }?.let { payload["model"] = it }
+            image?.takeIf { it.isNotEmpty() }?.let { payload["image"] = it }
 
             val body = Gson().toJson(payload)
             val resp = LocalNetwork.post<String>("/ai/request", body).getOrThrow()
