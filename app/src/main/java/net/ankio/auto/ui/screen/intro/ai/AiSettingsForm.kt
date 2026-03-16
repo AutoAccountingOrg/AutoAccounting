@@ -38,7 +38,6 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -88,6 +87,7 @@ fun AiSettingsForm(
         onTokenChange = { vm.updateToken(it) },
         onApiUriChange = { vm.updateApiUri(it) },
         onModelChange = { vm.updateModel(it) },
+        onProviderDropdownOpen = { vm.refreshProvidersIfNeeded() },
         onFetchModels = { vm.fetchModels() },
         onTestTextAi = { vm.testTextAi() },
         onTestVisionAi = { vm.testVisionAi() },
@@ -112,6 +112,7 @@ internal fun AiSettingsFormContent(
     onTokenChange: (String) -> Unit,
     onApiUriChange: (String) -> Unit,
     onModelChange: (String) -> Unit,
+    onProviderDropdownOpen: () -> Unit,
     onFetchModels: () -> Unit,
     onTestTextAi: () -> Unit,
     onTestVisionAi: () -> Unit,
@@ -124,6 +125,7 @@ internal fun AiSettingsFormContent(
             value = provider,
             options = providerList,
             onValueChange = onProviderChange,
+            onExpandRequest = onProviderDropdownOpen,
             label = stringResource(R.string.ai_provider_hint),
         )
         Spacer(Modifier.height(16.dp))
@@ -267,83 +269,85 @@ internal fun AiSettingsFormContent(
 
 /**
  * Provider 下拉：只读，点击打开 ThemeSuperListPopup 选择。
- * 与 Miuix 文档一致：ThemeSuperListPopup 与 ThemeTextField 为同一 Box 的直接兄弟，作为 anchor。
+ * ThemeSuperListPopup 与 ThemeIconButton 放在同一 Box 内作为兄弟，弹窗自然锚定到按钮下方。
  */
 @Composable
 private fun ProviderListPopupField(
     value: String,
     options: List<String>,
     onValueChange: (String) -> Unit,
+    onExpandRequest: () -> Unit,
     label: String,
 ) {
     var expanded by remember { mutableStateOf(false) }
     var anchorHeightPx by remember { mutableStateOf(0) }
+    val interactionSource = remember { MutableInteractionSource() }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
-        ThemeTextField(
-            value = value,
-            onValueChange = {},
-            readOnly = true,
-            label = label,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
-                ) { expanded = true }
-                .onGloballyPositioned { anchorHeightPx = it.size.height },
-            trailingIcon = {
-                ThemeIconButton(onClick = {
-                    expanded = true
+    val openPopup = {
+        onExpandRequest()
+        expanded = true
+    }
 
-                }) {
+    ThemeTextField(
+        value = value,
+        onValueChange = {},
+        readOnly = true,
+        label = label,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                indication = null,
+                interactionSource = interactionSource
+            ) { openPopup() },
+        trailingIcon = {
+            Box {
+                ThemeIconButton(
+                    onClick = openPopup,
+                    modifier = Modifier.onGloballyPositioned {
+                        anchorHeightPx = it.size.height
+                    }
+                ) {
                     ThemeIcon(
                         imageVector = Icons.Filled.ExpandMore,
                         contentDescription = null,
                         tint = AnkioTheme.colorScheme.onSurfaceVariant
                     )
-
-                    // ThemeSuperListPopup 放置在 TrailingIcon 的 ThemeIconButton 内部，由图标按钮触发并承载弹窗
-                    ThemeSuperListPopup(
-                        show = expanded,
-                        onDismissRequest = { expanded = false },
-                        offset = IntOffset(0, anchorHeightPx),
-                        maxHeight = 300.dp,
-                        minWidth = 200.dp,
-                        content = {
-                            // key 确保 options 更新时（如 loadProviders 完成）Popup 内容能正确重组
-                            key(options) {
-                                ThemeListPopupColumn {
-                                    if (options.isEmpty()) {
-                                        ThemeListPopupItem(
-                                            text = stringResource(R.string.ai_provider_empty),
-                                            onClick = {},
-                                        )
-                                    } else {
-                                        options.forEach { opt ->
-                                            ThemeListPopupItem(
-                                                text = opt,
-                                                onClick = {
-                                                    onValueChange(opt)
-                                                    expanded = false
-                                                },
-                                            )
-                                        }
-                                    }
+                }
+                ThemeSuperListPopup(
+                    show = expanded,
+                    onDismissRequest = { expanded = false },
+                    offset = IntOffset(0, anchorHeightPx),
+                    maxHeight = 300.dp,
+                    minWidth = 200.dp,
+                    content = {
+                        ThemeListPopupColumn {
+                            if (options.isEmpty()) {
+                                ThemeListPopupItem(
+                                    text = stringResource(R.string.ai_provider_empty),
+                                    onClick = {}
+                                )
+                            } else {
+                                options.forEach { opt ->
+                                    ThemeListPopupItem(
+                                        text = opt,
+                                        onClick = {
+                                            onValueChange(opt)
+                                            expanded = false
+                                        },
+                                    )
                                 }
                             }
                         }
-                    )
-                }
-            },
-        )
-
-    }
+                    }
+                )
+            }
+        },
+    )
 }
 
 /**
  * Model 下拉：可编辑，支持手动输入，同时可点击展开 ThemeSuperListPopup 选择。
- * 与 Miuix 文档一致：ThemeSuperListPopup 与 ThemeTextField 为同一 Box 的直接兄弟。
+ * ThemeSuperListPopup 与 ThemeIconButton 放在同一 Box 内作为兄弟，弹窗自然锚定到按钮下方。
  */
 @Composable
 private fun ModelListPopupField(
@@ -356,44 +360,46 @@ private fun ModelListPopupField(
     var expanded by remember { mutableStateOf(false) }
     var anchorHeightPx by remember { mutableStateOf(0) }
 
-    Box(modifier = modifier.fillMaxWidth()) {
-        ThemeTextField(
-            value = value,
-            onValueChange = onValueChange,
-            label = label,
-            modifier = Modifier
-                .fillMaxWidth()
-                .onGloballyPositioned { anchorHeightPx = it.size.height },
-            trailingIcon = {
-                ThemeIconButton(onClick = { expanded = true }) {
+    ThemeTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = label,
+        modifier = modifier.fillMaxWidth(),
+        trailingIcon = {
+            Box {
+                ThemeIconButton(
+                    onClick = { expanded = true },
+                    modifier = Modifier.onGloballyPositioned {
+                        anchorHeightPx = it.size.height
+                    }
+                ) {
                     ThemeIcon(
                         imageVector = Icons.Filled.ExpandMore,
                         contentDescription = null,
                         tint = AnkioTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            },
-        )
-        // 与 Miuix 文档一致：WindowListPopup 需与 anchor 为同一 Box 的直接兄弟，无嵌套
-        ThemeSuperListPopup(
-            show = expanded,
-            onDismissRequest = { expanded = false },
-            offset = IntOffset(0, anchorHeightPx),
-            maxHeight = 300.dp,
-            minWidth = 200.dp,
-            content = {
-                ThemeListPopupColumn {
-                    options.forEach { opt ->
-                        ThemeListPopupItem(
-                            text = opt,
-                            onClick = {
-                                onValueChange(opt)
-                                expanded = false
+                ThemeSuperListPopup(
+                    show = expanded,
+                    onDismissRequest = { expanded = false },
+                    offset = IntOffset(0, anchorHeightPx),
+                    maxHeight = 300.dp,
+                    minWidth = 200.dp,
+                    content = {
+                        ThemeListPopupColumn {
+                            options.forEach { opt ->
+                                ThemeListPopupItem(
+                                    text = opt,
+                                    onClick = {
+                                        onValueChange(opt)
+                                        expanded = false
+                                    }
+                                )
                             }
-                        )
+                        }
                     }
-                }
+                )
             }
-        )
-    }
+        },
+    )
 }

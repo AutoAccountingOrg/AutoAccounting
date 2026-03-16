@@ -182,6 +182,7 @@ private fun AiScreenPreview(
                     onTokenChange = {},
                     onApiUriChange = {},
                     onModelChange = {},
+                    onProviderDropdownOpen = {},
                     onFetchModels = {},
                     onTestTextAi = {},
                     onTestVisionAi = {},

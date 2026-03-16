@@ -59,7 +59,7 @@ class AiViewModel : ViewModel() {
         private set
 
     init {
-        loadProviders()
+        refreshProviders()
     }
 
     fun updateProvider(value: String) {
@@ -91,15 +91,34 @@ class AiViewModel : ViewModel() {
         }
     }
 
-    private fun loadProviders() {
+    fun refreshProvidersIfNeeded() {
+        if (providerList.isNotEmpty() || isLoading) return
+        refreshProviders()
+    }
+
+    fun refreshProviders() {
         viewModelScope.launch {
             isLoading = true
-            providerList = AiAPI.getProviders()
-            loadProviderInfo(provider)
-            if (provider.isEmpty() && providerList.isNotEmpty()) {
-                provider = providerList.first()
+            try {
+                val providers = AiAPI.getProviders()
+                providerList = providers
+
+                val selectedProvider = when {
+                    provider.isNotBlank() && providers.contains(provider) -> provider
+                    providers.isNotEmpty() -> providers.first()
+                    else -> ""
+                }
+
+                if (provider != selectedProvider) {
+                    provider = selectedProvider
+                }
+
+                if (selectedProvider.isNotEmpty()) {
+                    loadProviderInfo(selectedProvider)
+                }
+            } finally {
+                isLoading = false
             }
-            isLoading = false
         }
     }
 
