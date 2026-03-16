@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -54,6 +55,7 @@ import kotlin.math.max
 import kotlin.math.sin
 import net.ankio.auto.R
 import net.ankio.auto.ui.activity.HomeActivity
+import net.ankio.auto.utils.CustomTabsHelper
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.PreviewAll
 import net.ankio.theme.PreviewAllThemes
@@ -61,6 +63,7 @@ import net.ankio.theme.ThemePreviewConfig
 import net.ankio.theme.ThemePreviewParameterProvider
 import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemePrimaryButton
+import net.ankio.theme.compat.ThemeSecondaryButton
 import net.ankio.theme.compat.ThemeText
 
 /**
@@ -145,29 +148,53 @@ fun SuccessScreen(onCompleted: () -> Unit) {
             )
         }
 
-        ThemePrimaryButton(
-            onClick = {
-                onCompleted()
-                val intent = Intent(context, HomeActivity::class.java)
-                context.startActivity(intent)
-            },
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(0.7f)
-                .padding(bottom = 32.dp)
+                .padding(bottom = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            ThemeText(
-                stringResource(R.string.success_button),
-                AnkioTheme.textStyles.body1,
-                colors.onPrimary
-            )
-            Spacer(Modifier.width(8.dp))
-            ThemeIcon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = colors.onPrimary
-            )
+            val docUrl = stringResource(R.string.success_doc_url)
+            ThemeSecondaryButton(
+                onClick = { CustomTabsHelper.launchUrlOrCopy(docUrl) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                ThemeIcon(
+                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = colors.onSurface
+                )
+                Spacer(Modifier.width(8.dp))
+                ThemeText(
+                    stringResource(R.string.success_view_doc),
+                    AnkioTheme.textStyles.body1,
+                    colors.onSurface
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            ThemePrimaryButton(
+                onClick = {
+                    onCompleted()
+                    val intent = Intent(context, HomeActivity::class.java)
+                    context.startActivity(intent)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                ThemeText(
+                    stringResource(R.string.success_button),
+                    AnkioTheme.textStyles.body1,
+                    colors.onPrimary
+                )
+                Spacer(Modifier.width(8.dp))
+                ThemeIcon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = colors.onPrimary
+                )
+            }
         }
     }
 }
