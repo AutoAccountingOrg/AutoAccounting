@@ -22,7 +22,7 @@ package net.ankio.theme.compat
  * 已实现：Button, Surface, Card, Text, Icon, IconButton, Divider,
  * Switch, Checkbox, Slider, ProgressIndicator, FloatingActionButton,
  * TopAppBar, NavigationBar, NavigationRail, TabRow, SmallTitle, PullToRefresh,
- * TextField, SearchBar, ColorPalette, ColorPicker, FloatingToolbar, NumberPicker,
+ * TextField, SearchBar, ButtonGroup, ColorPalette, ColorPicker, FloatingToolbar, NumberPicker,
  * SuperListPopup, ThemeListPopupColumn, SuperDropdown, SuperSpinner。
  *
  * 注：BasicComponent 在 Miuix 库中不存在，未实现。
