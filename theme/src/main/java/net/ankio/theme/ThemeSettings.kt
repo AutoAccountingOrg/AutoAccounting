@@ -21,6 +21,7 @@ import android.content.res.Configuration
 import androidx.core.content.edit
 
 import com.google.android.material.color.DynamicColors
+import java.lang.ref.WeakReference
 
 /** 与 AppCompatDelegate 夜模式常量一致，供 setDefaultNightMode 使用 */
 private const val MODE_NIGHT_NO = 1
@@ -48,13 +49,13 @@ object ThemeSettings {
     private var pref: android.content.SharedPreferences? = null
 
     @Volatile
-    private var ctx: Context? = null
+    private var ctx: WeakReference<Context>? = null
 
     /**
      * 初始化，必须在 Application.onCreate 中调用。
      */
     fun init(context: Context) {
-        ctx = context
+        ctx = WeakReference(context)
         pref = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
@@ -112,7 +113,7 @@ object ThemeSettings {
 
     /** 是否处于深色主题（需已 init） */
     val isDark: Boolean
-        get() = ctx?.let { isNightModeEnabled(it.resources.configuration) } ?: false
+        get() = ctx?.let { isNightModeEnabled(it.get()!!.resources.configuration) } ?: false
 
     /** 主题化上下文，供 View 膨胀使用 */
     fun themedContext(context: Context): Context {
