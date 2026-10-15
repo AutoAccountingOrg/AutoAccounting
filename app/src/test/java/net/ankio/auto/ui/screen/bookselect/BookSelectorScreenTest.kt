@@ -18,6 +18,7 @@ import android.app.Application
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.runBlocking
 import net.ankio.auto.testing.TestTheme
@@ -63,5 +64,15 @@ class BookSelectorScreenTest {
         compose.onNodeWithTag(BookSelectorTags.income(1)).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(BookSelectorTags.expend(3)).performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf(1L to BillType.Income, 3L to BillType.Expend), got)
+    }
+
+    @Test fun titleShownWhenGiven() {
+        compose.setContent { TestTheme { BookSelectorList(state(), false, "Categories") { _, _ -> } } }
+        compose.onNodeWithTag(BookSelectorTags.TITLE).assertTextEquals("Categories")
+    }
+
+    @Test fun noTitleByDefault() {
+        compose.setContent { TestTheme { BookSelectorList(state(), false) { _, _ -> } } }
+        compose.onNodeWithTag(BookSelectorTags.TITLE).assertDoesNotExist()
     }
 }

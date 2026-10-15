@@ -44,6 +44,7 @@ import org.ezbook.server.constant.BillType
 import org.ezbook.server.db.model.BookNameModel
 
 object BookSelectorTags {
+    const val TITLE = "booksel_title"
     fun row(id: Long) = "booksel:$id"
     fun income(id: Long) = "booksel_in:$id"
     fun expend(id: Long) = "booksel_out:$id"
@@ -66,9 +67,10 @@ class BookSelectorState(private val load: suspend () -> List<BookNameModel>, pri
  * 否则点击整行，类型固定为支出（与旧适配器一致）。
  */
 @Composable
-fun BookSelectorList(state: BookSelectorState, showType: Boolean, onSelect: (BookNameModel, BillType) -> Unit) {
+fun BookSelectorList(state: BookSelectorState, showType: Boolean, title: String? = null, onSelect: (BookNameModel, BillType) -> Unit) {
     val c = AnkioTheme.colorScheme
     val t = AnkioTheme.textStyles
+    if (title != null) ThemeText(title, t.title3, c.onSurface, Modifier.fillMaxWidth().testTag(BookSelectorTags.TITLE).padding(bottom = 8.dp))
     if (state.loading) { ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth()); return }
     if (state.books.isEmpty()) { EmptyHint(); return }
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {

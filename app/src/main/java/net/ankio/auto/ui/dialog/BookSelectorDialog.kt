@@ -35,6 +35,8 @@ class BookSelectorDialog internal constructor(context: Context) : ComposeSheetDi
     private var reloadKey by mutableStateOf(0)
     private var callback: ((BookNameModel, BillType) -> Unit)? = null
 
+    private var title by mutableStateOf<String?>(null)
+    fun setTitle(title: String) = apply { this.title = title }
     fun setShowSelect(show: Boolean) = apply { showSelect = show }
     fun setCallback(callback: (BookNameModel, BillType) -> Unit) = apply { this.callback = callback }
     fun refreshData() { reloadKey++ }
@@ -43,7 +45,7 @@ class BookSelectorDialog internal constructor(context: Context) : ComposeSheetDi
     override fun Content() {
         val state = remember { BookSelectorState({ BookNameAPI.list() }, { PrefManager.defaultBook }) }
         LaunchedEffect(reloadKey) { state.refresh() }
-        BookSelectorList(state, showSelect) { b, type -> callback?.invoke(b, type); dismiss() }
+        BookSelectorList(state, showSelect, title) { b, type -> callback?.invoke(b, type); dismiss() }
     }
 
     override fun onDialogDestroy() {

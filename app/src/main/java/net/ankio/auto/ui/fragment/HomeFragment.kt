@@ -118,6 +118,7 @@ class HomeFragment : ComposeFragment() {
             HomeAction.BOOKS -> nav.navigate(R.id.bookFragment)
             HomeAction.CATEGORY -> BaseSheetDialog.create<BookSelectorDialog>(requireContext())
                 .setShowSelect(false)
+                .setTitle(getString(R.string.title_category))
                 .setCallback { book, _ ->
                     nav.navigate(R.id.categoryFragment, android.os.Bundle().apply {
                         putString(CategoryFragment.ARG_BOOK_MODEL, Gson().toJson(book))
