@@ -29,7 +29,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import net.ankio.auto.BuildConfig
 import net.ankio.auto.R
@@ -78,7 +78,7 @@ class HomeFragment : ComposeFragment() {
     override fun Content() {
         val viewModel = viewModel<HomeViewModel>(factory = viewModelFactory { initializer { HomeViewModel(Env) } })
             .also { if (vm == null) { vm = it; it.onResume() } }
-        val nav = findNavController()
+        val nav = appNav()
         HomePage(
             viewModel,
             onExplore = {
@@ -113,7 +113,7 @@ class HomeFragment : ComposeFragment() {
     }
 
     private fun onAction(a: HomeAction) {
-        val nav = findNavController()
+        val nav = appNav()
         when (a) {
             HomeAction.BOOKS -> nav.navigate(R.id.bookFragment)
             HomeAction.CATEGORY -> BaseSheetDialog.create<BookSelectorDialog>(requireContext())

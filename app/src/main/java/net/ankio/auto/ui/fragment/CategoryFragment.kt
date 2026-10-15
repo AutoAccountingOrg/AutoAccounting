@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import net.ankio.auto.R
 import net.ankio.auto.http.api.CategoryAPI
@@ -86,7 +86,7 @@ class CategoryFragment : ComposeFragment() {
                     .setCallback { b, _ -> viewModel.switchBook(b) }.show()
             },
             onEdit = { t ->
-                findNavController().navigate(R.id.categoryEditFragment, Bundle().apply {
+                appNav().navigate(R.id.categoryEditFragment, Bundle().apply {
                     putLong("categoryId", t.categoryId)
                     putString("bookName", viewModel.book.name)
                     putString("bookRemoteId", viewModel.book.remoteId)

@@ -29,13 +29,21 @@ import net.ankio.auto.R
 import net.ankio.auto.ui.api.BaseComposeActivity
 import net.ankio.auto.ui.api.BaseSheetDialog
 import net.ankio.auto.ui.dialog.UpdateDialog
+import net.ankio.auto.ui.nav.AppNavigator
+import net.ankio.auto.ui.nav.AppNavigatorOwner
+import net.ankio.auto.ui.nav.ComposeNavigator
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import net.ankio.auto.ui.screen.home.HomeScreen
 import net.ankio.auto.ui.vm.HomeActivityVm
 import net.ankio.auto.update.AppUpdateHelper
 import net.ankio.auto.update.RuleUpdateHelper
 import net.ankio.auto.utils.CustomTabsHelper
 
-class HomeActivity : BaseComposeActivity() {
+class HomeActivity : BaseComposeActivity(), AppNavigatorOwner {
+    private var navController: NavHostController? = null
+    override val navigator: AppNavigator = ComposeNavigator { navController }
+
     private val vm: HomeActivityVm by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +97,8 @@ class HomeActivity : BaseComposeActivity() {
             onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
         }
 
-        HomeScreen()
+        val controller = rememberNavController()
+        navController = controller
+        HomeScreen(controller)
     }
 }

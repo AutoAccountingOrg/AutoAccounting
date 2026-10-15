@@ -15,7 +15,7 @@
 
 package net.ankio.auto.ui.fragment.settings
 
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
 import net.ankio.auto.ui.api.PrefsFragment
 import net.ankio.auto.ui.screen.prefs.AiAssistantPrefs
@@ -24,5 +24,5 @@ import net.ankio.auto.ui.screen.prefs.AiAssistantPrefs
 class AIAssistantPreferenceFragment : PrefsFragment() {
     override val titleRes = R.string.setting_title_ai_assistant
     override fun createController() =
-        AiAssistantPrefs.controller(AiAssistantPrefs.store(), openAiConfig = { findNavController().navigate(R.id.aiConfigFragment) })
+        AiAssistantPrefs.controller(AiAssistantPrefs.store(), openAiConfig = { appNav().navigate(R.id.aiConfigFragment) })
 }

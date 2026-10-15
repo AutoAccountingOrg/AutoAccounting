@@ -22,7 +22,7 @@ import androidx.core.os.bundleOf
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
 import net.ankio.auto.ui.api.ComposeFragment
 import net.ankio.auto.ui.screen.aisummary.AiSummaryMessage
@@ -38,7 +38,7 @@ class AiSummaryFragment : ComposeFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // 功能关闭时直接返回
-        if (!PrefManager.aiMonthlySummary) findNavController().popBackStack()
+        if (!PrefManager.aiMonthlySummary) appNav().back()
     }
 
     @Composable
@@ -54,7 +54,7 @@ class AiSummaryFragment : ComposeFragment() {
             }
         })
         AiSummaryScreen(vm, onBack = ::navigateUp, onOpen = { id ->
-            findNavController().navigate(R.id.analysisDetailFragment, bundleOf("task_id" to id))
+            appNav().navigate(R.id.analysisDetailFragment, bundleOf("task_id" to id))
         })
     }
 }

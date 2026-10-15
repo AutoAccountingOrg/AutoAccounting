@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import net.ankio.auto.R
 import net.ankio.auto.ui.api.ComposeFragment
@@ -45,7 +45,7 @@ class BookFragment : ComposeFragment() {
         }).also { vm = it }
         BookScreen(viewModel, onBack = ::navigateUp, onEdit = { book ->
             val bundle = Bundle().apply { book?.let { putString("bookModel", Gson().toJson(it)) } }
-            findNavController().navigate(R.id.bookEditFragment, bundle)
+            appNav().navigate(R.id.bookEditFragment, bundle)
         })
     }
 }

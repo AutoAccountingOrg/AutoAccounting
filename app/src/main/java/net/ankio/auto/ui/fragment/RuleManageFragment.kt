@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import net.ankio.auto.R
 import net.ankio.auto.http.api.CategoryRuleAPI
@@ -62,9 +62,9 @@ class RuleManageFragment : ComposeFragment() {
         val cvm = viewModel<CategoryRulesViewModel>(factory = viewModelFactory { initializer { CategoryRulesViewModel(Repo) } })
         if (data == null) { data = d; category = cvm; d.refresh(); cvm.reload() }
         RuleManageScreen(d, cvm, onBack = null,
-            onEditRule = { findNavController().navigate(R.id.RuleEditV3Fragment, Bundle().apply { putString("rule", Gson().toJson(it)) }) },
+            onEditRule = { appNav().navigate(R.id.RuleEditV3Fragment, Bundle().apply { putString("rule", Gson().toJson(it)) }) },
             onEditCategoryRule = { r ->
-                findNavController().navigate(R.id.categoryRuleEditFragment, r?.let { Bundle().apply { putString("data", Gson().toJson(it)); putLong("ruleId", it.id) } })
+                appNav().navigate(R.id.categoryRuleEditFragment, r?.let { Bundle().apply { putString("data", Gson().toJson(it)); putLong("ruleId", it.id) } })
             })
     }
 }

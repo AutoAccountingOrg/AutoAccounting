@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
 import net.ankio.auto.ui.api.ComposeFragment
 import net.ankio.auto.ui.screen.asset.AssetRepository
@@ -43,7 +43,7 @@ class AssetFragment : ComposeFragment() {
             initializer { AssetViewModel(AssetRepository.Default) { ToastUtils.info(getString(it)) } }
         }).also { if (vm == null) { vm = it; it.reload() } }
         AssetScreen(viewModel, onBack = ::navigateUp, showCurrency = net.ankio.auto.utils.PrefManager.featureMultiCurrency, onEdit = { id ->
-            findNavController().navigate(R.id.assetEditFragment, Bundle().apply { putLong("assetId", id) })
+            appNav().navigate(R.id.assetEditFragment, Bundle().apply { putLong("assetId", id) })
         })
     }
 }

@@ -25,7 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import kotlinx.coroutines.launch
 import net.ankio.auto.BuildConfig
@@ -123,7 +123,7 @@ class DataFragment : ComposeFragment(), DataActions {
     }
 
     override fun createRule(item: AppDataModel) {
-        findNavController().navigate(R.id.RuleEditV3Fragment, Bundle().apply { putString("data", Gson().toJson(item)) })
+        appNav().navigate(R.id.RuleEditV3Fragment, Bundle().apply { putString("data", Gson().toJson(item)) })
     }
 
     override fun upload(item: AppDataModel) {

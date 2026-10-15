@@ -18,6 +18,7 @@ package net.ankio.auto.ui.api
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import net.ankio.theme.compat.ThemeSurface
@@ -45,7 +46,7 @@ import net.ankio.theme.ThemeSettings
  *
  * 子类只需实现 [Content] 提供 Composable 内容即可。
  */
-abstract class BaseComposeActivity : ComponentActivity() {
+abstract class BaseComposeActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

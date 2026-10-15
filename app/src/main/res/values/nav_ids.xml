@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="homeFragment" type="id" />
+    <item name="dataFragment" type="id" />
+    <item name="ruleFragment" type="id" />
+    <item name="RuleEditV3Fragment" type="id" />
+    <item name="logFragment" type="id" />
+    <item name="orderFragment" type="id" />
+    <item name="settingFragment" type="id" />
+    <item name="recordingPreferenceFragment" type="id" />
+    <item name="interactionPreferenceFragment" type="id" />
+    <item name="pageSignaturesFragment" type="id" />
+    <item name="aiAssistantPreferenceFragment" type="id" />
+    <item name="dataManagementPreferenceFragment" type="id" />
+    <item name="systemPreferenceFragment" type="id" />
+    <item name="aboutPreferenceFragment" type="id" />
+    <item name="aiConfigFragment" type="id" />
+    <item name="remarkFormatFragment" type="id" />
+    <item name="bookFragment" type="id" />
+    <item name="bookEditFragment" type="id" />
+    <item name="categoryFragment" type="id" />
+    <item name="categoryEditFragment" type="id" />
+    <item name="categoryMapFragment" type="id" />
+    <item name="assetFragment" type="id" />
+    <item name="assetEditFragment" type="id" />
+    <item name="assetMapFragment" type="id" />
+    <item name="tagFragment" type="id" />
+    <item name="tagEditFragment" type="id" />
+    <item name="dataFilterFragment" type="id" />
+    <item name="appWhiteListFragment" type="id" />
+    <item name="aiSummaryFragment" type="id" />
+    <item name="analysisDetailFragment" type="id" />
+    <item name="statisticFragment" type="id" />
+    <item name="categoryRuleEditFragment" type="id" />
+    <item name="uiSettingsFragment" type="id" />
+</resources>

@@ -23,15 +23,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import net.ankio.theme.AutoTheme
 import net.ankio.theme.compat.ThemeSurface
 
 /**
  * 迁移期的 Compose 页面宿主。
  *
- * 导航仍由 nav_graph（Fragment）驱动，页面内容完全由 [Content] 提供；
- * 待全部页面迁移完成后，可整体切换到 Navigation Compose 并删除这些宿主。
+ * 由 HomeScreen 的 Navigation Compose NavHost 通过 AndroidFragment 承载，
+ * 页面内容完全由 [Content] 提供。
  */
 abstract class ComposeFragment : Fragment() {
 
@@ -54,6 +54,6 @@ abstract class ComposeFragment : Fragment() {
 
     /** 返回上一页 */
     protected fun navigateUp() {
-        findNavController().popBackStack()
+        appNav().back()
     }
 }

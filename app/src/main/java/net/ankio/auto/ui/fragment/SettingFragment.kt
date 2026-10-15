@@ -20,7 +20,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
 import net.ankio.auto.http.LicenseNetwork
 import net.ankio.auto.ui.api.ComposeFragment
@@ -57,15 +57,15 @@ class SettingFragment : ComposeFragment() {
             viewModel,
             onPurchase = { CustomTabsHelper.launchUrl(requireActivity(), LicenseNetwork.url.toUri()) },
             onOpen = { e ->
-                findNavController().navigate(
+                appNav().navigate(
                     when (e) {
-                        SettingEntry.Recording -> R.id.action_settingFragment_to_recordingPreferenceFragment
-                        SettingEntry.Interaction -> R.id.action_settingFragment_to_interactionPreferenceFragment
-                        SettingEntry.AiAssistant -> R.id.action_settingFragment_to_aiAssistantPreferenceFragment
-                        SettingEntry.DataManagement -> R.id.action_settingFragment_to_dataManagementPreferenceFragment
-                        SettingEntry.Appearance -> R.id.action_settingFragment_to_uiSettingsFragment
-                        SettingEntry.System -> R.id.action_settingFragment_to_systemPreferenceFragment
-                        SettingEntry.About -> R.id.action_settingFragment_to_aboutPreferenceFragment
+                        SettingEntry.Recording -> R.id.recordingPreferenceFragment
+                        SettingEntry.Interaction -> R.id.interactionPreferenceFragment
+                        SettingEntry.AiAssistant -> R.id.aiAssistantPreferenceFragment
+                        SettingEntry.DataManagement -> R.id.dataManagementPreferenceFragment
+                        SettingEntry.Appearance -> R.id.uiSettingsFragment
+                        SettingEntry.System -> R.id.systemPreferenceFragment
+                        SettingEntry.About -> R.id.aboutPreferenceFragment
                     }
                 )
             },

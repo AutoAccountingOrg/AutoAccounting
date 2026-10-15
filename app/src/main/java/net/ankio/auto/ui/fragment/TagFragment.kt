@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
 import net.ankio.auto.ui.api.ComposeFragment
 import net.ankio.auto.ui.screen.tag.TagMessage
@@ -51,7 +51,7 @@ class TagFragment : ComposeFragment() {
             }
         }).also { vm = it }
         TagScreen(viewModel, onBack = ::navigateUp, onEdit = { id ->
-            findNavController().navigate(R.id.tagEditFragment, Bundle().apply { putLong("tagId", id) })
+            appNav().navigate(R.id.tagEditFragment, Bundle().apply { putLong("tagId", id) })
         })
     }
 }

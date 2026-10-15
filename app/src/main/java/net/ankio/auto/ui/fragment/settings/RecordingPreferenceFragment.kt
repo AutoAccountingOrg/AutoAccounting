@@ -15,7 +15,7 @@
 
 package net.ankio.auto.ui.fragment.settings
 
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
 import net.ankio.auto.ui.api.BaseSheetDialog
 import net.ankio.auto.ui.api.PrefsFragment
@@ -63,7 +63,7 @@ class RecordingPreferenceFragment : PrefsFragment() {
                 }
                 .show()
         }
-        override fun openRemarkFormat() { findNavController().navigate(R.id.remarkFormatFragment) }
+        override fun openRemarkFormat() { appNav().navigate(R.id.remarkFormatFragment) }
     }
 
     override fun createController() = RecordingPrefs.controller(RecordingPrefs.store(), effects)

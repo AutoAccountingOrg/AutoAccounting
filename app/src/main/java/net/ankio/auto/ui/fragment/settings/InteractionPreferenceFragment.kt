@@ -15,7 +15,7 @@
 
 package net.ankio.auto.ui.fragment.settings
 
-import androidx.navigation.fragment.findNavController
+import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
 import net.ankio.auto.service.CoreService
 import net.ankio.auto.ui.api.PrefsFragment
@@ -28,6 +28,6 @@ class InteractionPreferenceFragment : PrefsFragment() {
         InteractionPrefs.store(),
         // 双击背部触发 OCR 由 CoreService 承载，运行中时重启以即时生效
         onBackTapChanged = { if (CoreService.isRunning(requireContext())) CoreService.restart(requireActivity()) },
-        openPageSignatures = { findNavController().navigate(R.id.action_interactionPreferenceFragment_to_pageSignaturesFragment) },
+        openPageSignatures = { appNav().navigate(R.id.pageSignaturesFragment) },
     )
 }
