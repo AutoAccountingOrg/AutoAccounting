@@ -35,6 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import net.ankio.auto.R
 import net.ankio.auto.ui.screen.common.ListPage
@@ -109,7 +111,9 @@ private fun EditSheet(p: TextPref, c: PrefsController) {
                 text, { text = it },
                 modifier = Modifier.fillMaxWidth().testTag(PrefsTags.EDIT_FIELD),
                 singleLine = !p.multiLine,
-                keyboardOptions = if (p.numeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
+                placeholder = p.placeholder,
+                visualTransformation = if (p.password) PasswordVisualTransformation() else VisualTransformation.None,
+                keyboardOptions = when { p.numeric -> KeyboardOptions(keyboardType = KeyboardType.Number); p.password -> KeyboardOptions(keyboardType = KeyboardType.Password); else -> KeyboardOptions.Default },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ThemeSecondaryButton(onClick = c::cancelEdit, text = stringResource(R.string.cancel_msg), modifier = Modifier.weight(1f))

@@ -86,6 +86,8 @@ class TextPref(
     val multiLine: Boolean = false,
     val numeric: Boolean = false,
     override val enabled: () -> Boolean = { true },
+    val password: Boolean = false,
+    val placeholder: String = "",
 ) : Pref
 
 class PrefSection(@StringRes val title: Int, val items: List<Pref>)
