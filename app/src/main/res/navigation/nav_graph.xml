@@ -70,8 +70,7 @@
     <fragment
         android:id="@+id/dataFragment"
         android:name="net.ankio.auto.ui.fragment.DataFragment"
-        android:label="@string/title_data"
-        tools:layout="@layout/fragment_plugin_data">
+        android:label="@string/title_data">
 
 
     </fragment>
