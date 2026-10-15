@@ -20,7 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import net.ankio.auto.R
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.tagedit.TagEditEvent
 import net.ankio.auto.ui.screen.tagedit.TagEditRepository
 import net.ankio.auto.ui.screen.tagedit.TagEditScreen
@@ -28,7 +28,7 @@ import net.ankio.auto.ui.screen.tagedit.TagEditViewModel
 import net.ankio.auto.ui.utils.ToastUtils
 
 /** 标签编辑 —— nav_graph 宿主 */
-class TagEditFragment : ComposeFragment() {
+class TagEditFragment : ComposePage() {
     @Composable
     override fun Content() {
         val tagId = arguments?.getLong("tagId", 0) ?: 0

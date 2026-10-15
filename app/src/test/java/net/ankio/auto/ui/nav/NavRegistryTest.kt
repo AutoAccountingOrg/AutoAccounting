@@ -51,6 +51,7 @@ class NavRegistryTest {
     /** 已迁移为纯 Compose 页面的目的地（不再经 AndroidFragment 承载） */
     private val pages = listOf<Int>(
         R.id.tagFragment,
+        R.id.tagEditFragment,
         // MIGRATED_PAGES
     )
 
