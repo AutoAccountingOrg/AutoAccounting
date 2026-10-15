@@ -54,6 +54,7 @@ class NavRegistryTest {
         R.id.tagEditFragment,
         R.id.assetFragment,
         R.id.assetEditFragment,
+        R.id.assetMapFragment,
         // MIGRATED_PAGES
     )
 

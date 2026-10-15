@@ -22,7 +22,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import net.ankio.auto.App
 import net.ankio.auto.http.api.AssetsMapAPI
 import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.dialog.AssetsMapDialog
 import net.ankio.auto.ui.screen.assetmap.AssetMapRepository
 import net.ankio.auto.ui.screen.assetmap.AssetMapScreen
@@ -30,7 +30,7 @@ import net.ankio.auto.ui.screen.assetmap.AssetMapViewModel
 import net.ankio.auto.ui.utils.ToastUtils
 
 /** 资产映射 —— nav_graph 宿主；编辑仍复用 AssetsMapDialog */
-class AssetMapFragment : ComposeFragment() {
+class AssetMapFragment : ComposePage() {
     @Composable
     override fun Content() {
         val vm = viewModel<AssetMapViewModel>(factory = viewModelFactory {
