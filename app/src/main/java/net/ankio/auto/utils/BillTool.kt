@@ -17,7 +17,6 @@ package net.ankio.auto.utils
 
 import android.net.Uri
 import androidx.core.content.ContextCompat
-import com.google.android.material.textview.MaterialTextView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -111,31 +110,6 @@ object BillTool {
     }
 
 
-    fun setTextViewPrice(
-        price: Double,
-        type: BillType,
-        view: MaterialTextView,
-        currencyUnit: String? = null
-    ) {
-        val t = getType(type)
-        val color = ContextCompat.getColor(view.context, getColor(t))
-        view.setTextColor(color)
-        // 有货币单位则追加到金额后面，如 "- 100.0 USD"
-        val suffix = if (currencyUnit.isNullOrEmpty()) "" else " $currencyUnit"
-        val sign = when (t) {
-            BillType.Expend, BillType.ExpendReimbursement, BillType.ExpendLending, BillType.ExpendRepayment -> {
-                "- "
-            }
-
-            BillType.Income, BillType.IncomeLending, BillType.IncomeRepayment, BillType.IncomeReimbursement -> {
-                "+ "
-            }
-
-            else -> ""
-        }
-        view.text =
-            view.context.getString(R.string.bill_amount_format, sign, price.toString(), suffix)
-    }
 
     /**
      * 获取多币种转换提示文本
