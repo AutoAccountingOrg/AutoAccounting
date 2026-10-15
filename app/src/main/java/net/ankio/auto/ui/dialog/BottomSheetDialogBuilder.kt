@@ -38,7 +38,7 @@ open class BottomSheetDialogBuilder internal constructor(context: Context) : Com
     protected var positive by mutableStateOf<SheetButton?>(null)
     private var negative by mutableStateOf<SheetButton?>(null)
 
-    override fun setTitle(titleId: Int) { setTitleInt(titleId) }
+    fun setTitle(titleId: Int) { setTitleInt(titleId) }
     open fun setTitle(title: String): BottomSheetDialogBuilder = apply { this.title = title }
     open fun setTitleInt(title: Int): BottomSheetDialogBuilder = setTitle(ctx.getString(title))
     open fun setMessage(message: String): BottomSheetDialogBuilder = apply { messages += message }

@@ -21,7 +21,6 @@ import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.elevation.SurfaceColors
 import com.google.android.material.R as MaterialR
 import androidx.appcompat.R as AppCompatR
 import net.ankio.auto.autoApp
@@ -85,7 +84,6 @@ object DynamicColors {
 
     val Outline get() = resolve(MaterialR.attr.colorOutline)
 
-    val SurfaceColor3 get() = SurfaceColors.SURFACE_3.getColor(themedApp())
 
 }
 

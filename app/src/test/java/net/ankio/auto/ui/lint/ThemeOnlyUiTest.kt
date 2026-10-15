@@ -18,4 +18,10 @@ class ThemeOnlyUiTest {
         val bad = offenders(Regex("""androidx\.compose\.material3\b"""))
         assertTrue("direct material3 usage: $bad", bad.isEmpty())
     }
+
+    @Test
+    fun noMaterialBottomSheet() {
+        val bad = offenders(Regex("""com\.google\.android\.material\.bottomsheet"""))
+        assertTrue("sheets must use net.ankio.theme.sheet: $bad", bad.isEmpty())
+    }
 }

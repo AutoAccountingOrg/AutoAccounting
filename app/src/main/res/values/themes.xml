@@ -38,16 +38,6 @@
         <item name="android:enforceStatusBarContrast">false</item>
     </style>
 
-    <style name="BottomSheetDialog" parent="Theme.Material3.DayNight.BottomSheetDialog">
-        <item name="bottomSheetStyle">@android:color/transparent</item>
-        <item name="enableEdgeToEdge">true</item>
-        <item name="android:backgroundDimAmount">0.5</item>
-        <item name="android:windowSoftInputMode">adjustResize</item>
-        <item name="android:windowLightStatusBar" tools:ignore="NewApi">true</item>
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-    </style>
 
     <style name="TransparentActivityTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>

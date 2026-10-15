@@ -17,10 +17,7 @@ package net.ankio.auto.ui.api
 import android.app.Application
 import android.content.Context
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.ComposeView
 import androidx.test.core.app.ApplicationProvider
 import net.ankio.theme.ThemeSettings
 import org.junit.Assert.assertFalse
@@ -33,6 +30,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import android.os.Looper
+import android.view.WindowManager
+import androidx.lifecycle.LifecycleService
+import net.ankio.theme.AnkioTheme
+import net.ankio.theme.compat.ThemeText
+import org.junit.Assert.assertEquals
 
 /** 真正 show 一个底部弹窗：内容可组合、关闭后释放（防 ComposeView.Content 递归、观察者泄漏回归） */
 @RunWith(RobolectricTestRunner::class)
@@ -42,21 +44,61 @@ class BaseSheetDialogScreenTest {
 
     class TestSheet(context: Context) : ComposeSheetDialog(context) {
         var composed = 0
-        override fun chromeStyle() = ChromeStyle(round = true, background = Color.White)
-        @Composable override fun Content() { composed++; Text("sheet body") }
+        var dismissed = 0
+        init { setOnDismiss { dismissed++ } }
+        override fun roundStyle() = true
+        @Composable override fun Content() {
+            composed++
+            ThemeText("sheet body", AnkioTheme.textStyles.body1, AnkioTheme.colorScheme.onSurface)
+        }
     }
 
+    class HostService : LifecycleService()
+
+    private fun idle() = repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100)) }
+    private fun activity() = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+
     @Test fun showComposesDialogContentAndDismissReleases() {
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val activity = activity().get()
         val sheet = TestSheet(activity)
+        val before = (activity.lifecycle as androidx.lifecycle.LifecycleRegistry).observerCount
         sheet.show()
-        shadowOf(Looper.getMainLooper()).idle()
+        idle()
         assertTrue(sheet.isShowing)
         assertTrue("应组合弹窗自身的 Content", sheet.composed > 0)
-        val observers = (activity.lifecycle as androidx.lifecycle.LifecycleRegistry).observerCount
+        assertEquals(WindowManager.LayoutParams.TYPE_APPLICATION, sheet.windowType)
         sheet.dismiss()
-        shadowOf(Looper.getMainLooper()).idle()
+        idle()
         assertFalse(sheet.isShowing)
-        assertTrue((activity.lifecycle as androidx.lifecycle.LifecycleRegistry).observerCount < observers)
+        assertEquals(1, sheet.dismissed)
+        assertEquals(before, (activity.lifecycle as androidx.lifecycle.LifecycleRegistry).observerCount)
+    }
+
+    @Test fun backDismissesOnlyWhenCancelable() {
+        val activity = activity().get()
+        val locked = TestSheet(activity)
+        locked.show(cancel = false); idle()
+        locked.pressBack(); idle()
+        assertTrue(locked.isShowing)
+        locked.dismiss(); idle()
+
+        val sheet = TestSheet(activity)
+        sheet.show(cancel = true); idle()
+        sheet.pressBack(); idle()
+        assertFalse(sheet.isShowing)
+    }
+
+    @Test fun hostDestroyClosesSheet() {
+        val controller = activity()
+        val sheet = TestSheet(controller.get())
+        sheet.show(); idle()
+        controller.pause().stop().destroy(); idle()
+        assertFalse(sheet.isShowing)
+    }
+
+    @Test fun serviceHostUsesOverlayWindow() {
+        val service = Robolectric.buildService(HostService::class.java).create().get()
+        val sheet = TestSheet(service)
+        assertEquals(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, sheet.windowType)
     }
 }
