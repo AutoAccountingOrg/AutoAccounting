@@ -61,7 +61,7 @@ object NavRegistry {
         R.id.analysisDetailFragment to NavDest.Page(::AnalysisDetailFragment),
         R.id.statisticFragment to NavDest.Page(::SummaryWebViewFragment),
         R.id.categoryRuleEditFragment to NavDest.Page(::CategoryRuleEditFragment),
-        R.id.uiSettingsFragment to NavDest.FragmentDest(UiSettingsFragment::class.java),
+        R.id.uiSettingsFragment to NavDest.Page(::UiSettingsFragment),
     )
 
     const val TABS = "tabs"
