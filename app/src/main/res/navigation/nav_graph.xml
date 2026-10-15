@@ -361,8 +361,7 @@
     <fragment
         android:id="@+id/statisticFragment"
         android:name="net.ankio.auto.ui.fragment.SummaryWebViewFragment"
-        android:label="@string/stat_title"
-        tools:layout="@layout/fragment_summary_webview">
+        android:label="@string/stat_title">
 
     </fragment>
 

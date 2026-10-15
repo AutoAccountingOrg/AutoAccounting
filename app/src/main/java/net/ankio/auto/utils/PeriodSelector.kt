@@ -165,7 +165,7 @@ object PeriodSelector {
     /**
      * 自定义区间选择
      */
-    private fun showCustomRangePicker(
+    fun showCustomRangePicker(
         context: Context,
         currentStart: Long,
         currentEnd: Long,
