@@ -44,6 +44,8 @@ class SwitchPref(
     val get: () -> Boolean,
     val set: (Boolean) -> Unit,
     override val enabled: () -> Boolean = { true },
+    /** 动态摘要，优先于 [summary] */
+    val dynamicSummary: ((Context) -> String)? = null,
 ) : Pref
 
 /** 单选；[options] 返回 (显示文本, 值) 列表 */

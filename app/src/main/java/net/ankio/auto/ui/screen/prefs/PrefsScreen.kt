@@ -82,7 +82,7 @@ private fun PrefItem(p: Pref, c: PrefsController, pos: SettingCardPosition) {
     when (p) {
         is SwitchPref -> ThemeSettingSwitch(
             title = stringResource(p.title), checked = p.get(), onCheckedChange = { c.toggle(p, it) },
-            startAction = icon, modifier = m, summary = p.summary?.let { stringResource(it) }, position = pos,
+            startAction = icon, modifier = m, summary = p.dynamicSummary?.invoke(ctx) ?: p.summary?.let { stringResource(it) }, position = pos,
         )
         is ChoicePref -> {
             val opts = remember(p.key) { p.options(ctx) }
