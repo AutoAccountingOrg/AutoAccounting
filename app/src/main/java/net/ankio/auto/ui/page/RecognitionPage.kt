@@ -30,7 +30,8 @@ class RecognitionPage : ComposePage() {
                 when (e) {
                     RecognitionEntry.Data -> R.id.dataPage
                     RecognitionEntry.Rules -> R.id.rulePage
-                }
+                    RecognitionEntry.Mapping -> R.id.mappingPage
+                },
             )
         }
     }

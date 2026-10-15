@@ -1148,4 +1148,6 @@
     <string name="setting_group_recording">记账</string>
     <string name="setting_group_recognition">识别</string>
     <string name="setting_group_app">应用</string>
+    <string name="title_mapping">映射</string>
+    <string name="recognition_desc_mapping">分类映射、资产映射与分类规则</string>
 </resources>

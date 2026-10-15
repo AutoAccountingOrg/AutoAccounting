@@ -1185,4 +1185,6 @@
     <string name="setting_group_recording">Bookkeeping</string>
     <string name="setting_group_recognition">Recognition</string>
     <string name="setting_group_app">App</string>
+    <string name="title_mapping">Mapping</string>
+    <string name="recognition_desc_mapping">Category mapping, asset mapping and category rules</string>
 </resources>

@@ -35,6 +35,7 @@ import net.ankio.theme.settings.ThemeSettingClick
 enum class RecognitionEntry(val icon: Int, val title: Int, val desc: Int) {
     Data(R.drawable.data_filter, R.string.title_data, R.string.recognition_desc_data),
     Rules(R.drawable.setting2_icon_rule, R.string.title_rule, R.string.recognition_desc_rule),
+    Mapping(R.drawable.ic_swap_horiz, R.string.title_mapping, R.string.recognition_desc_mapping),
 }
 
 object RecognitionTags {

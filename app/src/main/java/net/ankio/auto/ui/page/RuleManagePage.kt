@@ -47,6 +47,11 @@ class RuleManagePage : ComposePage() {
         override suspend fun removeCategoryRule(id: Long) { CategoryRuleAPI.remove(id) }
     }
 
+    companion object {
+        /** 0=识别规则 1=分类规则（分类规则在 映射 页中展示） */
+        const val ARG_TAB = "tab"
+    }
+
     private var data: DataRulesViewModel? = null
     private var category: CategoryRulesViewModel? = null
 
@@ -60,7 +65,8 @@ class RuleManagePage : ComposePage() {
         val d = viewModel<DataRulesViewModel>(factory = viewModelFactory { initializer { DataRulesViewModel(Repo, { ToastUtils.info(it) }) } })
         val cvm = viewModel<CategoryRulesViewModel>(factory = viewModelFactory { initializer { CategoryRulesViewModel(Repo) } })
         if (data == null) { data = d; category = cvm; d.refresh(); cvm.reload() }
-        RuleManageScreen(d, cvm, onBack = ::navigateUp,
+        val tab = arguments?.getInt(ARG_TAB) ?: 0
+        RuleManageScreen(d, cvm, onBack = ::navigateUp, fixedTab = tab,
             onEditRule = { appNav().navigate(R.id.RuleEditV3Page, Bundle().apply { putString("rule", Gson().toJson(it)) }) },
             onEditCategoryRule = { r ->
                 appNav().navigate(R.id.categoryRuleEditPage, r?.let { Bundle().apply { putString("data", Gson().toJson(it)); putLong("ruleId", it.id) } })

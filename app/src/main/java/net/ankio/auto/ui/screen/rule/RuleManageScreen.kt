@@ -99,8 +99,10 @@ fun RuleManageScreen(
     onBack: (() -> Unit)?,
     onEditRule: (RuleModel) -> Unit,
     onEditCategoryRule: (CategoryRuleModel?) -> Unit,
+    /** 非空时固定显示该分段且隐藏分段控件（规则页=0，映射页分类规则=1） */
+    fixedTab: Int? = null,
 ) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(fixedTab ?: 0) }
     val c = AnkioTheme.colorScheme
     ListPage(stringResource(R.string.title_rule), onBack, actions = {
         if (tab == 0) ThemeIconButton(onClick = { if (data.searching) data.closeSearch() else data.openSearch() }, modifier = Modifier.testTag(RuleTags.SEARCH)) {
@@ -109,7 +111,7 @@ fun RuleManageScreen(
         }
     }) {
         // 设计稿：分段控件切换 识别规则 / 分类规则
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        if (fixedTab == null) Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
             Segmented(
                 listOf(0, 1), tab, { tab = it },
                 label = { stringResource(if (it == 0) R.string.tab_data_rules else R.string.tab_category_rules) },

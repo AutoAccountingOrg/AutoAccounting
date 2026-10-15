@@ -130,8 +130,23 @@ fun <T> PagedLazyColumn(
     ) { content(list.items) }
 }
 
+/** 为 true 时 [ListPage] 以嵌入模式渲染（由外层页面提供标题） */
+val LocalEmbeddedList = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 fun ListPage(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit = {}, body: @Composable () -> Unit) {
+    if (LocalEmbeddedList.current) {
+        // 嵌入（如映射页分段）时不显示标题栏，仅保留右侧操作
+        Column(Modifier.fillMaxSize()) {
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) { actions() }
+            body()
+        }
+        return
+    }
     Column(Modifier.fillMaxSize()) {
         // 无返回键（底部导航一级页）使用设计稿大标题，子页使用返回顶栏
         if (onBack == null) PageHeader(title) { actions() } else BackTopBar(title, onBack, actions)
