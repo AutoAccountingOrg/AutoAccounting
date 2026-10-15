@@ -15,16 +15,14 @@
 
 package net.ankio.auto.ui.fragment
 
-import android.os.Bundle
-import android.view.View
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.core.os.bundleOf
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.aisummary.AiSummaryMessage
 import net.ankio.auto.ui.screen.aisummary.AiSummaryScreen
 import net.ankio.auto.ui.screen.aisummary.AiSummaryViewModel
@@ -33,16 +31,12 @@ import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.utils.PrefManager
 
 /** AI 月度总结任务列表 —— nav_graph 宿主 */
-class AiSummaryFragment : ComposeFragment() {
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        // 功能关闭时直接返回
-        if (!PrefManager.aiMonthlySummary) appNav().back()
-    }
+class AiSummaryFragment : ComposePage() {
 
     @Composable
     override fun Content() {
+        // 功能关闭时直接返回
+        LaunchedEffect(Unit) { if (!PrefManager.aiMonthlySummary) navigateUp() }
         val vm = viewModel<AiSummaryViewModel>(factory = viewModelFactory {
             initializer {
                 AiSummaryViewModel(AnalysisTaskRepository.Default, { m ->
