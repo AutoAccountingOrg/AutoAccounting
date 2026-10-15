@@ -242,8 +242,7 @@
     <fragment
         android:id="@+id/categoryEditFragment"
         android:name="net.ankio.auto.ui.fragment.CategoryEditFragment"
-        android:label="@string/title_category_edit"
-        tools:layout="@layout/fragment_category_edit">
+        android:label="@string/title_category_edit">
 
         <argument
             android:name="categoryId"
