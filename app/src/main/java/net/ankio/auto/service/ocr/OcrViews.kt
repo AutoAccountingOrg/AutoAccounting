@@ -21,21 +21,17 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.PixelFormat
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
+import net.ankio.auto.service.overlay.OverlayComposeView
 import android.view.WindowManager
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import net.ankio.auto.R
-import net.ankio.auto.databinding.OcrStatusViewBinding
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.utils.toThemeCtx
 
 /**
  * OCR状态提示横幅
@@ -48,7 +44,9 @@ import net.ankio.auto.utils.toThemeCtx
 class OcrViews {
 
     // 横幅视图与窗口管理器
-    private var binding: OcrStatusViewBinding? = null
+    private var host: OverlayComposeView? = null
+    private val state = OcrBannerState()
+    private val root get() = host?.view
     private var windowManager: WindowManager? = null
 
     // 当前窗口布局参数（入场/退场动画共享）
@@ -73,7 +71,7 @@ class OcrViews {
      */
     fun show(context: Context, statusText: String) {
         // 若已显示，只更新文本（保持加载态）
-        if (binding != null) {
+        if (host != null) {
             updateStatus(statusText)
             return
         }
@@ -84,7 +82,7 @@ class OcrViews {
      * 更新状态文本（保持当前图标状态不变）
      */
     fun updateStatus(statusText: String) {
-        binding?.statusText?.text = statusText
+        state.text = statusText
     }
 
     /**
@@ -95,7 +93,7 @@ class OcrViews {
      */
     fun showSuccess(context: Context, text: String, onDone: () -> Unit) {
         ensureView(context, text)
-        switchToResult(R.drawable.ic_check_circle, R.color.success, text)
+        switchToResult(OcrPhase.SUCCESS, text)
         resetTimeout(3_000) {
             dismiss()
             onDone()
@@ -109,7 +107,7 @@ class OcrViews {
      */
     fun showError(context: Context, text: String) {
         ensureView(context, text)
-        switchToResult(R.drawable.ic_error, R.color.danger, text)
+        switchToResult(OcrPhase.ERROR, text)
         resetTimeout(3_000) { dismiss() }
     }
 
@@ -117,7 +115,7 @@ class OcrViews {
      * 关闭状态横幅（带退场动画）
      */
     fun dismiss() {
-        if (dismissing || binding == null) {
+        if (dismissing || host == null) {
             removeViewSafely()
             return
         }
@@ -135,9 +133,9 @@ class OcrViews {
             duration = 300
             interpolator = AccelerateInterpolator(1.5f)
             addUpdateListener { anim ->
-                if (binding == null) return@addUpdateListener
+                if (host == null) return@addUpdateListener
                 params.y = anim.animatedValue as Int
-                runCatching { windowManager?.updateViewLayout(binding?.root, params) }
+                runCatching { windowManager?.updateViewLayout(root, params) }
             }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
@@ -154,8 +152,8 @@ class OcrViews {
      * 确保横幅视图已创建。已存在则仅更新文本，不存在则创建并播放入场动画。
      */
     private fun ensureView(context: Context, text: String) {
-        if (binding != null) {
-            binding?.statusText?.text = text
+        if (host != null) {
+            state.text = text
             return
         }
 
@@ -175,34 +173,33 @@ class OcrViews {
         }
         layoutParams = params
 
-        val themedCtx = context.toThemeCtx()
-        binding = OcrStatusViewBinding.inflate(LayoutInflater.from(themedCtx)).also {
-            it.statusText.text = text
-            it.progressBar.visibility = View.VISIBLE
-            it.resultIcon.visibility = View.GONE
-            it.root.visibility = View.INVISIBLE
-        }
+        state.text = text
+        state.phase = OcrPhase.LOADING
+        val created = OverlayComposeView(context) { OcrBanner(state) }
+        host = created
+        val view = created.view.apply { visibility = View.INVISIBLE }
 
-        windowManager?.addView(binding!!.root, params)
+        windowManager?.addView(view, params)
 
         // 入场动画
-        binding!!.root.post {
-            viewHeight = binding?.root?.height?.coerceAtLeast(80) ?: 80
+        view.post {
+            if (host !== created) return@post
+            viewHeight = view.height.coerceAtLeast(80)
             params.y = -viewHeight
-            windowManager?.updateViewLayout(binding!!.root, params)
+            windowManager?.updateViewLayout(view, params)
 
             currentAnimator?.cancel()
             currentAnimator = ValueAnimator.ofInt(-viewHeight, 0).apply {
                 duration = 400
                 interpolator = DecelerateInterpolator(2f)
                 addUpdateListener { anim ->
-                    if (binding == null) return@addUpdateListener
+                    if (host == null) return@addUpdateListener
                     params.y = anim.animatedValue as Int
-                    runCatching { windowManager?.updateViewLayout(binding?.root, params) }
+                    runCatching { windowManager?.updateViewLayout(view, params) }
                 }
                 start()
             }
-            binding!!.root.visibility = View.VISIBLE
+            view.visibility = View.VISIBLE
         }
 
         // 加载态不设超时——由业务方通过 showSuccess/showError/dismiss 控制生命周期
@@ -211,13 +208,10 @@ class OcrViews {
     /**
      * 切换到结果态：隐藏ProgressBar，显示结果图标
      */
-    private fun switchToResult(iconRes: Int, colorRes: Int, text: String) {
-        val b = binding ?: return
-        b.progressBar.visibility = View.GONE
-        b.resultIcon.visibility = View.VISIBLE
-        b.resultIcon.setImageResource(iconRes)
-        b.resultIcon.setColorFilter(ContextCompat.getColor(b.root.context, colorRes))
-        b.statusText.text = text
+    private fun switchToResult(phase: OcrPhase, text: String) {
+        if (host == null) return
+        state.phase = phase
+        state.text = text
     }
 
     /**
@@ -239,7 +233,7 @@ class OcrViews {
         currentAnimator = null
         timeoutJob?.cancel()
         timeoutJob = null
-        binding?.root?.let { view ->
+        root?.let { view ->
             try {
                 if (view.isAttachedToWindow) {
                     windowManager?.removeViewImmediate(view)
@@ -248,7 +242,8 @@ class OcrViews {
                 Logger.w("移除OCR状态横幅失败: ${e.message}")
             }
         }
-        binding = null
+        host?.destroy()
+        host = null
         windowManager = null
         layoutParams = null
         dismissing = false
