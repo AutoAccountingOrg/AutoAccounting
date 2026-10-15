@@ -18,7 +18,6 @@ package net.ankio.auto.ui.screen.home.home.cards.month
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,10 +26,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Sync
@@ -39,28 +36,33 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.R
+import net.ankio.auto.ui.screen.common.DesignCard
 import net.ankio.auto.utils.BillTool
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.PreviewAll
 import net.ankio.theme.PreviewAllThemes
 import net.ankio.theme.ThemePreviewConfig
 import net.ankio.theme.ThemePreviewParameterProvider
-import net.ankio.theme.compat.ButtonGroupPosition
-import net.ankio.theme.compat.ThemeButtonGroup
-import net.ankio.theme.compat.ThemeCard
-import net.ankio.theme.compat.ThemeGroupButton
 import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemeText
+
+object MonthlyCardTags {
+    const val CARD = "month:card"
+    const val AI = "month:ai"
+    const val STATS = "month:stats"
+    const val SYNC = "month:sync"
+}
 
 @Composable
 fun MonthlyCardContent(
@@ -86,8 +88,7 @@ fun MonthlyCardContent(
     MonthlyCardContent(
         incomeAmount = vm.incomeAmount,
         expenseAmount = vm.expenseAmount,
-        isExpenseRed = vm.isExpenseRed,
-        isIncomeUp = vm.isIncomeUp,
+        balanceAmount = vm.balanceAmount,
         showAiButton = vm.showAiButton,
         showSyncButton = vm.showSyncButton,
         onTogglePrivacy = { vm.togglePrivacy() },
@@ -97,12 +98,15 @@ fun MonthlyCardContent(
     )
 }
 
+/**
+ * 本月概览（设计稿）：「本月支出」标签 + 大号金额，下方收入 / 结余，
+ * 底部为 AI 分析 / 统计 / 同步 轻量胶囊按钮。点击金额区切换隐私模式。
+ */
 @Composable
-private fun MonthlyCardContent(
+internal fun MonthlyCardContent(
     incomeAmount: String,
     expenseAmount: String,
-    isExpenseRed: Boolean,
-    isIncomeUp: Boolean,
+    balanceAmount: String,
     showAiButton: Boolean,
     showSyncButton: Boolean,
     onTogglePrivacy: () -> Unit,
@@ -110,172 +114,56 @@ private fun MonthlyCardContent(
     onNavigateToStatistics: () -> Unit,
     onSyncBills: () -> Unit,
 ) {
-    val colors = AnkioTheme.colorScheme
-    val textStyles = AnkioTheme.textStyles
-    val buttonContentColor = colors.onSurface
-    val incomeColor = if (isExpenseRed) colors.semantic.success.text else colors.semantic.error.text
-    val expenseColor =
-        if (isExpenseRed) colors.semantic.error.text else colors.semantic.success.text
-    val incomeIcon =
-        if (isIncomeUp) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown
-    val expenseIcon =
-        if (isIncomeUp) Icons.AutoMirrored.Filled.TrendingDown else Icons.AutoMirrored.Filled.TrendingUp
-
-    ThemeCard(modifier = Modifier.fillMaxWidth()) {
+    val d = AnkioTheme.design
+    DesignCard {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+            Modifier.fillMaxWidth().testTag(MonthlyCardTags.CARD).clickable(onClick = onTogglePrivacy)
+                .padding(start = d.dimens.cardPadding, end = d.dimens.cardPadding, top = d.dimens.cardPadding, bottom = 12.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onTogglePrivacy),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                MonthlyAmountItem(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(R.string.month_income),
-                    amount = incomeAmount,
-                    color = incomeColor,
-                    icon = incomeIcon,
-                )
-                MonthlyAmountItem(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(R.string.month_expense),
-                    amount = expenseAmount,
-                    color = expenseColor,
-                    icon = expenseIcon,
-                )
+            ThemeText(stringResource(R.string.home_month_expense), d.type.rowSub, d.colors.muted)
+            Spacer(Modifier.height(4.dp))
+            ThemeText("¥$expenseAmount", d.type.bigNumber, d.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                MiniStat(stringResource(R.string.home_month_income), incomeAmount)
+                MiniStat(stringResource(R.string.home_month_balance), balanceAmount)
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Compute connected-button positions based on which buttons are visible
-            val statsPos = when {
-                showAiButton && showSyncButton -> ButtonGroupPosition.Middle
-                showAiButton -> ButtonGroupPosition.End
-                showSyncButton -> ButtonGroupPosition.Start
-                else -> ButtonGroupPosition.Solo
-            }
-
-            ThemeButtonGroup(modifier = Modifier.fillMaxWidth()) {
-                if (showAiButton) {
-                    ThemeGroupButton(
-                        onClick = onNavigateToAiSummary,
-                        modifier = Modifier.weight(1f),
-                        position = ButtonGroupPosition.Start,
-                    ) {
-                        ThemeIcon(
-                            imageVector = Icons.Filled.AutoAwesome,
-                            contentDescription = null,
-                            tint = buttonContentColor,
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        ThemeText(
-                            text = stringResource(R.string.btn_ai_analysis),
-                            style = textStyles.button,
-                            color = buttonContentColor,
-                        )
-                    }
-                }
-
-                ThemeGroupButton(
-                    onClick = onNavigateToStatistics,
-                    modifier = Modifier.weight(1f),
-                    position = statsPos,
-                ) {
-                    ThemeIcon(
-                        imageVector = Icons.Filled.Analytics,
-                        contentDescription = null,
-                        tint = buttonContentColor,
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    ThemeText(
-                        text = stringResource(R.string.btn_bill_statistics),
-                        style = textStyles.button,
-                        color = buttonContentColor,
-                    )
-                }
-
-                if (showSyncButton) {
-                    ThemeGroupButton(
-                        onClick = onSyncBills,
-                        modifier = Modifier.weight(1f),
-                        position = ButtonGroupPosition.End,
-                    ) {
-                        ThemeIcon(
-                            imageVector = Icons.Filled.Sync,
-                            contentDescription = null,
-                            tint = buttonContentColor,
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        ThemeText(
-                            text = stringResource(R.string.btn_bill_sync),
-                            style = textStyles.button,
-                            color = buttonContentColor,
-                        )
-                    }
-                }
-            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (showAiButton) PillButton(Icons.Filled.AutoAwesome, stringResource(R.string.btn_ai_analysis), MonthlyCardTags.AI, onNavigateToAiSummary)
+            PillButton(Icons.Filled.Analytics, stringResource(R.string.btn_bill_statistics), MonthlyCardTags.STATS, onNavigateToStatistics)
+            if (showSyncButton) PillButton(Icons.Filled.Sync, stringResource(R.string.btn_bill_sync), MonthlyCardTags.SYNC, onSyncBills)
         }
     }
 }
-
-/** 首页卡片内圆形图标统一尺寸（与快捷入口一致） */
-internal val HOME_ICON_SIZE = 40.dp
 
 @Composable
-private fun MonthlyAmountItem(
-    modifier: Modifier = Modifier,
-    title: String,
-    amount: String,
-    color: Color,
-    icon: ImageVector,
-) {
-    val colors = AnkioTheme.colorScheme
-    val textStyles = AnkioTheme.textStyles
-
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(HOME_ICON_SIZE)
-                .background(color.copy(alpha = 0.14f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            ThemeIcon(
-                imageVector = icon,
-                contentDescription = title,
-                modifier = Modifier.size(24.dp),
-                tint = color,
-            )
-        }
-
-        Column(
-            modifier = Modifier.align(Alignment.CenterVertically),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            ThemeText(
-                text = title,
-                style = textStyles.footnote1,
-                color = colors.onSurfaceVariant,
-            )
-            ThemeText(
-                text = amount,
-                style = textStyles.headline1.copy(
-                    fontSize = (textStyles.headline1.fontSize.value + 2f).sp
-                ),
-                color = color,
-            )
-        }
+private fun MiniStat(label: String, value: String) {
+    val d = AnkioTheme.design
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ThemeText(label, d.type.rowSub, d.colors.muted)
+        Spacer(Modifier.width(4.dp))
+        ThemeText("¥$value", d.type.rowSub.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), d.colors.text, maxLines = 1)
     }
 }
 
+/** 底色胶囊按钮（页面底色 + 强调色图标） */
+@Composable
+private fun PillButton(icon: ImageVector, label: String, tag: String, onClick: () -> Unit) {
+    val d = AnkioTheme.design
+    Row(
+        Modifier.clip(RoundedCornerShape(99.dp)).background(d.colors.bg).testTag(tag).clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ThemeIcon(icon, null, Modifier.size(16.dp), tint = d.colors.accent)
+        Spacer(Modifier.width(4.dp))
+        ThemeText(label, d.type.rowSub, d.colors.text, maxLines = 1)
+    }
+}
 
 @PreviewAll
 @Composable
@@ -284,10 +172,9 @@ private fun MonthlyCardPreview(
 ) {
     PreviewAllThemes(config) {
         MonthlyCardContent(
-            incomeAmount = "170235.90",
-            expenseAmount = "800000000000000000900.00",
-            isExpenseRed = true,
-            isIncomeUp = true,
+            incomeAmount = "8,338.00",
+            expenseAmount = "3,421.60",
+            balanceAmount = "4,916.40",
             showAiButton = true,
             showSyncButton = true,
             onTogglePrivacy = {},

@@ -1128,4 +1128,15 @@
     <string name="setting_desc_recognition">识别记录、识别规则</string>
     <string name="recognition_desc_data">从应用与通知中识别到的原始数据</string>
     <string name="recognition_desc_rule">识别规则与分类规则</string>
+    <string name="home_status_running">服务运行中</string>
+    <string name="home_status_inactive">服务未运行</string>
+    <string name="home_status_running_desc">%1$s 模式 · 自动记账中</string>
+    <string name="home_status_inactive_desc">%1$s 模式 · 请检查模块或权限</string>
+    <string name="home_status_app_version">应用版本 v%1$s</string>
+    <string name="home_status_rule_version">规则版本 %1$s</string>
+    <string name="home_month_expense">本月支出</string>
+    <string name="home_month_income">收入</string>
+    <string name="home_month_balance">结余</string>
+    <string name="home_quick_data">待识别</string>
+    <string name="home_section_book_app">记账软件</string>
 </resources>

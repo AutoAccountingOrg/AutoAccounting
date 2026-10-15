@@ -15,46 +15,42 @@
 
 package net.ankio.auto.ui.screen.home.home.cards.status
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Rule
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.R
+import net.ankio.auto.ui.screen.common.Chevron
+import net.ankio.auto.ui.screen.common.DesignCard
+import net.ankio.auto.ui.screen.common.DesignRow
+import net.ankio.auto.ui.screen.common.RowDivider
+import net.ankio.auto.ui.screen.common.StatusDot
+import net.ankio.auto.ui.screen.common.StatusTag
 import net.ankio.theme.AnkioTheme
+import net.ankio.theme.DesignColors
 import net.ankio.theme.PreviewAll
 import net.ankio.theme.PreviewAllThemes
 import net.ankio.theme.ThemePreviewConfig
 import net.ankio.theme.ThemePreviewParameterProvider
-import net.ankio.theme.compat.ThemeCard
-import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemeText
 import java.util.Locale
 
+object StatusCardTags {
+    const val STATUS = "status:row"
+    const val APP = "status:app"
+    const val RULE = "status:rule"
+}
 
 @Composable
 fun StatusCardContent(
@@ -83,8 +79,12 @@ fun StatusCardContent(
     )
 }
 
+/**
+ * 首页状态卡（设计稿：状态点 + 「服务运行中」+ 模式说明），
+ * 下方两行保留应用版本 / 规则版本，点击分别检查更新。
+ */
 @Composable
-private fun StatusCardContent(
+internal fun StatusCardContent(
     isActive: Boolean,
     versionName: String,
     workModeName: String,
@@ -95,146 +95,43 @@ private fun StatusCardContent(
     onCheckAppUpdate: () -> Unit,
     onCheckRuleUpdate: () -> Unit,
 ) {
-    val colors = AnkioTheme.colorScheme
-    val textStyles = AnkioTheme.textStyles
-    val (cardBg, cardTextColor) = statusCardColors(isActive, colors)
-    val statusIcon = if (isActive) Icons.Filled.CheckCircle else Icons.Filled.Error
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        // Left status card — must match total height of right column
-        ThemeCard(
-            modifier = Modifier
-                .weight(0.8f)
-                .fillMaxHeight(),
-            containerColor = cardBg,
+    val d = AnkioTheme.design
+    val mode = workModeName.uppercase(Locale.getDefault())
+    DesignCard {
+        Row(
+            Modifier.fillMaxWidth().testTag(StatusCardTags.STATUS).padding(horizontal = d.dimens.cardPadding, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                // Icon partially embedded into bottom-right corner
-                ThemeIcon(
-                    imageVector = statusIcon,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(80.dp)
-                        .align(Alignment.BottomEnd)
-                        .offset(x = 20.dp, y = 20.dp)
-                        .alpha(0.3f),
-                    tint = cardTextColor
+            StatusDot(statusDotColor(isActive, d.colors))
+            Spacer(Modifier.width(10.dp))
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                ThemeText(
+                    stringResource(if (isActive) R.string.home_status_running else R.string.home_status_inactive),
+                    d.type.rowTitle, d.colors.text,
                 )
-
-                Column(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    ThemeText(
-                        text = if (isActive) stringResource(R.string.status_working)
-                        else stringResource(R.string.status_inactive),
-                        style = textStyles.title3,
-                        color = cardTextColor
-                    )
-
-                    ThemeText(
-                        text = workModeName.uppercase(Locale.getDefault()),
-                        style = textStyles.footnote2,
-                        color = if (isActive) colors.primary else colors.onPrimary,
-                        modifier = Modifier
-                            .background(if (isActive) colors.onPrimary else colors.primary, RoundedCornerShape(4.dp))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-
-                    if (debugMode) {
-                        ThemeText(
-                            text = stringResource(R.string.debug_tag),
-                            style = textStyles.footnote2,
-                            color = colors.onTertiaryContainer,
-                            modifier = Modifier
-                                .background(
-                                    colors.tertiaryContainer,
-                                    RoundedCornerShape(4.dp)
-                                )
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
+                ThemeText(
+                    stringResource(if (isActive) R.string.home_status_running_desc else R.string.home_status_inactive_desc, mode),
+                    d.type.rowSub, d.colors.muted,
+                )
             }
+            if (debugMode) StatusTag(stringResource(R.string.debug_tag), d.colors.warning, d.colors.warningSoft)
         }
-
-        Column(
-            modifier = Modifier.weight(1.2f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ThemeCard(
-                modifier = Modifier.fillMaxWidth(),
-                containerColor = colors.surfaceContainerHigh,
-                onClick = onCheckAppUpdate,
-            ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    // Icon partially embedded into bottom-right corner
-                    ThemeIcon(
-                        imageVector = Icons.Filled.Apps,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(56.dp)
-                            .align(Alignment.BottomEnd)
-                            .offset(x = 16.dp, y = 16.dp)
-                            .alpha(0.3f),
-                        tint = colors.primary
-                    )
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        ThemeText(
-                            text = "v$versionName",
-                            style = textStyles.headline2,
-                            color = colors.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        ThemeText(
-                            text = channelText,
-                            style = textStyles.body2,
-                            color = colors.onSurface
-                        )
-                    }
-                }
-            }
-
-            ThemeCard(
-                modifier = Modifier.fillMaxWidth(),
-                containerColor = colors.surfaceContainerHigh,
-                onClick = onCheckRuleUpdate,
-            ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    // Icon partially embedded into bottom-right corner
-                    ThemeIcon(
-                        imageVector = Icons.AutoMirrored.Filled.Rule,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(56.dp)
-                            .align(Alignment.BottomEnd)
-                            .offset(x = 16.dp, y = 16.dp)
-                            .alpha(0.3f),
-                        tint = colors.primary
-                    )
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        ThemeText(
-                            text = ruleVersion,
-                            style = textStyles.headline2,
-                            color = colors.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        ThemeText(
-                            text = ruleUpdate,
-                            style = textStyles.body2,
-                            color = colors.onSurface
-                        )
-                    }
-                }
-            }
-        }
+        RowDivider()
+        DesignRow(
+            title = stringResource(R.string.home_status_app_version, versionName),
+            subtitle = channelText,
+            modifier = Modifier.testTag(StatusCardTags.APP),
+            trailing = { Chevron() },
+            onClick = onCheckAppUpdate,
+        )
+        RowDivider()
+        DesignRow(
+            title = stringResource(R.string.home_status_rule_version, ruleVersion),
+            subtitle = ruleUpdate,
+            modifier = Modifier.testTag(StatusCardTags.RULE),
+            trailing = { Chevron() },
+            onClick = onCheckRuleUpdate,
+        )
     }
 }
 
@@ -258,6 +155,6 @@ private fun StatusCardPreview(
     }
 }
 
-/** 状态卡配色：工作中用 primary 实底 + onPrimary 文字（保证对比度），未激活用中性卡片 + primary 文字 */
-internal fun statusCardColors(isActive: Boolean, colors: net.ankio.theme.compat.ThemeColorScheme): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> =
-    if (isActive) colors.primary to colors.onPrimary else colors.surfaceContainerHigh to colors.primary
+/** 状态点颜色：运行中为成功绿，未激活为警示橙（设计稿） */
+internal fun statusDotColor(isActive: Boolean, colors: DesignColors): Color =
+    if (isActive) colors.success else colors.warning

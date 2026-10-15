@@ -1,49 +1,63 @@
 package net.ankio.auto.ui.screen.home.home.cards.status
 
 import android.app.Application
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.test.core.app.ApplicationProvider
-import net.ankio.theme.AnkioTheme
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import net.ankio.auto.ui.screen.home.home.cards.month.MonthlyCardContent
+import net.ankio.auto.ui.screen.home.home.cards.month.MonthlyCardTags
 import net.ankio.theme.AppSettings
 import net.ankio.theme.AutoTheme
 import net.ankio.theme.ColorMode
-import net.ankio.theme.ThemeSettings
-import net.ankio.theme.compat.ThemeColorScheme
-import org.junit.Assert.assertTrue
+import net.ankio.theme.DesignPalette
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithTag
 
+/** 首页状态卡 + 本月卡（设计稿样式） */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class StatusCardColorsScreenTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun contrast(a: Color, b: Color): Float {
-        val (l1, l2) = listOf(a.luminance(), b.luminance()).sortedDescending()
-        return (l1 + 0.05f) / (l2 + 0.05f)
+    @Test fun dotIsGreenWhenRunningOrangeWhenInactive() {
+        assertEquals(DesignPalette.light.success, statusDotColor(true, DesignPalette.light))
+        assertEquals(DesignPalette.dark.warning, statusDotColor(false, DesignPalette.dark))
     }
 
-    /** “工作中”状态卡文字与底色在各颜色模式下对比度 ≥ 3.0（WCAG AA 大号文字；标题为 title3） */
-    @Test fun activeCardTextHasReadableContrast() {
-        val modes = listOf(ColorMode.LIGHT, ColorMode.DARK, ColorMode.MONET_LIGHT, ColorMode.MONET_DARK)
-        val schemes = mutableMapOf<ColorMode, ThemeColorScheme>()
-        val iState = androidx.compose.runtime.mutableStateOf(0)
-        ThemeSettings.init(ApplicationProvider.getApplicationContext())
+    @Test fun versionRowsCheckUpdates() {
+        val events = mutableListOf<String>()
         compose.setContent {
-            val m = modes[iState.value]
-            AutoTheme(appSettings = AppSettings(m, keyColor = 0xFF3482FF.toInt())) { schemes[m] = AnkioTheme.colorScheme }
+            AutoTheme(AppSettings(ColorMode.LIGHT, 0)) {
+                StatusCardContent(true, "2.6.0", "xposed", false, "v2026.03", "2026-03-16", "Stable",
+                    onCheckAppUpdate = { events += "app" }, onCheckRuleUpdate = { events += "rule" })
+            }
         }
-        for (k in modes.indices) { iState.value = k; compose.waitForIdle() }
-        modes.forEach { m ->
-            val (bg, fg) = statusCardColors(true, schemes.getValue(m))
-            val c = contrast(bg, fg)
-            // 设计稿深色强调色 #5B92FF + 白字 ≈ 3.0（浮点误差容差 0.01）
-            assertTrue("$m contrast $c", c >= 2.99f)
+        compose.onNodeWithTag(StatusCardTags.APP).performClick()
+        compose.onNodeWithTag(StatusCardTags.RULE).performClick()
+        assertEquals(listOf("app", "rule"), events)
+    }
+
+    @Test fun monthlyCardShowsBigExpenseAndPills() {
+        val events = mutableListOf<String>()
+        compose.setContent {
+            AutoTheme(AppSettings(ColorMode.DARK, 0)) {
+                MonthlyCardContent("8.00", "3.50", "4.50", showAiButton = false, showSyncButton = true,
+                    onTogglePrivacy = { events += "privacy" }, onNavigateToAiSummary = { events += "ai" },
+                    onNavigateToStatistics = { events += "stats" }, onSyncBills = { events += "sync" })
+            }
         }
+        compose.onNodeWithText("¥3.50").assertExists()
+        compose.onAllNodesWithTag(MonthlyCardTags.AI).assertCountEquals(0)
+        compose.onNodeWithTag(MonthlyCardTags.STATS).performClick()
+        compose.onNodeWithTag(MonthlyCardTags.SYNC).performClick()
+        compose.onNodeWithTag(MonthlyCardTags.CARD).performClick()
+        assertEquals(listOf("stats", "sync", "privacy"), events)
     }
 }

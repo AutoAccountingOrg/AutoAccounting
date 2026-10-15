@@ -1165,4 +1165,15 @@
     <string name="setting_desc_recognition">Recognized data, rules</string>
     <string name="recognition_desc_data">Raw data captured from apps and notifications</string>
     <string name="recognition_desc_rule">Recognition rules and category rules</string>
+    <string name="home_status_running">Service running</string>
+    <string name="home_status_inactive">Service inactive</string>
+    <string name="home_status_running_desc">%1$s mode · recording automatically</string>
+    <string name="home_status_inactive_desc">%1$s mode · check module or permissions</string>
+    <string name="home_status_app_version">App version v%1$s</string>
+    <string name="home_status_rule_version">Rules %1$s</string>
+    <string name="home_month_expense">Spent this month</string>
+    <string name="home_month_income">Income</string>
+    <string name="home_month_balance">Balance</string>
+    <string name="home_quick_data">Data</string>
+    <string name="home_section_book_app">Bookkeeping app</string>
 </resources>

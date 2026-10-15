@@ -41,7 +41,7 @@ class HomeViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 
     @Test fun actionsByFeatures() {
-        assertEquals(listOf(HomeAction.CATEGORY, HomeAction.CATEGORY_MAP, HomeAction.WHITELIST, HomeAction.DATA_FILTER),
+        assertEquals(listOf(HomeAction.DATA, HomeAction.RULES, HomeAction.CATEGORY, HomeAction.CATEGORY_MAP, HomeAction.WHITELIST, HomeAction.DATA_FILTER),
             homeActions(false, false, false))
         assertEquals(HomeAction.entries.toList(), homeActions(true, true, true))
     }

@@ -32,6 +32,9 @@ class MonthlyCardViewModel : ViewModel() {
         private set
     var expenseAmount by mutableStateOf("0.00")
         private set
+    /** 结余 = 收入 - 支出 */
+    var balanceAmount by mutableStateOf("0.00")
+        private set
 
     var isExpenseRed by mutableStateOf(PrefManager.isExpenseRed)
         private set
@@ -72,10 +75,12 @@ class MonthlyCardViewModel : ViewModel() {
         if (PrefManager.homePrivacyMode) {
             incomeAmount = "****"
             expenseAmount = "****"
+            balanceAmount = "****"
             return
         }
         incomeAmount = BillTool.formatAmount(incomeRaw)
         expenseAmount = BillTool.formatAmount(expenseRaw)
+        balanceAmount = BillTool.formatAmount(incomeRaw - expenseRaw)
     }
 }
 

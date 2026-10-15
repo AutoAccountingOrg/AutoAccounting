@@ -45,7 +45,8 @@ import net.ankio.auto.ui.dialog.BookSelectorDialog
 import net.ankio.auto.ui.screen.home.home.HomeEnv
 import net.ankio.auto.ui.screen.home.home.HomePage
 import net.ankio.auto.ui.screen.home.home.HomeViewModel
-import net.ankio.auto.ui.screen.home.home.cards.book.BookCard
+import net.ankio.auto.ui.screen.home.home.cards.book.BookAppCard
+import net.ankio.auto.ui.screen.home.home.cards.book.HomeQuickGrid
 import net.ankio.auto.ui.screen.home.home.cards.book.HomeAction
 import net.ankio.auto.ui.screen.home.home.cards.book.homeActions
 import net.ankio.auto.ui.screen.home.home.cards.month.MonthlyCardContent
@@ -107,11 +108,13 @@ class HomeTabPage : ComposePage() {
             val icon = remember(tick, adapter.pkg) { AppUtils.get(adapter.pkg)?.icon?.toBitmap()?.asImageBitmap() }
             val actions = remember(tick) { homeActions(PrefManager.featureMultiBook, PrefManager.featureAssetManage, PrefManager.featureTag) }
             HomeSection(stringResource(R.string.home_section_shortcuts)) {
-                BookCard(
-                    adapter.name, adapter.pkg, icon, adapter.supportSyncAssets(), actions,
+                HomeQuickGrid(actions) { a -> onAction(a) }
+            }
+            HomeSection(stringResource(R.string.home_section_book_app)) {
+                BookAppCard(
+                    adapter.name, adapter.pkg, icon, adapter.supportSyncAssets(),
                     onAppClick = { BaseSheetDialog.create<AppDialog>(requireContext()).setOnClose { resumeTick++ }.show() },
                     onSync = { adapter.syncAssets() },
-                    onAction = { a -> onAction(a) },
                 )
             }
         }
@@ -120,6 +123,8 @@ class HomeTabPage : ComposePage() {
     private fun onAction(a: HomeAction) {
         val nav = appNav()
         when (a) {
+            HomeAction.DATA -> nav.navigate(R.id.dataPage)
+            HomeAction.RULES -> nav.navigate(R.id.rulePage)
             HomeAction.BOOKS -> nav.navigate(R.id.bookPage)
             HomeAction.CATEGORY -> BaseSheetDialog.create<BookSelectorDialog>(requireContext())
                 .setShowSelect(false)

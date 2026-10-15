@@ -33,7 +33,9 @@ import net.ankio.auto.ui.screen.common.ConfirmSheet
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemeIconButton
-import net.ankio.theme.compat.ThemeTopAppBar
+import net.ankio.auto.ui.screen.common.PageHeader
+import net.ankio.auto.ui.screen.common.SectionLabel
+import androidx.compose.foundation.background
 
 object HomeTags {
     const val EXPLORE = "home:explore"
@@ -45,10 +47,7 @@ object HomeTags {
 @Composable
 fun HomeSection(title: String, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().testTag(HomeTags.section(title)), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ThemeText(
-            title, AnkioTheme.textStyles.footnote1, AnkioTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
+        SectionLabel(title)
         content()
     }
 }
@@ -65,18 +64,19 @@ fun HomePage(
     onOpenHelpDoc: () -> Unit,
     cards: @Composable () -> Unit,
 ) {
-    val colors = AnkioTheme.colorScheme
-    Column(Modifier.fillMaxSize()) {
-        ThemeTopAppBar(stringResource(R.string.app_name), actions = {
+    val d = AnkioTheme.design
+    Column(Modifier.fillMaxSize().background(d.colors.bg)) {
+        PageHeader(stringResource(R.string.app_name)) {
             ThemeIconButton(onClick = onExplore, modifier = Modifier.testTag(HomeTags.EXPLORE)) {
-                ThemeIcon(R.drawable.ic_explore, stringResource(R.string.title_home), tint = colors.onSurface)
+                ThemeIcon(R.drawable.ic_explore, stringResource(R.string.title_home), tint = d.colors.text)
             }
             ThemeIconButton(onClick = onLog, modifier = Modifier.testTag(HomeTags.LOG)) {
-                ThemeIcon(R.drawable.menu_item_log, stringResource(R.string.title_log), tint = colors.onSurface)
+                ThemeIcon(R.drawable.menu_item_log, stringResource(R.string.title_log), tint = d.colors.text)
             }
-        })
+        }
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(start = d.dimens.pageMargin, end = d.dimens.pageMargin, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) { cards() }
     }

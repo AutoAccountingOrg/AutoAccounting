@@ -17,39 +17,33 @@ package net.ankio.auto.ui.screen.home.home.cards.book
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.Image
 import net.ankio.auto.R
+import net.ankio.auto.ui.screen.common.Chevron
+import net.ankio.auto.ui.screen.common.DesignCard
+import net.ankio.auto.ui.screen.common.DesignRow
+import net.ankio.auto.ui.screen.common.IconTile
+import net.ankio.auto.ui.screen.common.QuickGrid
+import net.ankio.auto.ui.screen.common.QuickItem
 import net.ankio.theme.AnkioTheme
-import net.ankio.theme.compat.ThemeCard
-import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemeIconButton
-import net.ankio.theme.compat.ThemeText
+import net.ankio.theme.compat.ThemeIcon
 
-/** 首页快捷入口 */
+/** 首页快捷入口（数据 / 规则 在前，对应原底部导航） */
 enum class HomeAction(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
+    DATA(R.drawable.ic_article, R.string.home_quick_data),
+    RULES(R.drawable.setting2_icon_rule, R.string.title_rule),
     BOOKS(R.drawable.ic_book, R.string.title_books),
     CATEGORY(R.drawable.ic_category, R.string.title_category),
     CATEGORY_MAP(R.drawable.ic_swap_horiz, R.string.title_category_mapping),
@@ -60,8 +54,9 @@ enum class HomeAction(@param:DrawableRes val icon: Int, @param:StringRes val lab
     DATA_FILTER(R.drawable.data_filter, R.string.title_data_filter),
 }
 
-/** 按功能开关生成入口（顺序与旧网格一致） */
+/** 按功能开关生成入口 */
 fun homeActions(multiBook: Boolean, assetManage: Boolean, tag: Boolean): List<HomeAction> = buildList {
+    add(HomeAction.DATA); add(HomeAction.RULES)
     if (multiBook) add(HomeAction.BOOKS)
     add(HomeAction.CATEGORY); add(HomeAction.CATEGORY_MAP)
     if (assetManage) { add(HomeAction.ASSETS); add(HomeAction.ASSET_MAP) }
@@ -75,6 +70,43 @@ object BookCardTags {
     fun action(a: HomeAction) = "bookCard:action:${a.name}"
 }
 
+/** 快捷入口宫格（设计稿 4 列，44dp 强调色底块图标） */
+@Composable
+fun HomeQuickGrid(actions: List<HomeAction>, onAction: (HomeAction) -> Unit) {
+    QuickGrid(actions.map { a -> QuickItem(a.icon, stringResource(a.label), BookCardTags.action(a)) { onAction(a) } })
+}
+
+/** 记账软件行：应用图标 + 名称/包名，右侧同步资产 */
+@Composable
+fun BookAppCard(
+    appName: String,
+    packageName: String,
+    appIcon: ImageBitmap?,
+    showSync: Boolean,
+    onAppClick: () -> Unit,
+    onSync: () -> Unit,
+) {
+    val d = AnkioTheme.design
+    DesignCard {
+        DesignRow(
+            title = appName,
+            subtitle = packageName,
+            modifier = Modifier.testTag(BookCardTags.APP),
+            leading = {
+                if (appIcon != null) Image(appIcon, null, Modifier.size(d.dimens.rowAvatar).clip(RoundedCornerShape(d.dimens.rowAvatarRadius)))
+                else IconTile(R.drawable.home_app_book, d.dimens.rowAvatar, d.dimens.rowAvatarRadius)
+            },
+            trailing = {
+                if (showSync) ThemeIconButton(onClick = onSync, modifier = Modifier.testTag(BookCardTags.SYNC)) {
+                    ThemeIcon(R.drawable.ic_sync, stringResource(R.string.action_sync), tint = d.colors.accent)
+                } else Chevron()
+            },
+            onClick = onAppClick,
+        )
+    }
+}
+
+/** 兼容旧调用：记账软件行 + 快捷入口宫格 */
 @Composable
 fun BookCard(
     appName: String,
@@ -86,42 +118,8 @@ fun BookCard(
     onSync: () -> Unit,
     onAction: (HomeAction) -> Unit,
 ) {
-    val colors = AnkioTheme.colorScheme
-    val text = AnkioTheme.textStyles
-    ThemeCard(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().testTag(BookCardTags.APP).clickable(onClick = onAppClick).padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (appIcon != null) Image(appIcon, null, Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)))
-            else Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(colors.surfaceContainerHigh))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                ThemeText(appName, text.body1, colors.onSurface)
-                ThemeText(packageName, text.body2, colors.onSurfaceVariant)
-            }
-            if (showSync) ThemeIconButton(onClick = onSync, modifier = Modifier.testTag(BookCardTags.SYNC)) {
-                ThemeIcon(Icons.Filled.Refresh, stringResource(R.string.action_sync), tint = colors.primary)
-            }
-        }
-        actions.chunked(4).forEach { row ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-                row.forEach { a ->
-                    Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).testTag(BookCardTags.action(a))
-                            .clickable { onAction(a) }.padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Box(Modifier.size(net.ankio.auto.ui.screen.home.home.cards.month.HOME_ICON_SIZE).clip(CircleShape).background(colors.secondaryContainer), contentAlignment = Alignment.Center) {
-                            ThemeIcon(a.icon, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(20.dp))
-                        }
-                        ThemeText(stringResource(a.label), text.body2, colors.onSurface)
-                    }
-                }
-                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-        Spacer(Modifier.padding(bottom = 8.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        HomeQuickGrid(actions, onAction)
+        BookAppCard(appName, packageName, appIcon, showSync, onAppClick, onSync)
     }
 }
