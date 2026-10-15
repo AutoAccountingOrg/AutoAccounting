@@ -40,7 +40,7 @@ fun Context.isAppInstalled(packageName: String?): Boolean =
  * 将 Context 转换为主题化 Context。
  * 应用夜间模式等主题设置，供 View 膨胀使用。
  */
-fun Context.toThemeCtx(): Context = ThemeSettings.themedContext(this)
+fun Context.toThemeCtx(): Context = androidx.appcompat.view.ContextThemeWrapper(ThemeSettings.themedContext(this), net.ankio.auto.R.style.AppTheme)
 
 data class InstalledAppInfo(
     val name: String,
