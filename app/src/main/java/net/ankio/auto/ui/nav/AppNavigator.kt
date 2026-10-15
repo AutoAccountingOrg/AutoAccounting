@@ -16,7 +16,7 @@ package net.ankio.auto.ui.nav
 
 import android.os.Bundle
 
-/** 页面导航入口；目的地以 nav id（R.id.xxxFragment）标识。 */
+/** 页面导航入口；目的地以 nav id（R.id.xxxPage）标识。 */
 interface AppNavigator {
     fun navigate(dest: Int, args: Bundle? = null)
     fun back()

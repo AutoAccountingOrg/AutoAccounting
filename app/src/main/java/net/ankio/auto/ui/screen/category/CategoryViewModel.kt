@@ -38,7 +38,7 @@ sealed interface CategoryMessage {
     data class Error(val res: Int) : CategoryMessage
 }
 
-/** 跳转编辑页所需参数（与 CategoryEditFragment 的 Bundle 键一一对应） */
+/** 跳转编辑页所需参数（与 CategoryEditPage 的 Bundle 键一一对应） */
 data class CategoryEditTarget(val categoryId: Long, val parentId: String, val parentName: String)
 
 class CategoryViewModel(

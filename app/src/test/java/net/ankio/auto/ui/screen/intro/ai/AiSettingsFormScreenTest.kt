@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** AI 配置表单（AiConfigFragment 与引导页共用） */
+/** AI 配置表单（AiConfigPage 与引导页共用） */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class AiSettingsFormScreenTest {

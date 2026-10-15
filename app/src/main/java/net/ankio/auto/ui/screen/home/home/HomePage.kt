@@ -40,7 +40,7 @@ object HomeTags {
 
 /**
  * 首页（规则引擎状态 + 本月收支 + 记账应用与快捷入口）。
- * 卡片以 slot 传入，便于 Fragment 宿主与将来的 Compose 导航复用、也便于测试。
+ * 卡片以 slot 传入，便于页面宿主复用、也便于测试。
  */
 @Composable
 fun HomePage(

@@ -16,8 +16,8 @@ package net.ankio.auto.ui.nav
 
 import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.R
-import net.ankio.auto.ui.fragment.*
-import net.ankio.auto.ui.fragment.settings.*
+import net.ankio.auto.ui.page.*
+import net.ankio.auto.ui.page.settings.*
 
 /** 目的地：纯 Compose 页面 */
 sealed interface NavDest {
@@ -27,39 +27,39 @@ sealed interface NavDest {
 /** 目的地 id → 页面；路由字符串与之互转 */
 object NavRegistry {
     val destinations: Map<Int, NavDest> = mapOf(
-        R.id.homeFragment to NavDest.Page(::HomeFragment),
-        R.id.dataFragment to NavDest.Page(::DataFragment),
-        R.id.ruleFragment to NavDest.Page(::RuleManageFragment),
-        R.id.RuleEditV3Fragment to NavDest.Page(::RuleEditV3Fragment),
-        R.id.logFragment to NavDest.Page(::LogFragment),
-        R.id.orderFragment to NavDest.Page(::BillFragment),
-        R.id.settingFragment to NavDest.Page(::SettingFragment),
-        R.id.recordingPreferenceFragment to NavDest.Page(::RecordingPreferenceFragment),
-        R.id.interactionPreferenceFragment to NavDest.Page(::InteractionPreferenceFragment),
-        R.id.pageSignaturesFragment to NavDest.Page(::PageSignaturesFragment),
-        R.id.aiAssistantPreferenceFragment to NavDest.Page(::AIAssistantPreferenceFragment),
-        R.id.dataManagementPreferenceFragment to NavDest.Page(::DataManagementPreferenceFragment),
-        R.id.systemPreferenceFragment to NavDest.Page(::SystemPreferenceFragment),
-        R.id.aboutPreferenceFragment to NavDest.Page(::AboutPreferenceFragment),
-        R.id.aiConfigFragment to NavDest.Page(::AiConfigFragment),
-        R.id.remarkFormatFragment to NavDest.Page(::RemarkFormatFragment),
-        R.id.bookFragment to NavDest.Page(::BookFragment),
-        R.id.bookEditFragment to NavDest.Page(::BookEditFragment),
-        R.id.categoryFragment to NavDest.Page(::CategoryFragment),
-        R.id.categoryEditFragment to NavDest.Page(::CategoryEditFragment),
-        R.id.categoryMapFragment to NavDest.Page(::CategoryMapFragment),
-        R.id.assetFragment to NavDest.Page(::AssetFragment),
-        R.id.assetEditFragment to NavDest.Page(::AssetEditFragment),
-        R.id.assetMapFragment to NavDest.Page(::AssetMapFragment),
-        R.id.tagFragment to NavDest.Page(::TagFragment),
-        R.id.tagEditFragment to NavDest.Page(::TagEditFragment),
-        R.id.dataFilterFragment to NavDest.Page(::DataFilterFragment),
-        R.id.appWhiteListFragment to NavDest.Page(::AppWhiteListFragment),
-        R.id.aiSummaryFragment to NavDest.Page(::AiSummaryFragment),
-        R.id.analysisDetailFragment to NavDest.Page(::AnalysisDetailFragment),
-        R.id.statisticFragment to NavDest.Page(::SummaryWebViewFragment),
-        R.id.categoryRuleEditFragment to NavDest.Page(::CategoryRuleEditFragment),
-        R.id.uiSettingsFragment to NavDest.Page(::UiSettingsFragment),
+        R.id.homePage to NavDest.Page(::HomeTabPage),
+        R.id.dataPage to NavDest.Page(::DataPage),
+        R.id.rulePage to NavDest.Page(::RuleManagePage),
+        R.id.RuleEditV3Page to NavDest.Page(::RuleEditV3Page),
+        R.id.logPage to NavDest.Page(::LogPage),
+        R.id.orderPage to NavDest.Page(::BillPage),
+        R.id.settingPage to NavDest.Page(::SettingPage),
+        R.id.recordingPreferencePage to NavDest.Page(::RecordingPreferencePage),
+        R.id.interactionPreferencePage to NavDest.Page(::InteractionPreferencePage),
+        R.id.pageSignaturesPage to NavDest.Page(::PageSignaturesPage),
+        R.id.aiAssistantPreferencePage to NavDest.Page(::AIAssistantPreferencePage),
+        R.id.dataManagementPreferencePage to NavDest.Page(::DataManagementPreferencePage),
+        R.id.systemPreferencePage to NavDest.Page(::SystemPreferencePage),
+        R.id.aboutPreferencePage to NavDest.Page(::AboutPreferencePage),
+        R.id.aiConfigPage to NavDest.Page(::AiConfigPage),
+        R.id.remarkFormatPage to NavDest.Page(::RemarkFormatPage),
+        R.id.bookPage to NavDest.Page(::BookPage),
+        R.id.bookEditPage to NavDest.Page(::BookEditPage),
+        R.id.categoryPage to NavDest.Page(::CategoryPage),
+        R.id.categoryEditPage to NavDest.Page(::CategoryEditPage),
+        R.id.categoryMapPage to NavDest.Page(::CategoryMapPage),
+        R.id.assetPage to NavDest.Page(::AssetPage),
+        R.id.assetEditPage to NavDest.Page(::AssetEditPage),
+        R.id.assetMapPage to NavDest.Page(::AssetMapPage),
+        R.id.tagPage to NavDest.Page(::TagPage),
+        R.id.tagEditPage to NavDest.Page(::TagEditPage),
+        R.id.dataFilterPage to NavDest.Page(::DataFilterPage),
+        R.id.appWhiteListPage to NavDest.Page(::AppWhiteListPage),
+        R.id.aiSummaryPage to NavDest.Page(::AiSummaryPage),
+        R.id.analysisDetailPage to NavDest.Page(::AnalysisDetailPage),
+        R.id.statisticPage to NavDest.Page(::SummaryWebViewPage),
+        R.id.categoryRuleEditPage to NavDest.Page(::CategoryRuleEditPage),
+        R.id.uiSettingsPage to NavDest.Page(::UiSettingsPage),
     )
 
     const val TABS = "tabs"

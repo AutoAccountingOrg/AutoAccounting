@@ -28,7 +28,7 @@ class NavRegistryTest {
 
     @Test
     fun routeEncodesDestAndCounter() {
-        assertEquals("page/${R.id.bookFragment}/3", NavRegistry.route(R.id.bookFragment, 3))
+        assertEquals("page/${R.id.bookPage}/3", NavRegistry.route(R.id.bookPage, 3))
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -50,39 +50,39 @@ class NavRegistryTest {
 
     /** 已迁移为纯 Compose 页面的目的地（不再经 AndroidFragment 承载） */
     private val pages = listOf<Int>(
-        R.id.tagFragment,
-        R.id.tagEditFragment,
-        R.id.assetFragment,
-        R.id.assetEditFragment,
-        R.id.assetMapFragment,
-        R.id.appWhiteListFragment,
-        R.id.aiSummaryFragment,
-        R.id.ruleFragment,
-        R.id.RuleEditV3Fragment,
-        R.id.categoryRuleEditFragment,
-        R.id.orderFragment,
-        R.id.categoryEditFragment,
-        R.id.categoryMapFragment,
-        R.id.bookFragment,
-        R.id.dataFilterFragment,
-        R.id.pageSignaturesFragment,
-        R.id.remarkFormatFragment,
-        R.id.aiConfigFragment,
-        R.id.statisticFragment,
-        R.id.analysisDetailFragment,
-        R.id.bookEditFragment,
-        R.id.logFragment,
-        R.id.dataFragment,
-        R.id.homeFragment,
-        R.id.settingFragment,
-        R.id.aboutPreferenceFragment,
-        R.id.categoryFragment,
-        R.id.recordingPreferenceFragment,
-        R.id.interactionPreferenceFragment,
-        R.id.aiAssistantPreferenceFragment,
-        R.id.dataManagementPreferenceFragment,
-        R.id.systemPreferenceFragment,
-        R.id.uiSettingsFragment,
+        R.id.tagPage,
+        R.id.tagEditPage,
+        R.id.assetPage,
+        R.id.assetEditPage,
+        R.id.assetMapPage,
+        R.id.appWhiteListPage,
+        R.id.aiSummaryPage,
+        R.id.rulePage,
+        R.id.RuleEditV3Page,
+        R.id.categoryRuleEditPage,
+        R.id.orderPage,
+        R.id.categoryEditPage,
+        R.id.categoryMapPage,
+        R.id.bookPage,
+        R.id.dataFilterPage,
+        R.id.pageSignaturesPage,
+        R.id.remarkFormatPage,
+        R.id.aiConfigPage,
+        R.id.statisticPage,
+        R.id.analysisDetailPage,
+        R.id.bookEditPage,
+        R.id.logPage,
+        R.id.dataPage,
+        R.id.homePage,
+        R.id.settingPage,
+        R.id.aboutPreferencePage,
+        R.id.categoryPage,
+        R.id.recordingPreferencePage,
+        R.id.interactionPreferencePage,
+        R.id.aiAssistantPreferencePage,
+        R.id.dataManagementPreferencePage,
+        R.id.systemPreferencePage,
+        R.id.uiSettingsPage,
         // MIGRATED_PAGES
     )
 

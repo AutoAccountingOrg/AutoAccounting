@@ -63,11 +63,11 @@ enum class HomeTabs(
     val unselectedIcon: ImageVector,
     val dest: Int,
 ) {
-    HOME(R.string.title_home, Icons.Filled.Home, Icons.Outlined.Home, R.id.homeFragment),
-    DATA(R.string.title_data, Icons.Filled.Description, Icons.Outlined.Description, R.id.dataFragment),
-    RULE(R.string.title_rule, Icons.AutoMirrored.Filled.Rule, Icons.AutoMirrored.Outlined.Rule, R.id.ruleFragment),
-    ORDER(R.string.title_order, Icons.Filled.Receipt, Icons.Outlined.Receipt, R.id.orderFragment),
-    SETTING(R.string.title_setting, Icons.Filled.Settings, Icons.Outlined.Settings, R.id.settingFragment),
+    HOME(R.string.title_home, Icons.Filled.Home, Icons.Outlined.Home, R.id.homePage),
+    DATA(R.string.title_data, Icons.Filled.Description, Icons.Outlined.Description, R.id.dataPage),
+    RULE(R.string.title_rule, Icons.AutoMirrored.Filled.Rule, Icons.AutoMirrored.Outlined.Rule, R.id.rulePage),
+    ORDER(R.string.title_order, Icons.Filled.Receipt, Icons.Outlined.Receipt, R.id.orderPage),
+    SETTING(R.string.title_setting, Icons.Filled.Settings, Icons.Outlined.Settings, R.id.settingPage),
 }
 
 /** HomeActivity 顶层：NavHost（Tab 页 + 所有子页面） */
