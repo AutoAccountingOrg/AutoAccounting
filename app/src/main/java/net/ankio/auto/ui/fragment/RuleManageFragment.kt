@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 ankio(ankio@ankio.net)
+ * Copyright (C) 2026 ankio(ankio@ankio.net)
  * Licensed under the Apache License, Version 3.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,93 +16,55 @@
 package net.ankio.auto.ui.fragment
 
 import android.os.Bundle
-import android.view.View
-import androidx.fragment.app.Fragment
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.fragment.findNavController
-import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.google.android.material.tabs.TabLayoutMediator
+import com.google.gson.Gson
 import net.ankio.auto.R
-import net.ankio.auto.databinding.FragmentRuleManageBinding
-import net.ankio.auto.ui.api.BaseFragment
+import net.ankio.auto.http.api.CategoryRuleAPI
+import net.ankio.auto.http.api.RuleManageAPI
+import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.screen.rule.CategoryRulesViewModel
+import net.ankio.auto.ui.screen.rule.DataRulesViewModel
+import net.ankio.auto.ui.screen.rule.RuleManageScreen
+import net.ankio.auto.ui.screen.rule.RuleRepository
+import net.ankio.auto.ui.utils.ToastUtils
+import net.ankio.auto.utils.getAppInfoFromPackageName
+import org.ezbook.server.db.model.CategoryRuleModel
+import org.ezbook.server.db.model.RuleModel
 
-/**
- * 规则管理主Fragment
- *
- * 该Fragment作为ViewPager容器，整合以下功能：
- * - Tab1: 数据规则管理 (RuleDataPageFragment)
- * - Tab2: 分类规则管理 (CategoryRulePageFragment)
- * - MaterialToolbar与TabLayout融合显示
- * - 统一的工具栏菜单管理
- *
- * @author ankio
- */
-class RuleManageFragment : BaseFragment<FragmentRuleManageBinding>() {
-
-    /** ViewPager适配器 */
-    private lateinit var pagerAdapter: RulePagerAdapter
-
-    // TabLayoutMediator 引用，确保 onDestroyView 时解除绑定
-    private var tabMediator: TabLayoutMediator? = null
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        initializeRuleTabs()
+/** 规则管理（数据规则 / 分类规则两个标签）—— nav_graph 宿主 */
+class RuleManageFragment : ComposeFragment() {
+    private object Repo : RuleRepository {
+        override suspend fun rules(app: String, type: String, creator: String, page: Int, limit: Int, search: String) =
+            RuleManageAPI.list(app, type, creator, page, limit, search)
+        override suspend fun apps() = RuleManageAPI.apps().keySet().mapNotNull { p -> getAppInfoFromPackageName(p)?.let { p to it.name } }
+        override suspend fun update(rule: RuleModel) { RuleManageAPI.update(rule) }
+        override suspend fun delete(id: Int) { RuleManageAPI.delete(id) }
+        override suspend fun categoryRules(page: Int, limit: Int) = CategoryRuleAPI.list(page, limit)
+        override suspend fun putCategoryRule(rule: CategoryRuleModel) { CategoryRuleAPI.put(rule) }
+        override suspend fun removeCategoryRule(id: Long) { CategoryRuleAPI.remove(id) }
     }
 
+    private var data: DataRulesViewModel? = null
+    private var category: CategoryRulesViewModel? = null
 
-    /**
-     * 初始化规则Tab页面
-     */
-    private fun initializeRuleTabs() {
-        // 先解除旧绑定，避免重复附着导致泄漏
-        tabMediator?.detach()
-        tabMediator = null
-        binding.viewPager.adapter = null
-
-        // 设置ViewPager适配器
-        pagerAdapter = RulePagerAdapter(this)
-        binding.viewPager.adapter = pagerAdapter
-
-        // 连接TabLayout和ViewPager2（保存引用，便于销毁时detach）
-        tabMediator = TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
-            tab.text = when (position) {
-                0 -> getString(R.string.tab_data_rules)
-                1 -> getString(R.string.tab_category_rules)
-                else -> ""
-            }
-        }.apply { attach() }
+    override fun onResume() {
+        super.onResume()
+        data?.refresh(); category?.reload()
     }
 
-    override fun onDestroyView() {
-        // 解除 TabLayoutMediator 绑定并清空适配器，防止内存泄漏
-        try {
-            tabMediator?.detach()
-        } catch (_: Exception) {
-        }
-        tabMediator = null
-        try {
-            binding.viewPager.adapter = null
-        } catch (_: Exception) {
-        }
-        super.onDestroyView()
-    }
-
-
-    /**
-     * 规则Tab页面适配器
-     */
-    private class RulePagerAdapter(
-        private val parentFragment: Fragment
-    ) : FragmentStateAdapter(parentFragment) {
-
-        override fun getItemCount(): Int = 2
-
-        override fun createFragment(position: Int): Fragment {
-            return when (position) {
-                0 -> RuleDataPageFragment() // 数据规则页面
-                1 -> CategoryRulePageFragment() // 分类规则页面
-                else -> throw IllegalArgumentException("Invalid position: $position")
-            }
-        }
+    @Composable
+    override fun Content() {
+        val d = viewModel<DataRulesViewModel>(factory = viewModelFactory { initializer { DataRulesViewModel(Repo, { ToastUtils.info(it) }) } })
+        val cvm = viewModel<CategoryRulesViewModel>(factory = viewModelFactory { initializer { CategoryRulesViewModel(Repo) } })
+        if (data == null) { data = d; category = cvm; d.refresh(); cvm.reload() }
+        RuleManageScreen(d, cvm, onBack = null,
+            onEditRule = { findNavController().navigate(R.id.RuleEditV3Fragment, Bundle().apply { putString("rule", Gson().toJson(it)) }) },
+            onEditCategoryRule = { r ->
+                findNavController().navigate(R.id.categoryRuleEditFragment, r?.let { Bundle().apply { putString("data", Gson().toJson(it)); putLong("ruleId", it.id) } })
+            })
     }
 }

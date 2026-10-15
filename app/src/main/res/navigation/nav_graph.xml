@@ -78,8 +78,7 @@
     <fragment
         android:id="@+id/ruleFragment"
         android:name="net.ankio.auto.ui.fragment.RuleManageFragment"
-        android:label="@string/title_rule"
-        tools:layout="@layout/fragment_rule_manage">
+        android:label="@string/title_rule">
 
         <action
             android:id="@+id/action_ruleManageFragment_to_ruleEditFragment"
