@@ -46,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.fragment.compose.AndroidFragment
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -125,7 +124,7 @@ private fun TabsPage() {
     }
 }
 
-/** 渲染一个目的地：Compose 页面直接组合；未迁移的 Fragment 仍经 AndroidFragment 承载 */
+/** 渲染一个目的地（纯 Compose 页面，随返回栈条目创建） */
 @Composable
 private fun NavDestination(dest: NavDest, modifier: Modifier, args: Bundle) {
     when (dest) {
@@ -134,6 +133,5 @@ private fun NavDestination(dest: NavDest, modifier: Modifier, args: Bundle) {
             val page = remember(dest) { dest.create().also { it.arguments = args } }
             Box(modifier) { page.Render(navigator) }
         }
-        is NavDest.FragmentDest -> AndroidFragment(clazz = dest.clazz, modifier = modifier, arguments = args)
     }
 }

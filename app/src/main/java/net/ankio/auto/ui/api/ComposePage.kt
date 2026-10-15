@@ -42,7 +42,7 @@ import net.ankio.theme.compat.ThemeSurface
 val LocalAppNavigator = compositionLocalOf<AppNavigator?> { null }
 
 /**
- * 纯 Compose 页面（取代 ComposeFragment + AndroidFragment 宿主）。
+ * 纯 Compose 页面（NavHost 目的地）。
  *
  * 生命周期即 NavBackStackEntry 的生命周期；保留 Fragment 风格的便捷成员
  * （requireContext / arguments / lifecycleScope / registerForActivityResult / onResume…），

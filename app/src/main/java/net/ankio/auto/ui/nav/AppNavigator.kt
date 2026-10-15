@@ -15,7 +15,6 @@
 package net.ankio.auto.ui.nav
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 
 /** 页面导航入口；目的地以 nav id（R.id.xxxFragment）标识。 */
 interface AppNavigator {
@@ -27,6 +26,3 @@ interface AppNavigator {
 interface AppNavigatorOwner {
     val navigator: AppNavigator
 }
-
-/** Fragment 内获取导航器（替代 findNavController） */
-fun Fragment.appNav(): AppNavigator = (requireActivity() as AppNavigatorOwner).navigator

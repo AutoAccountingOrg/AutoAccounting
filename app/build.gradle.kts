@@ -206,7 +206,6 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.fragment.compose)
     implementation(libs.fragment.ktx)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.activity)

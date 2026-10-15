@@ -14,16 +14,14 @@
  */
 package net.ankio.auto.ui.nav
 
-import androidx.fragment.app.Fragment
 import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.R
 import net.ankio.auto.ui.fragment.*
 import net.ankio.auto.ui.fragment.settings.*
 
-/** 目的地：纯 Compose 页面，或尚未迁移的 Fragment */
+/** 目的地：纯 Compose 页面 */
 sealed interface NavDest {
     class Page(val create: () -> ComposePage) : NavDest
-    class FragmentDest(val clazz: Class<out Fragment>) : NavDest
 }
 
 /** 目的地 id → 页面；路由字符串与之互转 */

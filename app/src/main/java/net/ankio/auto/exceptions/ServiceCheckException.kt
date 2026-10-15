@@ -15,18 +15,18 @@
 
 package net.ankio.auto.exceptions
 
-import androidx.fragment.app.FragmentActivity
+import androidx.activity.ComponentActivity
 
 class ServiceCheckException(
     val title: String,
     val msg: String,
     val btn:String,
-    val action: (activity: FragmentActivity) -> Unit,
+    val action: (activity: ComponentActivity) -> Unit,
     val dismissBtn:String? = null,
-    val dismissAction: ((activity: FragmentActivity) -> Unit)? = null
+    val dismissAction: ((activity: ComponentActivity) -> Unit)? = null
 ) :
     Exception(title) {
-    fun doAction(activity: FragmentActivity) {
+    fun doAction(activity: ComponentActivity) {
         action(activity)
     }
 }
