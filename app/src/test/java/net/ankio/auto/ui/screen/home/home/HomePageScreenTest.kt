@@ -16,6 +16,13 @@
 package net.ankio.auto.ui.screen.home.home
 
 import android.app.Application
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -66,4 +73,24 @@ class HomePageScreenTest {
         assertEquals(listOf("log", "explore", "app", "sync", "ASSET_MAP", "doc"), events)
         assertTrue(env.helpDocumentationOpened)
     }
+
+    /** 分区：小标题位于卡片上方，分区之间留 16dp 间距 */
+    @Test fun sectionsHaveTitleAboveContentAndConsistentGap() {
+        val vm = HomeViewModel(FakeHomeEnv(helpDocumentationOpened = true)).apply { onResume() }
+        compose.setContent {
+            TestTheme {
+                HomePage(vm, {}, {}, {}) {
+                    HomeSection("本月概览") { Box(Modifier.testTag("c1").size(40.dp)) }
+                    HomeSection("快捷入口") { Box(Modifier.testTag("c2").size(40.dp)) }
+                }
+            }
+        }
+        val title = compose.onNodeWithText("本月概览").getUnclippedBoundsInRoot()
+        val c1 = compose.onNodeWithTag("c1").getUnclippedBoundsInRoot()
+        val s1 = compose.onNodeWithTag(HomeTags.section("本月概览")).getUnclippedBoundsInRoot()
+        val s2 = compose.onNodeWithTag(HomeTags.section("快捷入口")).getUnclippedBoundsInRoot()
+        assertTrue(title.bottom <= c1.top)
+        assertEquals(16f, (s2.top - s1.bottom).value, 0.5f)
+    }
 }
+

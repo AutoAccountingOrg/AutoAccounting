@@ -1150,4 +1150,6 @@
     <string name="a11y_move_down">Move down</string>
     <string name="a11y_more">More</string>
     <string name="a11y_back">Back</string>
+    <string name="home_section_month">This month</string>
+    <string name="home_section_shortcuts">Shortcuts</string>
 </resources>

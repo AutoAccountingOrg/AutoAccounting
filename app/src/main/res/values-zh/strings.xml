@@ -1113,4 +1113,6 @@
     <string name="a11y_move_down">下移</string>
     <string name="a11y_more">更多</string>
     <string name="a11y_back">返回</string>
+    <string name="home_section_month">本月概览</string>
+    <string name="home_section_shortcuts">快捷入口</string>
 </resources>

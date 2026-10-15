@@ -113,8 +113,8 @@ fun BookCard(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Box(Modifier.size(44.dp).clip(CircleShape).background(colors.secondaryContainer), contentAlignment = Alignment.Center) {
-                            ThemeIcon(a.icon, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(22.dp))
+                        Box(Modifier.size(net.ankio.auto.ui.screen.home.home.cards.month.HOME_ICON_SIZE).clip(CircleShape).background(colors.secondaryContainer), contentAlignment = Alignment.Center) {
+                            ThemeIcon(a.icon, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(20.dp))
                         }
                         ThemeText(stringResource(a.label), text.body2, colors.onSurface)
                     }

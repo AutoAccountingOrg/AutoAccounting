@@ -15,6 +15,8 @@
 
 package net.ankio.auto.ui.page
 
+import net.ankio.auto.ui.screen.home.home.HomeSection
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,20 +96,24 @@ class HomeTabPage : ComposePage() {
             StatusCardContent(statusVm,
                 onCheckAppUpdate = { statusVm.checkAppUpdate(ctx, true) },
                 onCheckRuleUpdate = { statusVm.checkRuleUpdate(ctx, true) })
-            MonthlyCardContent(
-                onNavigateToAiSummary = { nav.navigate(R.id.aiSummaryPage) },
-                onNavigateToStatistics = { nav.navigate(R.id.statisticPage) },
-            )
+            HomeSection(stringResource(R.string.home_section_month)) {
+                MonthlyCardContent(
+                    onNavigateToAiSummary = { nav.navigate(R.id.aiSummaryPage) },
+                    onNavigateToStatistics = { nav.navigate(R.id.statisticPage) },
+                )
+            }
             val tick = resumeTick
             val adapter = remember(tick) { AppAdapterManager.adapter() }
             val icon = remember(tick, adapter.pkg) { AppUtils.get(adapter.pkg)?.icon?.toBitmap()?.asImageBitmap() }
             val actions = remember(tick) { homeActions(PrefManager.featureMultiBook, PrefManager.featureAssetManage, PrefManager.featureTag) }
-            BookCard(
-                adapter.name, adapter.pkg, icon, adapter.supportSyncAssets(), actions,
-                onAppClick = { BaseSheetDialog.create<AppDialog>(requireContext()).setOnClose { resumeTick++ }.show() },
-                onSync = { adapter.syncAssets() },
-                onAction = { a -> onAction(a) },
-            )
+            HomeSection(stringResource(R.string.home_section_shortcuts)) {
+                BookCard(
+                    adapter.name, adapter.pkg, icon, adapter.supportSyncAssets(), actions,
+                    onAppClick = { BaseSheetDialog.create<AppDialog>(requireContext()).setOnClose { resumeTick++ }.show() },
+                    onSync = { adapter.syncAssets() },
+                    onAction = { a -> onAction(a) },
+                )
+            }
         }
     }
 

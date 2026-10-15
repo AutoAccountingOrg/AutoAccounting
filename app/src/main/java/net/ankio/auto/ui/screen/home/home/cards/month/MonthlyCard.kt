@@ -121,14 +121,11 @@ private fun MonthlyCardContent(
     val expenseIcon =
         if (isIncomeUp) Icons.AutoMirrored.Filled.TrendingDown else Icons.AutoMirrored.Filled.TrendingUp
 
-    ThemeCard(
-        modifier = Modifier.fillMaxWidth(),
-        containerColor = colors.surfaceContainerLow,
-    ) {
+    ThemeCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .padding(16.dp)
         ) {
             Row(
                 modifier = Modifier
@@ -153,7 +150,7 @@ private fun MonthlyCardContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Compute connected-button positions based on which buttons are visible
             val statsPos = when {
@@ -226,6 +223,9 @@ private fun MonthlyCardContent(
     }
 }
 
+/** 首页卡片内圆形图标统一尺寸（与快捷入口一致） */
+internal val HOME_ICON_SIZE = 40.dp
+
 @Composable
 private fun MonthlyAmountItem(
     modifier: Modifier = Modifier,
@@ -244,7 +244,7 @@ private fun MonthlyAmountItem(
     ) {
         Box(
             modifier = Modifier
-                .size(46.dp)
+                .size(HOME_ICON_SIZE)
                 .background(color.copy(alpha = 0.14f), CircleShape),
             contentAlignment = Alignment.Center
         ) {

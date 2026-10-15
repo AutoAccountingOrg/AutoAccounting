@@ -15,6 +15,8 @@
 
 package net.ankio.auto.ui.screen.home.home
 
+import net.ankio.theme.compat.ThemeText
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +38,19 @@ import net.ankio.theme.compat.ThemeTopAppBar
 object HomeTags {
     const val EXPLORE = "home:explore"
     const val LOG = "home:log"
+    fun section(title: String) = "home:section:$title"
+}
+
+/** 首页分区：小标题 + 内容卡片，统一层级与间距（状态卡作为首屏主体不加标题） */
+@Composable
+fun HomeSection(title: String, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().testTag(HomeTags.section(title)), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemeText(
+            title, AnkioTheme.textStyles.footnote1, AnkioTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+        content()
+    }
 }
 
 /**
@@ -62,7 +77,7 @@ fun HomePage(
         })
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) { cards() }
     }
     when (val n = vm.notice) {
