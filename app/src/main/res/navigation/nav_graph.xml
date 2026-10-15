@@ -169,8 +169,7 @@
     <fragment
         android:id="@+id/pageSignaturesFragment"
         android:name="net.ankio.auto.ui.fragment.settings.PageSignaturesFragment"
-        android:label="@string/setting_page_signatures"
-        tools:layout="@layout/fragment_page_signatures" />
+        android:label="@string/setting_page_signatures" />
 
     <fragment
         android:id="@+id/aiAssistantPreferenceFragment"
