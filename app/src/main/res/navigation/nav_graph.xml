@@ -353,8 +353,7 @@
     <fragment
         android:id="@+id/categoryRuleEditFragment"
         android:name="net.ankio.auto.ui.fragment.CategoryRuleEditFragment"
-        android:label="@string/edit_category"
-        tools:layout="@layout/fragment_category_rule_edit">
+        android:label="@string/edit_category">
 
         <argument
             android:name="ruleId"
