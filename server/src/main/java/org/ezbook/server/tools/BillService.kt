@@ -32,6 +32,7 @@ import org.ezbook.server.db.AppDatabase
 import org.ezbook.server.db.Db
 import org.ezbook.server.db.model.AppDataModel
 import org.ezbook.server.db.model.BillInfoModel
+import org.ezbook.server.db.model.CategoryModel
 import org.ezbook.server.db.model.CurrencyModel
 import org.ezbook.server.engine.JsExecutor
 import org.ezbook.server.engine.RuleGenerator
@@ -53,6 +54,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.ezbook.server.log.ServerLog
 
+internal suspend fun resolveMappedCategory(
+    bill: BillInfoModel,
+    categories: List<CategoryModel>,
+    processor: CategoryProcessor = CategoryProcessor()
+): String? = processor.setCategoryMap(bill, categories)
 
 /**
  * 账单核心业务服务类
@@ -275,6 +281,8 @@ class BillService(
                 }
                 // 拉起悬浮窗（仅外部数据）
                 if (!analysisParams.fromAppData) startAutoPanel(billInfo, parentBill)
+
+                BillExportSignal.notifyCommitted()
 
                 // 返回父账单供后续使用
                 parentBill
@@ -521,16 +529,23 @@ class BillService(
      * @param bill 需要分类的账单信息
      */
     private suspend fun categorize(bill: BillInfoModel, dataType: DataType) {
+        // 自定义分类规则匹配前统一清洗商户元数据：
+        // 与自动记住分类时的清洗策略保持一致，避免“保存时清洗、匹配时未清洗”导致规则失效。
+        val sanitizedShopName = sanitizeCategoryMetaForRule(bill.shopName)
+        val sanitizedShopItem = sanitizeCategoryMetaForRule(bill.shopItem)
 
         val win = JsonObject().apply {
             addProperty("type", bill.type.name)
             addProperty("money", bill.money)
             addProperty("shopName", bill.shopName)
             addProperty("shopItem", bill.shopItem)
+            addProperty("shopNameSanitized", sanitizedShopName)
+            addProperty("shopItemSanitized", sanitizedShopItem)
             // 注入格式化后的实际账单时间（24小时制：HH:mm），供分类规则使用
             val timeStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(bill.time))
             addProperty("time", timeStr)
             addProperty("ruleName", bill.ruleName)
+            addProperty("channel", bill.channel)
         }
 
         val js = ruleGenerator.category()
@@ -540,35 +555,64 @@ class BillService(
                 JsonObject::class.java
             )
         }.getOrNull()
-        ServerLog.d(
-            "Category result: book=${
-                categoryJson.safeGetStringNonBlank(
-                    "bookName",
-                    ""
-                )
-            }, cate=${categoryJson.safeGetStringNonBlank("category", "")}"
-        )
+        ServerLog.d("Category rule evaluated")
         // 设置账本名称与分类（优先规则结果，否则默认值）
         // 将账本指针（如"默认账本"）解析为数据库中真实存在的账本名称
-        val rawBookName = categoryJson.safeGetStringNonBlank("bookName", SettingUtils.bookName())
-        bill.bookName = resolveBookByNameOrDefault(rawBookName).name
+        val rawBookName = categoryJson.safeGetStringNonBlank("book", SettingUtils.bookName())
+        val resolvedBook = resolveBookByNameOrDefault(rawBookName)
+        bill.bookName = resolvedBook.name
         bill.cateName = categoryJson.safeGetStringNonBlank("category", "其他")
         bill.remark = categoryJson.safeGetStringNonBlank("remark", "")
+        val categoryTool = CategoryTool()
+        val categories = categoryTool.loadCategories(resolvedBook.remoteId, bill.type)
+
+        // 先应用用户分类映射，再判断分类规则结果是否真实存在于当前账本。
+        var resolvedCategory = resolveMappedCategory(bill, categories)
+        val needsAiCategory = !bill.hasValidCategory()
+
         // AI分类识别需要总开关和分类开关同时开启
-        if (!bill.hasValidCategory() &&
+        if ((needsAiCategory || resolvedCategory == null) &&
             SettingUtils.featureAiAvailable() &&
             SettingUtils.aiCategoryRecognition()
         ) {
-            bill.cateName = CategoryTool().execute(
+            bill.cateName = categoryTool.execute(
                 win.toString(),
                 bill.app,
-                dataType
-            ).takeUnless { it.isNullOrEmpty() } ?: "其他"
-            ServerLog.d("AI category: ${bill.cateName}")
+                dataType,
+                categories
+            ).takeUnless { it.isNullOrEmpty() } ?: bill.cateName
+            ServerLog.d("AI category evaluated")
+
+            resolvedCategory = resolveMappedCategory(bill, categories)
         }
 
-        // 设置分类映射、查找
-        CategoryProcessor().setCategoryMap(bill)
+        if (resolvedCategory == null) {
+            bill.cateName = CategoryTool.fallbackCategory(CategoryTool.categoryPaths(categories))
+                ?: bill.cateName
+            ServerLog.d("Category fallback evaluated")
+        }
+    }
+
+    /**
+     * 清洗用于“自定义分类规则匹配”的商户元数据。
+     *
+     * 设计目标：
+     * 1) 移除金额噪声（货币符号、金额单位）以提高规则稳定性
+     * 2) 保留业务数字特征（如 12306、iPhone15），避免过度清洗导致误伤
+     * 3) 与客户端自动记住分类的清洗逻辑保持一致
+     */
+    private fun sanitizeCategoryMetaForRule(inputRaw: String): String {
+        if (inputRaw.isEmpty()) return inputRaw
+        return inputRaw
+            // 清理金额格式：¥100.00 / $5.5
+            .replace(Regex("[¥$€£￥]\\s*\\d+(?:\\.\\d+)?"), "")
+            // 清理带金额单位的片段：100元 / 88.8块 / 30円
+            .replace(Regex("\\d+(?:\\.\\d+)?\\s*[元円块]"), "")
+            // 清理纯字母长串（订单号残余）
+            .replace(Regex("[A-Za-z]{6,}"), "")
+            // 清理多余空白和标点残留
+            .replace(Regex("[\\s\\-_/]+"), " ")
+            .trim()
     }
 
     /**
@@ -648,4 +692,3 @@ class BillService(
         }
     }
 }
-

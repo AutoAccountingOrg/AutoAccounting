@@ -1,33 +1,36 @@
 [versions]
 # Android and Kotlin core
-agp = "8.9.1" # Android Gradle Plugin
+#noinspection AndroidGradlePluginVersion -- AGP 9.2 requires a separate Gradle 9, built-in Kotlin, and new DSL migration.
+agp = "8.9.3" # Android Gradle Plugin
 kotlin = "2.3.0"
 composeBom = "2025.08.01"
+#noinspection GradleDependency -- 1.19.0 requires compileSdk 37 and AGP 9.1; preserve the verified API 36 toolchain.
 core-ktx = "1.17.0"
 ksp = "2.3.0"
 # AndroidX Components
 appcompat = "1.6.1"
 appcompatResources = "1.7.0"
-activity = "1.10.1"
-browser = "1.8.0"
+activity = "1.13.0"
+browser = "1.10.0"
 constraintlayout = "2.2.1"
-paddleocr4android = "v1.2.9"
-swiperefreshlayout = "1.1.0"
+# JitPack: https://jitpack.io/#equationl/paddleocr4android（子模块 ncnnandroidppocr）
+paddleocr4android = "v1.3.0"
+swiperefreshlayout = "1.2.0"
 preferenceKtx = "1.2.1"
 recyclerviewSelection = "1.1.0"
 
 # Navigation and Lifecycle
-navigationFragment = "2.9.0"
-lifecycleRuntimeKtx = "2.9.3"
+navigationFragment = "2.9.8"
+lifecycleRuntimeKtx = "2.10.0"
 lifecycleLiveDataKtx = "2.8.7"
-fragmentKtx = "1.8.6"
+fragmentKtx = "1.8.9"
 
 # Database and Storage
-roomVersion = "2.7.1"
+roomVersion = "2.8.4"
 
 # UI Components
 miuix = "0.8.7"
-material = "1.13.0"
+material = "1.14.0"
 flexbox = "3.0.0"
 round = "1.1.2"
 toaster = "12.6"
@@ -47,6 +50,9 @@ htmlKtx = "1.1.2"
 
 # Image Loading
 glide = "4.16.0"
+bugly = "4.1.9.3"
+mmkv = "2.3.0"
+zip4j = "2.11.5"
 
 # Development and Debug Tools
 leakcanaryAndroid = "2.14"
@@ -55,11 +61,12 @@ appcenterAnalytics = "5.0.6"
 appcenterCrashes = "5.0.6"
 
 # Coroutines
-kotlinxCoroutinesAndroid = "1.8.0"
+kotlinxCoroutinesAndroid = "1.10.2"
 
 # Android System and Xposed
 xposed = "82"
 dexlib2 = "2.5.2"
+shizuku = "13.1.5"
 
 # JavaScript Engine
 quickjsAndroid = "35726a9d28"
@@ -67,14 +74,19 @@ quickjsAndroid = "35726a9d28"
 # Theme and Resources
 materialThemeBuilder = "1.5.1"
 autoresconfig = "1.2.2"
-lifecycleService = "2.9.2"
+lifecycleService = "2.10.0"
+workManager = "2.10.5"
+# Machine learning (Columbus-style back tap detection)
+liteRt = "2.1.5"
 junit = "4.13.2"
-junitVersion = "1.1.5"
-espressoCore = "3.5.1"
+junitVersion = "1.3.0"
+espressoCore = "3.7.0"
 appcompatVersion = "1.7.1"
 [libraries]
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version = "3.3.0" }
 # AndroidX Core
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workManager" }
 androidx-navigation-fragment-ktx = { module = "androidx.navigation:navigation-fragment-ktx", version.ref = "navigationFragment" }
 androidx-navigation-ui-ktx = { module = "androidx.navigation:navigation-ui-ktx", version.ref = "navigationFragment" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomVersion" }
@@ -85,7 +97,7 @@ androidx-browser = { group = "androidx.browser", name = "browser", version.ref =
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
-paddleocr4android = { module = "com.github.equationl.paddleocr4android:paddleocr4android", version.ref = "paddleocr4android" }
+paddleocr4android = { module = "com.github.equationl.paddleocr4android:ncnnandroidppocr", version.ref = "paddleocr4android" }
 preferenceKtx = { module = "androidx.preference:preference-ktx", version.ref = "preferenceKtx" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
 
@@ -111,6 +123,9 @@ html-ktx = { module = "dev.rikka.rikkax.html:html-ktx", version.ref = "htmlKtx" 
 # Image Loading
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 glideCompiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }
+bugly = { module = "com.tencent.bugly:crashreport", version.ref = "bugly" }
+mmkv = { module = "com.tencent:mmkv-static", version.ref = "mmkv" }
+zip4j = { module = "net.lingala.zip4j:zip4j", version.ref = "zip4j" }
 
 # Development and Debug Tools
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanaryAndroid" }
@@ -121,6 +136,8 @@ kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutine
 # Android System and Xposed
 xposed = { module = "de.robv.android.xposed:api", version.ref = "xposed" }
 dexlib2 = { module = "org.smali:dexlib2", version.ref = "dexlib2" }
+shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
+shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 
 # JavaScript Engine
 quickjs-android = { module = "com.github.AutoAccountingOrg:quickjs-android", version.ref = "quickjsAndroid" }
@@ -132,6 +149,7 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompatVersion" }
+litert = { module = "com.google.ai.edge.litert:litert", version.ref = "liteRt" }
 
 # Miuix
 miuix = { module = "top.yukonga.miuix.kmp:miuix-android", version.ref = "miuix" }

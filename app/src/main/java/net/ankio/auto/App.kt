@@ -20,10 +20,12 @@ import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import com.tencent.bugly.crashreport.CrashReport
+import com.tencent.mmkv.MMKV
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ankio.auto.http.LicenseNetwork
+import net.ankio.auto.export.BillExportScheduler
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.utils.CoroutineUtils
@@ -31,6 +33,7 @@ import net.ankio.auto.utils.ExceptionHandler
 import net.ankio.auto.utils.PrefManager
 import net.ankio.theme.ThemeSettings
 import net.ankio.auto.utils.SystemUtils
+import org.ezbook.server.tools.BillExportSignal
 import rikka.material.app.LocaleDelegate
 import java.util.Locale
 import kotlin.coroutines.CoroutineContext
@@ -75,11 +78,14 @@ open class App : Application() {
 
         // 设置全局实例
         autoApp = this
+        MMKV.initialize(this)
         // 初始化核心组件（优先初始化PrefManager以获取用户设置）
         initSystemComponents()
         initBuglyIfRelease()
         initUI()
         initNetwork()
+        BillExportSignal.register { BillExportScheduler.enqueueImmediate(this) }
+        BillExportScheduler.configure(this)
     }
 
     /**

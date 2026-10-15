@@ -15,6 +15,7 @@ import net.ankio.auto.constant.WorkMode
 import org.ezbook.server.intent.IntentType
 import net.ankio.auto.service.api.ICoreService
 import net.ankio.auto.storage.Logger
+import net.ankio.auto.ui.activity.MainActivity
 import net.ankio.auto.utils.PrefManager
 
 /**
@@ -71,21 +72,23 @@ class CoreService : LifecycleService() {
     }
 
     /**
-     * 根据工作模式初始化服务列表
-     * Xposed模式下只启用悬浮窗服务
-     * 其他模式下启用所有服务：服务器服务、OCR服务和悬浮窗服务
+     * 根据工作模式初始化服务列表。
+     * Xposed 模式：OCR、双击背部触发、悬浮窗（无后台 HTTP）。
+     * 其他模式：后台 HTTP、OCR、双击背部触发、悬浮窗。
      */
     private fun initializeServices() {
         services = if (WorkMode.isXposed()) {
             listOf(
                 OcrService(),
-                OverlayService()
+                BackTapOcrTriggerService(),
+                OverlayService(),
             )
         } else {
             listOf(
-                BackgroundHttpService(),  // 自动记账的服务模块
-                OcrService(),     // OCR服务
-                OverlayService() // 悬浮窗服务
+                BackgroundHttpService(),
+                OcrService(),
+                BackTapOcrTriggerService(),
+                OverlayService(),
             )
         }
     }
@@ -142,18 +145,24 @@ class CoreService : LifecycleService() {
      * 创建一个低优先级、静默的通知，点击触发手动 OCR（通知不清除）
      */
     private fun buildNotification(): Notification {
+        val appIntent = Intent(this, MainActivity::class.java)
+        val appPendingIntent = PendingIntent.getActivity(
+            this, 0, appIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         val ocrIntent = Intent(this, CoreService::class.java).apply {
             putExtra("intentType", IntentType.OCR.name)
             putExtra("manual", true)
         }
-        val pendingIntent = PendingIntent.getService(
-            this, 0, ocrIntent,
+        val ocrPendingIntent = PendingIntent.getService(
+            this, 1, ocrIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.icon_auto)
             .setContentTitle(getString(R.string.service_notification_title))
-            .setContentIntent(pendingIntent)
+            .setContentIntent(appPendingIntent)
+            .addAction(R.drawable.ic_ocr, getString(R.string.ocr_tile_title), ocrPendingIntent)
             .setOngoing(true)
             .setShowWhen(false)
             .setSilent(true)
@@ -230,6 +239,7 @@ class CoreService : LifecycleService() {
         /**
          * 检查CoreService是否正在运行
          */
+        @Suppress("DEPRECATION")
         fun isRunning(context: Context): Boolean {
             val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             for (service in manager.getRunningServices(Integer.MAX_VALUE)) {

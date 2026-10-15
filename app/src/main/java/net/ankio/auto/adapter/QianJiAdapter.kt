@@ -31,7 +31,10 @@ import java.util.Date
 import java.util.Locale
 import androidx.core.net.toUri
 import net.ankio.auto.App
+import net.ankio.auto.adapter.AppAdapterManager.bookSize
 import net.ankio.auto.constant.WorkMode
+import net.ankio.auto.http.api.BillAPI
+import net.ankio.auto.http.api.BookNameAPI
 import net.ankio.auto.utils.PrefManager
 import net.ankio.auto.utils.SystemUtils
 import net.ankio.auto.storage.Logger
@@ -59,7 +62,7 @@ class QianJiAdapter : IAppAdapter {
             listOf(
                 BookFeatures.MULTI_BOOK,
                 BookFeatures.FEE,
-                //  BookFeatures.TAG,
+                BookFeatures.TAG,
                 BookFeatures.DEBT,
                 BookFeatures.ASSET_MANAGE,
                 BookFeatures.MULTI_CURRENCY,
@@ -142,7 +145,13 @@ class QianJiAdapter : IAppAdapter {
         uriBuilder.append("&catechoose=0")
 
         // 7) 账本（可选）- bookName 已在 BillService.categorize() 中解析为真实名称
-        if (PrefManager.featureMultiBook && billInfoModel.bookName.isNotEmpty() && billInfoModel.bookName != DefaultData.DEFAULT_BOOK_NAME && billInfoModel.bookName != "日常账本") {
+        if (
+            PrefManager.featureMultiBook
+            && billInfoModel.bookName.isNotEmpty()
+            && billInfoModel.bookName != DefaultData.DEFAULT_BOOK_NAME
+            && bookSize() > 1
+        ) {
+
             uriBuilder.append("&bookname=")
                 .append(Uri.encode(billInfoModel.bookName))
         }
@@ -212,14 +221,16 @@ class QianJiAdapter : IAppAdapter {
             uriBuilder.append("&showresult=0")
         }
 
-
         // 14) 发起隐式 Intent 调起钱迹
         val intent = Intent(Intent.ACTION_VIEW, uriBuilder.toString().toUri()).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         Logger.i("目标应用uri：${uriBuilder}")
+        // Xposed 下由 Hook 在钱迹写库成功后标已同步；非 Xposed 没有回执，只能拉起成功即标记
         SystemUtils.startActivityIfResolvable(intent, name) {
-            AppAdapterManager.markSynced(billInfoModel)
+            if (!WorkMode.isXposedOrLSPatch()) {
+                AppAdapterManager.markSynced(billInfoModel)
+            }
         }
     }
     override fun supportSyncAssets(): Boolean {

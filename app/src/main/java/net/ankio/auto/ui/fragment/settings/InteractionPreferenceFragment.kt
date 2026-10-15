@@ -20,7 +20,6 @@ import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceDataStore
 import net.ankio.auto.R
-import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.service.CoreService
 import net.ankio.auto.service.ocr.OcrTools
 import net.ankio.auto.ui.api.BasePreferenceFragment
@@ -74,13 +73,12 @@ class InteractionPreferenceFragment : BasePreferenceFragment() {
             }
         }
 
-        // OCR 翻转触发开关变化时重启服务，使配置即时生效
-        findPreference<MaterialSwitchPreference>("ocrFlipTrigger")?.apply {
+        // 双击背部触发 OCR：由 [BackTapOcrTriggerService] 承载；CoreService 已运行时重启以即时生效（含 Xposed / LSPatch）
+        findPreference<MaterialSwitchPreference>("ocrBackTapTrigger")?.apply {
             setOnPreferenceChangeListener { _, newValue ->
                 val enabled = (newValue as? Boolean) ?: return@setOnPreferenceChangeListener true
-                // 先写入以避免重启与持久化的竞态
-                PrefManager.ocrFlipTrigger = enabled
-                if (WorkMode.isOcr()) {
+                PrefManager.ocrBackTapTrigger = enabled
+                if (CoreService.isRunning(requireContext())) {
                     CoreService.restart(requireActivity())
                 }
                 true
@@ -105,9 +103,8 @@ class InteractionPreferenceFragment : BasePreferenceFragment() {
             updateToastPositionSummary(it)
         }
 
-        if (!WorkMode.isOcr()) {
-            findPreference<MaterialSwitchPreference>("ocrFlipTrigger")?.isEnabled = false
-        }
+        // OCR / LSPatch / Xposed 均可使用（取决于是否运行 CoreService）
+        findPreference<MaterialSwitchPreference>("ocrBackTapTrigger")?.isEnabled = true
     }
 
     /**
@@ -135,7 +132,7 @@ class InteractionPreferenceFragment : BasePreferenceFragment() {
     private fun Preference.updateSummary() {
         val timeoutValue = PrefManager.floatTimeoutOff
         summary = if (timeoutValue > 0) {
-            getString(R.string.setting_timeout_seconds, timeoutValue)
+            resources.getQuantityString(R.plurals.setting_timeout_seconds, timeoutValue, timeoutValue)
         } else {
             getString(R.string.setting_float_badge_disabled)
         }
@@ -188,7 +185,7 @@ class InteractionPreferenceFragment : BasePreferenceFragment() {
                 "loadSuccess" -> PrefManager.loadSuccess
                 "showDuplicatedPopup" -> PrefManager.showDuplicatedPopup
                 // OCR识别
-                "ocrFlipTrigger" -> PrefManager.ocrFlipTrigger
+                "ocrBackTapTrigger" -> PrefManager.ocrBackTapTrigger
                 "ocrAccessibilityAutoTrigger" -> PrefManager.ocrAccessibilityAutoTrigger
                 "ocrShowAnimation" -> PrefManager.ocrShowAnimation
                 "ocrAccessibilityKeepAlive" -> PrefManager.ocrAccessibilityKeepAlive
@@ -211,7 +208,7 @@ class InteractionPreferenceFragment : BasePreferenceFragment() {
                 "loadSuccess" -> PrefManager.loadSuccess = value
                 "showDuplicatedPopup" -> PrefManager.showDuplicatedPopup = value
                 // OCR识别
-                "ocrFlipTrigger" -> PrefManager.ocrFlipTrigger = value
+                "ocrBackTapTrigger" -> PrefManager.ocrBackTapTrigger = value
                 "ocrAccessibilityAutoTrigger" -> PrefManager.ocrAccessibilityAutoTrigger = value
                 "ocrShowAnimation" -> PrefManager.ocrShowAnimation = value
                 "ocrAccessibilityKeepAlive" -> PrefManager.ocrAccessibilityKeepAlive = value

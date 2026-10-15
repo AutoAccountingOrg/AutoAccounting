@@ -23,6 +23,9 @@ import androidx.core.net.toUri
 import androidx.preference.Preference
 import androidx.preference.PreferenceDataStore
 import net.ankio.auto.R
+import net.ankio.auto.export.BillExporter
+import net.ankio.auto.export.BillExportFailure
+import net.ankio.auto.export.BillExportScheduler
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.storage.backup.BackupManager
 import net.ankio.auto.storage.backup.BackupResult
@@ -38,6 +41,8 @@ import net.ankio.auto.utils.CoroutineUtils.withIO
 import net.ankio.auto.utils.CoroutineUtils.withMain
 import net.ankio.auto.utils.PrefManager
 import org.ezbook.server.constant.DefaultData
+import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * 数据管理设置页面
@@ -121,6 +126,7 @@ class DataManagementPreferenceFragment : BasePreferenceFragment() {
 
         // WebDAV配置
         setupWebDAVConfigPreferences()
+        setupBillExportPreferences()
 
         // 备份保留数量设置
         setPreferenceClickListener("setting_backup_keep_count") {
@@ -301,6 +307,63 @@ class DataManagementPreferenceFragment : BasePreferenceFragment() {
         }
     }
 
+    private fun setupBillExportPreferences() {
+        setPreferenceClickListener("bill_export_url") {
+            showEditDialog(
+                getString(R.string.setting_bill_export_url),
+                PrefManager.billExportUrl,
+                "https://example.invalid/autoaccounting/v1/bills"
+            ) {
+                PrefManager.billExportUrl = it
+                updatePreferenceDisplays()
+            }
+        }
+        setPreferenceClickListener("bill_export_token") {
+            showEditDialog(
+                getString(R.string.setting_bill_export_token),
+                PrefManager.billExportToken,
+                "Bearer token",
+                true
+            ) {
+                PrefManager.billExportToken = it
+                updatePreferenceDisplays()
+            }
+        }
+        setPreferenceClickListener("bill_export_test") {
+            runBillExportTest()
+        }
+    }
+
+    private fun runBillExportTest() {
+        val preference = findPreference<Preference>("bill_export_test")
+        preference?.isEnabled = false
+        launch {
+            try {
+                val day = LocalDate.now(ZoneId.of("Asia/Shanghai"))
+                BillExporter.exportDay(day).fold(
+                    onSuccess = {
+                        ToastUtils.info(
+                            getString(
+                                R.string.setting_bill_export_test_success,
+                                it.pulled,
+                                it.posted
+                            )
+                        )
+                    },
+                    onFailure = {
+                        val kind = (it as? BillExportFailure)?.kind
+                            ?: getString(R.string.unknown_error)
+                        ToastUtils.error(
+                            getString(R.string.setting_bill_export_test_failed, kind)
+                        )
+                    }
+                )
+            } finally {
+                preference?.isEnabled = true
+            }
+        }
+    }
+
     /**
      * 显示编辑对话框
      */
@@ -400,7 +463,11 @@ class DataManagementPreferenceFragment : BasePreferenceFragment() {
         // 更新备份保留数量显示
         findPreference<Preference>("setting_backup_keep_count")?.apply {
             summary =
-                getString(R.string.setting_backup_keep_count_summary, PrefManager.backupKeepCount)
+                resources.getQuantityString(
+                    R.plurals.setting_backup_keep_count_summary,
+                    PrefManager.backupKeepCount,
+                    PrefManager.backupKeepCount
+                )
         }
 
         // 更新WebDAV配置显示
@@ -414,6 +481,14 @@ class DataManagementPreferenceFragment : BasePreferenceFragment() {
             summary = if (PrefManager.webdavPassword.isNotEmpty()) "••••••••"
             else getString(R.string.setting_webdav_password_summary)
         }
+        findPreference<Preference>("bill_export_url")?.summary =
+            PrefManager.billExportUrl.ifEmpty { getString(R.string.setting_bill_export_url_summary) }
+        findPreference<Preference>("bill_export_token")?.summary =
+            if (PrefManager.billExportToken.isEmpty()) {
+                getString(R.string.setting_bill_export_token_summary)
+            } else {
+                "••••••••"
+            }
     }
 
     /**
@@ -464,6 +539,7 @@ class DataManagementPreferenceFragment : BasePreferenceFragment() {
             return when (key) {
                 "auto_backup" -> PrefManager.autoBackup
                 "setting_use_webdav" -> PrefManager.useWebdav
+                "bill_export_enabled" -> PrefManager.billExportEnabled
                 else -> defValue
             }
         }
@@ -472,8 +548,11 @@ class DataManagementPreferenceFragment : BasePreferenceFragment() {
             when (key) {
                 "auto_backup" -> PrefManager.autoBackup = value
                 "setting_use_webdav" -> PrefManager.useWebdav = value
+                "bill_export_enabled" -> {
+                    PrefManager.billExportEnabled = value
+                    BillExportScheduler.configure(net.ankio.auto.autoApp)
+                }
             }
         }
     }
 }
-

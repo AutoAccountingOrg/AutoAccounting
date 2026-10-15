@@ -20,6 +20,7 @@ import net.ankio.auto.App
 import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.http.api.AssetsAPI
 import net.ankio.auto.http.api.BillAPI
+import net.ankio.auto.http.api.BookNameAPI
 import net.ankio.auto.utils.PrefManager
 import org.ezbook.server.constant.AssetsType
 import org.ezbook.server.constant.BillState
@@ -63,19 +64,25 @@ object AppAdapterManager {
         return adapterList().firstOrNull { it.pkg == PrefManager.bookApp } ?: AutoAdapter()
     }
 
+    /**
+     * 仅更新同步状态，不回写账单字段。
+     *
+     * sync 路径可能对副本做过功能开关裁剪（清空 fee/账户、Transfer 降级），
+     * 若用 put 整单覆盖会污染本地数据。
+     */
     fun markSynced(billInfoModel: BillInfoModel) {
         billInfoModel.state = BillState.Synced
         App.launch {
-            BillAPI.put(billInfoModel)
+            BillAPI.status(billInfoModel.id, true)
         }
-
     }
 
-    fun isCreditAccount(accountName: String): Boolean {
-        runBlocking {
-            val asset = AssetsAPI.getByName(accountName)
-            return@runBlocking asset?.type == AssetsType.CREDIT
-        }
-        return false
+    fun isCreditAccount(accountName: String): Boolean = runBlocking {
+        val asset = AssetsAPI.getByName(accountName)
+        return@runBlocking asset?.type == AssetsType.CREDIT
+    }
+
+    fun bookSize(): Int = runBlocking {
+        return@runBlocking BookNameAPI.list().size
     }
 }

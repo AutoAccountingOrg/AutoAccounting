@@ -15,6 +15,7 @@
 
 package net.ankio.auto.http.api
 
+import android.net.Uri
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,6 +32,18 @@ import org.ezbook.server.tools.runCatchingExceptCancel
  * 所有方法都是挂起函数，需要在协程作用域内调用
  */
 object BillAPI {
+    /** Strict read-only export call; failures remain distinguishable from an empty result. */
+    suspend fun exportList(
+        state: BillState,
+        startTime: Long,
+        endTime: Long
+    ): Result<List<BillInfoModel>> = withContext(Dispatchers.IO) {
+        runCatchingExceptCancel {
+            val path = "bill/export/list?state=${state.name}&start=$startTime&end=$endTime"
+            LocalNetwork.get<List<BillInfoModel>>(path).getOrThrow().data ?: emptyList()
+        }
+    }
+
     /**
      * 添加或更新账单信息
      * @param billInfoModel 账单信息模型
@@ -83,23 +96,22 @@ object BillAPI {
      * @param type 账单类型列表
      * @param year 年份
      * @param month 月份
+     * @param keyword 搜索关键字
      * @return 按日期分组的账单列表
      */
     suspend fun listGrouped(
         type: MutableList<String>,
-        year: Int,
-        month: Int
+        year: Int? = null,
+        month: Int? = null,
+        keyword: String = "" // 新增关键字参数
     ): List<OrderGroup> =
         withContext(Dispatchers.IO) {
-            val typeName = listOf(
-                BillState.Edited.name,
-                BillState.Synced.name,
-                BillState.Wait2Edit.name
-            ).joinToString()
-            val syncType = if (type.isNotEmpty()) type.joinToString() else typeName
+            val syncType = type.joinToString(",")
+            val timeQuery = if (year != null && month != null) "&year=$year&month=$month" else ""
+            // 在 URL 中增加 keyword 参数
+            val url = "bill/list-grouped?type=$syncType$timeQuery&keyword=${Uri.encode(keyword)}"
 
             return@withContext runCatchingExceptCancel {
-                val url = "bill/list-grouped?type=$syncType&year=$year&month=$month"
                 val resp = LocalNetwork.get<List<OrderGroup>>(url).getOrThrow()
                 resp.data ?: emptyList()
             }.getOrElse {

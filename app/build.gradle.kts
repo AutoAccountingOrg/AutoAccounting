@@ -52,6 +52,13 @@ materialThemeBuilder {
     generatePalette = true
 }
 
+val appVersionCode = calculateVersionCode()
+val appVersionName = "4.0.2"
+
+base {
+    archivesName.set("app-$appVersionName($appVersionCode)")
+}
+
 android {
     namespace = "net.ankio.auto"
     compileSdk = 36
@@ -61,11 +68,10 @@ android {
         applicationId = "net.ankio.auto"
         minSdk = 29
         targetSdk = 36
-        versionCode = calculateVersionCode()
-        versionName = "4.0.2"
+        versionCode = appVersionCode
+        versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         flavorDimensions += "version"
-        setProperty("archivesBaseName", "app-${versionName}(${versionCode})")
 
 
 
@@ -119,8 +125,9 @@ android {
             )
         }
 
-        // 如果以后要过滤 .so，改用 jniLibs.excludes += "lib/**/foo.so"
-        // jniLibs { excludes += "lib/**/yourNative.so" }
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 
 
@@ -134,9 +141,25 @@ android {
         )
     }
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
-        checkReleaseBuilds = false
-        abortOnError = false
+        checkReleaseBuilds = true
+        abortOnError = true
+        warningsAsErrors = false
+        fatal += setOf(
+            "CheckResult",
+            "InlinedApi",
+            "NewApi",
+            "Recycle",
+            "MissingPermission",
+            "WrongConstant",
+            "LaunchActivityFromNotification",
+        )
     }
 
 }
@@ -183,6 +206,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.work.runtime.ktx)
 
     // Html转换
     implementation(libs.html.ktx)
@@ -218,8 +242,7 @@ dependencies {
     implementation(project(":theme"))
     implementation(project(":shell"))
     implementation(project(":ocr"))
-    // ocr 模块的运行时依赖（使用项目对象引用保证路径正确）
-    implementation(files("../ocr/libs/OcrLibrary-1.3.0-release.aar"))
+    implementation(project(":tap"))
 
     // debug依赖
     debugImplementation(libs.leakcanary.android)
@@ -230,11 +253,13 @@ dependencies {
     implementation(libs.rikkaMaterialPreference)
     implementation(libs.about)
 
-    implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation(libs.glide)
 
     // Miuix 已通过 libs.miuix (0.8.7) 引入，勿重复声明
-    implementation("com.tencent.bugly:crashreport:latest.release")
-    implementation("net.lingala.zip4j:zip4j:2.11.5")
+    implementation(libs.bugly)
+    implementation(libs.mmkv)
+    implementation(libs.zip4j)
+    implementation(libs.coil.compose)
     implementation(kotlin("reflect"))
 
 

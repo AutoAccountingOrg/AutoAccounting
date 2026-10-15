@@ -19,18 +19,20 @@ import android.content.ComponentName
 import android.content.Context.MODE_PRIVATE
 import android.content.pm.PackageManager
 import androidx.appcompat.app.AppCompatDelegate
-import net.ankio.auto.autoApp
-import net.ankio.auto.constant.WorkMode
 import androidx.core.content.edit
-import kotlinx.coroutines.withContext
+import com.tencent.mmkv.MMKV
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import net.ankio.auto.App
 import net.ankio.auto.BuildConfig
+import net.ankio.auto.autoApp
+import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.http.api.SettingAPI
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.xposed.XposedModule
 import org.ezbook.server.constant.DefaultData
 import org.ezbook.server.constant.Setting
+
 
 /**
  * 偏好设置管理器
@@ -38,6 +40,9 @@ import org.ezbook.server.constant.Setting
  * 提供类型安全的读写接口，并支持与后端同步
  */
 object PrefManager {
+
+    private const val SETTINGS_STORE_ID = "settings"
+    private const val MMKV_MIGRATED_FLAG = "_mmkv_migrated_v1"
 
     // ======== 类型代理：统一封装 SharedPreferences 读写 ========
     // 使用 runCatching 提供容错机制，避免类型转换异常导致崩溃
@@ -77,8 +82,26 @@ object PrefManager {
         App.launch { SettingAPI.set(key, value) }
     }
 
-    /** SharedPreferences 实例 - 存储所有配置项 */
-    private val pref = autoApp.getSharedPreferences("settings", MODE_PRIVATE)
+    /** 配置存储实例 - 由 MMKV 提供底层存储 */
+    private val pref: MMKV = createMmkvPreferences()
+
+    private fun createMmkvPreferences(): MMKV {
+        val mmkv = MMKV.mmkvWithID(SETTINGS_STORE_ID, MMKV.MULTI_PROCESS_MODE)
+        migrateLegacySharedPreferences(mmkv)
+        return mmkv
+    }
+
+    /** 首次启动时把旧 settings.xml 一次性迁移到 MMKV */
+    private fun migrateLegacySharedPreferences(mmkvPreferences: MMKV) {
+        if (mmkvPreferences.getBoolean(MMKV_MIGRATED_FLAG, false)) return
+
+        val legacyPreferences = autoApp.getSharedPreferences(SETTINGS_STORE_ID, MODE_PRIVATE)
+        if (legacyPreferences.all.isNotEmpty()) {
+            mmkvPreferences.importFromSharedPreferences(legacyPreferences)
+        }
+
+        mmkvPreferences.edit { putBoolean(MMKV_MIGRATED_FLAG, true) }
+    }
 
     /**
      * 全量同步本地 Pref 到后端。
@@ -359,10 +382,13 @@ object PrefManager {
         get() = "accessibility"
         set(_) { /* 不再支持切换 */ }
 
-    /** 是否启用翻转手机触发当前页面识别（非Xposed模式） */
-    var ocrFlipTrigger: Boolean
-        get() = getBoolean(Setting.OCR_FLIP_TRIGGER, DefaultData.OCR_FLIP_TRIGGER)
-        set(value) = putBoolean(Setting.OCR_FLIP_TRIGGER, value)
+    /**
+     * 双击背部传感器触发当前页 OCR（[BackTapOcrTriggerService]）；与纯 OCR / LSPatch / Xposed 工作模式无关，
+     * 仅依赖 [CoreService] 是否在运行。存储键仍为 [Setting.OCR_BACK_TAP_TRIGGER]（原「翻转触发」开关位）。
+     */
+    var ocrBackTapTrigger: Boolean
+        get() = getBoolean(Setting.OCR_BACK_TAP_TRIGGER, DefaultData.OCR_BACK_TAP_TRIGGER)
+        set(value) = putBoolean(Setting.OCR_BACK_TAP_TRIGGER, value)
 
     /** 无障碍模式下页面切换时是否自动触发OCR（需 ocrAuthMode=accessibility） */
     var ocrAccessibilityAutoTrigger: Boolean
@@ -847,4 +873,47 @@ object PrefManager {
     var homePrivacyMode: Boolean
         get() = getBoolean("home_privacy_mode", false)
         set(value) = putBoolean("home_privacy_mode", value)
+
+    /** Side-channel bill export is opt-in and keeps its credential on device. */
+    var billExportEnabled: Boolean
+        get() = getBoolean("bill_export_enabled", false)
+        set(value) = putBoolean("bill_export_enabled", value)
+
+    var billExportUrl: String
+        get() = getString("bill_export_url", "")
+        set(value) = putString("bill_export_url", value.trim())
+
+    var billExportToken: String
+        get() = getString("bill_export_token", "")
+        set(value) = putString("bill_export_token", value.trim())
+
+    /**
+     * 是否已通过应用内入口打开过帮助文档（与「关于 → 官网」同一地址）。
+     * 为 true 时首页不再弹出阅读文档提醒。
+     */
+    var helpDocumentationOpened: Boolean
+        get() = getBoolean("help_documentation_opened", false)
+        set(value) = putBoolean("help_documentation_opened", value)
+
+    // ======== 旧版 View 页面主题（待迁移到 Compose ThemeSettings 后移除） ========
+
+    /** 跟随系统强调色开关 - 是否使用系统动态颜色 */
+    var followSystemAccent: Boolean
+        get() = getBoolean(Setting.UI_FOLLOW_SYSTEM_ACCENT, DefaultData.UI_FOLLOW_SYSTEM_ACCENT)
+        set(value) = putBoolean(Setting.UI_FOLLOW_SYSTEM_ACCENT, value)
+
+    /** 主题色标识 - 应用主题色名称（如 "MATERIAL_DEFAULT"） */
+    var themeColor: String
+        get() = getString(Setting.UI_THEME_COLOR, DefaultData.UI_THEME_COLOR)
+        set(value) = putString(Setting.UI_THEME_COLOR, value)
+
+    /** 深色主题模式 - 取值遵循 AppCompatDelegate.MODE_NIGHT_* */
+    var darkTheme: Int
+        get() = getInt(Setting.UI_DARK_THEME_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        set(value) = putInt(Setting.UI_DARK_THEME_MODE, value)
+
+    /** 纯黑暗色开关 - 深色模式下是否使用纯黑背景 */
+    var blackDarkTheme: Boolean
+        get() = getBoolean(Setting.UI_PURE_BLACK, DefaultData.UI_PURE_BLACK)
+        set(value) = putBoolean(Setting.UI_PURE_BLACK, value)
 }

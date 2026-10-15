@@ -36,7 +36,7 @@ object DefaultData {
 
     // -------- 账单识别 --------
     val AUTO_GROUP = true                                          // 自动去重
-    val AUTO_GROUP_TIME_THRESHOLD = 180                             // 自动去重时间阈值（秒），默认180秒
+    val AUTO_GROUP_TIME_THRESHOLD = 300                             // 自动去重时间阈值（秒），默认300秒
     val AUTO_TRANSFER_RECOGNITION = false                           // 自动识别转账账单默认关闭
     val AUTO_TRANSFER_TIME_THRESHOLD = 120                          // 转账账单合并时间阈值（秒），默认120秒
     val AI_BILL_RECOGNITION: Boolean = false                        // 使用AI识别账单默认关闭
@@ -82,7 +82,7 @@ object DefaultData {
     val SHOW_DUPLICATED_POPUP: Boolean = true                       // 重复提示弹窗默认开启
 
     // -------- OCR识别 --------
-    val OCR_FLIP_TRIGGER: Boolean = true                            // 翻转手机触发默认开启
+    val OCR_BACK_TAP_TRIGGER: Boolean = true                     // 双击背部触发 OCR 默认开启
     val OCR_ACCESSIBILITY_AUTO_TRIGGER: Boolean = true               // 无障碍模式下页面切换自动触发默认开启
     val OCR_SHOW_ANIMATION: Boolean = true                          // OCR识别时显示动画默认开启
     val OCR_ACCESSIBILITY_KEEP_ALIVE: Boolean = false             // 常驻后台识别默认开启

@@ -30,6 +30,7 @@ import org.ezbook.server.models.OrderGroupDto
 import org.ezbook.server.models.ResultModel
 import org.ezbook.server.log.ServerLog
 import org.ezbook.server.tools.StatisticsService
+import org.ezbook.server.tools.BillExportSignal
 import org.ezbook.server.tools.roundAmount
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -46,8 +47,8 @@ fun Route.billRoutes() {
          * 服务端完成分组，避免客户端重复计算，提升性能
          * 
          * @param type 状态筛选，默认包含已编辑、已同步、待编辑状态
-         * @param year 年份，必填
-         * @param month 月份，必填
+         * @param year 年份，可选；不传表示全部时间
+         * @param month 月份，可选；与 year 同时传入时按月筛选
          * @return ResultModel 包含按日期分组的账单数据
          */
         get("/list-grouped") {
@@ -56,28 +57,47 @@ fun Route.billRoutes() {
                 BillState.Synced.name,
                 BillState.Wait2Edit.name
             )
-            val type = call.request.queryParameters["type"]?.split(", ") ?: defaultStates
+            val type = parseBillListStates(call.request.queryParameters["type"], defaultStates)
 
-            // 月份为必填
-            val year = call.request.queryParameters["year"]?.toInt()
-                ?: return@get call.respond(ResultModel.error(400, "Year parameter is required"))
-            val month = call.request.queryParameters["month"]?.toInt()
-                ?: return@get call.respond(ResultModel.error(400, "Month parameter is required"))
+            val year = call.request.queryParameters["year"]?.toIntOrNull()
+            val month = call.request.queryParameters["month"]?.toIntOrNull()
+            val keyword = call.request.queryParameters["keyword"] ?: ""
 
-            // 计算时间范围
-            val calendar = java.util.Calendar.getInstance().apply {
-                set(year, month - 1, 1, 0, 0, 0)
-                set(java.util.Calendar.MILLISECOND, 0)
+            // 计算时间范围：
+            // - 传 year+month：按月过滤
+            // - 不传：返回全部时间
+            val calendar = java.util.Calendar.getInstance()
+            val startTime = if (year != null && month != null) {
+                calendar.apply {
+                    set(year, month - 1, 1, 0, 0, 0)
+                    set(java.util.Calendar.MILLISECOND, 0)
+                }
+                calendar.timeInMillis
+            } else {
+                0L
             }
-            val startTime = calendar.timeInMillis
-            calendar.add(java.util.Calendar.MONTH, 1)
-            val endTime = calendar.timeInMillis
+            val endTime = if (year != null && month != null) {
+                calendar.add(java.util.Calendar.MONTH, 1)
+                calendar.timeInMillis
+            } else {
+                Long.MAX_VALUE
+            }
 
-            ServerLog.d("获取分组账单列表：year=$year, month=$month, type=$type")
+            ServerLog.d("获取分组账单列表：year=$year, month=$month, type=$type, hasKeyword=${keyword.isNotEmpty()}")
 
             // 获取整月数据（不分页）
             val bills = Db.get().billInfoDao().getBillsByTimeRange(startTime, endTime)
                 .filter { it.groupId == -1L && type.contains(it.state.name) }
+                .filter {
+                    keyword.isEmpty() ||
+                            it.shopName.contains(keyword, ignoreCase = true) ||
+                            it.shopItem.contains(keyword, ignoreCase = true) ||
+                            it.remark.contains(keyword, ignoreCase = true) ||
+                            it.cateName.contains(keyword, ignoreCase = true) ||
+                            it.tags.contains(keyword, ignoreCase = true) ||
+                            it.accountNameFrom.contains(keyword, ignoreCase = true) ||
+                            it.accountNameTo.contains(keyword, ignoreCase = true)
+                }
                 .sortedByDescending { it.time }
 
             // 服务端按日期分组
@@ -136,6 +156,7 @@ fun Route.billRoutes() {
             } else {
                 Db.get().billInfoDao().insert(bill)
             }
+            BillExportSignal.notifyCommitted()
             call.respond(ResultModel.ok(id))
         }
 
@@ -178,6 +199,24 @@ fun Route.billRoutes() {
         }
 
         /**
+         * GET /bill/export/list - read-only side-channel export.
+         * Requires one concrete state and a [start,end) millisecond window.
+         */
+        get("/export/list") {
+            val state = call.request.queryParameters["state"]?.let {
+                runCatching { BillState.valueOf(it) }.getOrNull()
+            }
+            val start = call.request.queryParameters["start"]?.toLongOrNull()
+            val end = call.request.queryParameters["end"]?.toLongOrNull()
+            if (state == null || start == null || end == null || start >= end) {
+                call.respond(ResultModel.error(400, "state/start/end 参数无效"))
+                return@get
+            }
+            val result = Db.get().billInfoDao().exportByStateAndTimeRange(state, start, end)
+            call.respond(ResultModel.ok(result))
+        }
+
+        /**
          * POST /bill/status - 更新账单同步状态
          *
          * @param body 包含id和sync的JSON对象
@@ -191,6 +230,7 @@ fun Route.billRoutes() {
             val status = json?.get("sync")?.asBoolean ?: false
             val newState = if (status) BillState.Synced else BillState.Edited
             Db.get().billInfoDao().updateStatus(id, newState)
+            BillExportSignal.notifyCommitted()
             call.respond(ResultModel.ok(0))
         }
 
@@ -255,8 +295,8 @@ fun Route.billRoutes() {
             calendar.add(java.util.Calendar.MONTH, 1)
             val endTime = calendar.timeInMillis
 
-            val income = Db.get().billInfoDao().getMonthlyIncome(startTime, endTime) ?: 0.0
-            val expense = Db.get().billInfoDao().getMonthlyExpense(startTime, endTime) ?: 0.0
+            val income = Db.get().billInfoDao().getMonthlyIncome(startTime, endTime)
+            val expense = Db.get().billInfoDao().getMonthlyExpense(startTime, endTime)
 
             call.respond(ResultModel.ok(mapOf("income" to income, "expense" to expense)))
         }
@@ -314,4 +354,13 @@ fun Route.billRoutes() {
             call.respond(ResultModel.ok("OK"))
         }
     }
-} 
+}
+
+internal fun parseBillListStates(typeParam: String?, defaultStates: List<String>): List<String> {
+    return typeParam
+        ?.split(",")
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.takeIf { it.isNotEmpty() }
+        ?: defaultStates
+}

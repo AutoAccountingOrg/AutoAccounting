@@ -31,8 +31,18 @@ object OcrTools {
 
     // ======================== 核心功能 ========================
 
-    /** 获取当前前台包名 */
-    fun getTopApp(): String? = SelectToSpeakService.topPackage
+    /**
+     * 当前前台应用包名（供 OCR 规则引擎 app 参数）。
+     */
+    suspend fun getTopApp(): String? {
+        if (SelectToSpeakService.instance == null) {
+            Logger.w("[OcrTopApp] SelectToSpeakService.instance is null (accessibility not connected)")
+        }
+
+
+
+        return SelectToSpeakService.instance?.getTopPackage()
+    }
 
     /** 截取当前屏幕 */
     suspend fun takeScreenshot(outFile: File): Boolean = withContext(Dispatchers.IO) {
@@ -115,9 +125,21 @@ object OcrTools {
     }
 
     suspend fun collapseStatusBar() {
-        SelectToSpeakService.instance?.performGlobalAction(
-            AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE
-        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            SelectToSpeakService.instance?.performGlobalAction(
+                AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE
+            )
+        } else {
+            withContext(Dispatchers.IO) {
+                Shell(BuildConfig.APPLICATION_ID).use { shell ->
+                    runCatching {
+                        if (shell.checkPermission()) {
+                            shell.exec("cmd statusbar collapse")
+                        }
+                    }
+                }
+            }
+        }
         delay(500)
     }
 }

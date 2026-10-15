@@ -20,11 +20,14 @@ import androidx.core.content.ContextCompat
 import com.google.android.material.textview.MaterialTextView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import net.ankio.auto.App
 import net.ankio.auto.BuildConfig
 import net.ankio.auto.R
 import net.ankio.auto.adapter.AppAdapterManager
+import net.ankio.auto.adapter.QianJiAdapter
 import net.ankio.auto.autoApp
+import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.http.api.BillAPI
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.utils.ToastUtils
@@ -32,6 +35,7 @@ import org.ezbook.server.constant.BillState
 import org.ezbook.server.constant.BillType
 import org.ezbook.server.db.model.BillInfoModel
 import java.util.Locale
+import kotlin.time.Duration.Companion.milliseconds
 
 object BillTool {
 
@@ -118,19 +122,19 @@ object BillTool {
         view.setTextColor(color)
         // 有货币单位则追加到金额后面，如 "- 100.0 USD"
         val suffix = if (currencyUnit.isNullOrEmpty()) "" else " $currencyUnit"
-        when (t) {
+        val sign = when (t) {
             BillType.Expend, BillType.ExpendReimbursement, BillType.ExpendLending, BillType.ExpendRepayment -> {
-                view.text = "- $price$suffix"
+                "- "
             }
 
             BillType.Income, BillType.IncomeLending, BillType.IncomeRepayment, BillType.IncomeReimbursement -> {
-                view.text = "+ $price$suffix"
+                "+ "
             }
 
-            else -> {
-                view.text = "$price$suffix"
-            }
+            else -> ""
         }
+        view.text =
+            view.context.getString(R.string.bill_amount_format, sign, price.toString(), suffix)
     }
 
     /**
@@ -178,7 +182,14 @@ object BillTool {
             // 逐个同步账单
             billsToSync.forEach { bill ->
                 try {
-                    syncBill(bill)
+                    val adapter = AppAdapterManager.adapter()
+                    // 不走 syncBill，避免与 adapter.sleep() 叠加延迟
+                    adapter.syncBill(prepareBillForSync(bill))
+                    if (adapter is QianJiAdapter && WorkMode.isXposedOrLSPatch()) {
+                        waitSynced(bill.id)
+                    } else {
+                        delay(3000L.milliseconds)
+                    }
                     syncedCount++
                 } catch (e: Exception) {
                     Logger.e("同步账单失败: ${bill.id}", e)
@@ -186,14 +197,52 @@ object BillTool {
                 }
             }
 
-            ToastUtils.info(autoApp.getString(R.string.sync_completed, syncedCount))
+            ToastUtils.info(
+                autoApp.resources.getQuantityString(R.plurals.sync_completed, syncedCount, syncedCount)
+            )
 
 
         }
     }
 
+    /**
+     * 按功能开关裁剪发往记账软件的账单副本。
+     *
+     * 本地库中的原始字段保持不变；只影响同步出去的内容：
+     * - 关闭手续费/优惠：不传 fee
+     * - 关闭资产管理：不传账户，且 Transfer 降级为 Expend
+     */
+    fun prepareBillForSync(bill: BillInfoModel): BillInfoModel {
+        val syncBill = bill.copy()
+        if (!PrefManager.featureFee) {
+            syncBill.fee = 0.0
+        }
+        if (!PrefManager.featureAssetManage) {
+            if (syncBill.type == BillType.Transfer) {
+                syncBill.type = BillType.Expend
+            }
+            syncBill.accountNameFrom = ""
+            syncBill.accountNameTo = ""
+        }
+        return syncBill
+    }
+
+    /**
+     * 等待账单被标记为已同步，超时即放弃。
+     *
+     * 钱迹写库成功后才回写状态；不等回执就拉起下一笔，
+     * 多笔账单会在钱迹内并发处理，Hook 上下文互相覆盖导致串单、漏单。
+     */
+    private suspend fun waitSynced(id: Long) {
+        withTimeoutOrNull(5000L.milliseconds) {
+            while (BillAPI.get(id)?.state != BillState.Synced) {
+                delay(200L.milliseconds)
+            }
+        }
+    }
+
     suspend fun syncBill(billInfoModel: BillInfoModel) {
-        AppAdapterManager.adapter().syncBill(billInfoModel)
+        AppAdapterManager.adapter().syncBill(prepareBillForSync(billInfoModel))
         delay(AppAdapterManager.adapter().sleep())
     }
 

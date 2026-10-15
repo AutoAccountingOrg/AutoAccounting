@@ -13,6 +13,8 @@
  *   limitations under the License.
  */
 
+@file:Suppress("DEPRECATION")
+
 package com.google.android.accessibility.selecttospeak
 
 import android.accessibilityservice.AccessibilityService
@@ -21,6 +23,8 @@ import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.google.android.accessibility.selecttospeak.SelectToSpeakService.Companion.instance
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import net.ankio.auto.service.AnalysisUtils
 import net.ankio.auto.service.CoreService
 import net.ankio.auto.service.ocr.PageSignatureManager
@@ -70,6 +74,80 @@ class SelectToSpeakService : AccessibilityService() {
         processContentChange()
     }
 
+    private fun filterPkg(pkg: String?): Boolean {
+        if (pkg.isNullOrEmpty()) {
+            Logger.d("Package name is null or empty, skip")
+            return false
+        }
+
+        val p = pkg.lowercase()
+
+        // 1. 过滤标准 Android 系统组件
+        if (p == "android" || p.startsWith("com.android.")) {
+            Logger.d("Filter out Android system package: $pkg")
+            return false
+        }
+
+        // 2. 过滤常见的厂商系统/设置组件
+        if (p.contains("systemui") || p.contains("settings")) {
+            Logger.d("Filter out system/settings package: $pkg")
+            return false
+        }
+
+        // 3. 过滤桌面 (Launcher)
+
+        val androidLauncherList = listOf<String>(
+            "com.google.android.apps.nexuslauncher",   // Google Pixel (Pixel Launcher)
+            "com.sec.android.app.launcher",             // 三星 (One UI Home)
+            "com.miui.home",                            // 小米/红米 (MIUI/HyperOS)
+            "com.huawei.android.launcher",              // 华为 (HarmonyOS/EMUI)
+            "com.hihonor.android.launcher",             // 荣耀 (MagicOS)
+            "com.oppo.launcher",                        // OPPO (ColorOS)
+            "com.bbk.launcher2",                        // vivo/iQOO (OriginOS - 早期及核心)
+            "com.vivo.launcher",                        // vivo (部分海外版或新机型)
+            "net.oneplus.launcher",                     // 一加 (氢OS/早期氧OS)
+            "com.meizu.flyme.launcher",                 // 魅族 (Flyme)
+            "com.motorola.launcher3",                   // 摩托罗拉
+            "com.sonyericsson.home",                    // 索尼 (Xperia Home)
+            "com.android.launcher3",                    // AOSP/原生安卓/类原生
+            "com.android.launcher2",                    // 极老旧安卓原生版本
+            "com.htc.launcher",                         // HTC (Sense)
+            "com.lge.launcher",                         // LG
+            "com.transsion.hilauncher",                 // 传音 (Tecno/Infinix)
+            "com.nothing.launcher"                      // Nothing Phone
+        )
+
+        if (androidLauncherList.any { p.contains(it) }) {
+            Logger.d("Filter out known launcher package: $pkg")
+            return false
+        }
+
+        return true
+    }
+
+    suspend fun getTopPackage(): String? = withTimeout(10_000L) {
+        if (topPackage.isNullOrEmpty()) {
+            Logger.d("Top package is null or empty")
+
+            while (instance == null || instance?.rootInActiveWindow == null) {
+                Logger.d("Waiting for accessibility service to be ready...")
+                delay(500)
+            }
+            val rootNode = rootInActiveWindow
+            if (rootNode != null) {
+                val packageName = rootNode.packageName?.toString()
+                if (filterPkg(packageName)) {
+                    Logger.i("Top package from active window: $packageName")
+                    topPackage = packageName
+                    return@withTimeout packageName
+                }
+                rootNode.recycle()
+            }
+            return@withTimeout null
+        }
+        return@withTimeout topPackage
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
@@ -81,22 +159,23 @@ class SelectToSpeakService : AccessibilityService() {
                 info.flags or AccessibilityServiceInfo.FLAG_REQUEST_ENHANCED_WEB_ACCESSIBILITY
             serviceInfo = info
         }
-        // 授权后自动返回应用主界面
-        packageManager.getLaunchIntentForPackage(packageName)?.let { intent ->
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(intent)
-        }
+        // 不在此处 startActivity 拉起本应用主界面：
+        // Xposed/OCR 混合场景下无障碍会随 OCR 结束反复 disable/enable，
+        // 每次 onServiceConnected 都启动主 Activity 会把用户从待识别 App（银行/微信等）强行拉回自动记账，
+        // 且此时 topPackage 尚未更新，易触发「无法正确识别前台应用」。
+        // 从系统设置开启无障碍后，用户按返回键即可回到原应用。
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
         val pkg = event.packageName?.toString() ?: return
-        if (pkg == packageName || pkg.startsWith("com.android.") || !pkg.contains('.')) return
+        if (!filterPkg(pkg)) return
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
                 topPackage = pkg
                 topActivity = event.className?.toString()?.takeIf { it.isNotBlank() }
+                Logger.d("[OcrTopApp] cache updated: topPackage=$pkg topActivity=$topActivity")
             }
 
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> {
@@ -233,7 +312,7 @@ class SelectToSpeakService : AccessibilityService() {
     private fun buildNodeDescriptor(node: AccessibilityNodeInfo): String {
         val cls = node.className?.toString()?.substringAfterLast('.') ?: "?"
         val id =
-            node.viewIdResourceName?.toString()?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+            node.viewIdResourceName?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
         val name = node.contentDescription?.toString()
             ?.replace(Regex("\\d+(\\.\\d+)?"), "#")
             ?.replace(Regex("\\s+"), " ")
