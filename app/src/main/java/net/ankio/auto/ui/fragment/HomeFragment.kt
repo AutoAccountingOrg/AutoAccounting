@@ -76,7 +76,7 @@ class HomeFragment : ComposeFragment() {
 
     @Composable
     override fun Content() {
-        val viewModel = viewModel<HomeViewModel>(factory = viewModelFactory { initializer { HomeViewModel(Env) } })
+        val viewModel = viewModel<HomeViewModel>(viewModelStoreOwner = requireActivity(), factory = viewModelFactory { initializer { HomeViewModel(Env) } })
             .also { if (vm == null) { vm = it; it.onResume() } }
         val nav = appNav()
         HomePage(
