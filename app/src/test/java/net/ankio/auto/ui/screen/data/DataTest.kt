@@ -112,9 +112,7 @@ class DataScreenTest {
             override fun upload(item: AppDataModel) { calls += "upload${item.id}" }
         }
         compose.setContent { TestTheme { DataScreen(vm, actions) } }
-        // 点击预览先展开，展开后出现“原文”入口
-        compose.onNodeWithTag(DataTags.raw(1)).assertDoesNotExist()
-        compose.onNodeWithTag(DataTags.content(1)).performSemanticsAction(SemanticsActions.OnClick)
+        // 设计稿：「原文」常驻；未识别项主操作为「创建规则」
         compose.onNodeWithTag(DataTags.raw(1)).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(DataTags.test(1)).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(DataTags.create(2)).performSemanticsAction(SemanticsActions.OnClick)
@@ -128,6 +126,24 @@ class DataScreenTest {
         assertTrue(vm.confirmClear)
         compose.onNodeWithTag(DataTags.SEARCH).performSemanticsAction(SemanticsActions.OnClick)
         assertTrue(vm.searching)
+    }
+
+    @Test fun chipsFilterByMatchAndType() {
+        val vm = DataViewModel(FakeDataRepo(data(1), data(2, rule = "[r]x")), 0)
+        val none = object : DataActions {
+            override fun test(item: AppDataModel) {}
+            override fun content(item: AppDataModel) {}
+            override fun image(item: AppDataModel) {}
+            override fun createRule(item: AppDataModel) {}
+            override fun upload(item: AppDataModel) {}
+        }
+        compose.setContent { TestTheme { DataScreen(vm, none) } }
+        compose.onNodeWithTag(DataTags.chip("unmatched")).performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(false, vm.match)
+        compose.onNodeWithTag(DataTags.chip("OCR")).performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(DataType.OCR, vm.type)
+        compose.onNodeWithTag(DataTags.chip("all")).performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(null, vm.match); assertEquals(null, vm.type)
     }
 }
 
@@ -173,7 +189,6 @@ class DataCardScreenTest {
         // 折叠时长文本最多两行（body2 两行约 35dp）
         val collapsed = compose.onNodeWithTag(DataTags.preview(1), useUnmergedTree = true).getUnclippedBoundsInRoot().height
         assertTrue("collapsed=$collapsed", collapsed.value <= 40f)
-        compose.onNodeWithTag(DataTags.raw(1)).assertDoesNotExist()
         compose.onNodeWithTag(DataTags.content(1)).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(DataTags.raw(1)).assertExists()
     }

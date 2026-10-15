@@ -52,6 +52,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import net.ankio.auto.R
 import net.ankio.auto.ui.screen.common.ConfirmSheet
+import net.ankio.auto.ui.screen.common.DesignCard
+import net.ankio.auto.ui.screen.common.DesignChip
+import net.ankio.auto.ui.screen.common.StatusTag
 import net.ankio.auto.ui.screen.common.FilterDropdown
 import net.ankio.auto.ui.screen.common.ListPage
 import net.ankio.auto.ui.screen.common.PagedLazyColumn
@@ -76,6 +79,7 @@ object DataTags {
     fun status(id: Long) = "data:status:$id"
     fun preview(id: Long) = "data:preview:$id"
     fun raw(id: Long) = "data:raw:$id"
+    fun chip(key: String) = "data:chip:$key"
 }
 
 /** 数据行上的操作 */
@@ -109,18 +113,31 @@ fun DataScreen(
     }) {
         if (vm.searching) SearchField(vm.search, vm::onSearch)
         val typeLabels = stringArrayResource(R.array.rule_type_options)
-        val matchLabels = stringArrayResource(R.array.match_options)
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val d = AnkioTheme.design
+        // 设计稿：胶囊筛选（全部 / 未识别 / 已识别 / 来源类型），应用筛选为末尾下拉
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = d.dimens.pageMargin, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DesignChip(stringResource(R.string.data_filter_all), vm.match == null && vm.type == null, DataTags.chip("all")) {
+                vm.filterMatch(null); vm.filterType(null)
+            }
+            DesignChip(stringResource(R.string.data_status_unmatched), vm.match == false, DataTags.chip("unmatched")) {
+                vm.filterMatch(if (vm.match == false) null else false)
+            }
+            DesignChip(stringResource(R.string.data_status_matched), vm.match == true, DataTags.chip("matched")) {
+                vm.filterMatch(if (vm.match == true) null else true)
+            }
+            listOf(DataType.NOTICE, DataType.DATA, DataType.OCR).forEachIndexed { i, t ->
+                DesignChip(typeLabels[i + 1], vm.type == t, DataTags.chip(t.name)) { vm.filterType(if (vm.type == t) null else t) }
+            }
             FilterDropdown(
                 label = if (vm.app.isEmpty()) typeLabels[0] else vm.apps[vm.app] ?: vm.app,
                 options = listOf(typeLabels[0] to "") + vm.apps.map { (pkg, name) -> name to pkg },
                 onSelect = { _, v -> vm.filterApp(v) },
                 onOpen = vm::loadApps,
             )
-            val types = listOf<DataType?>(null, DataType.NOTICE, DataType.DATA, DataType.OCR)
-            FilterDropdown(typeLabels[types.indexOf(vm.type)], types.mapIndexed { i, t -> typeLabels[i] to t }, { _, t -> vm.filterType(t) })
-            val matches = listOf<Boolean?>(null, true, false)
-            FilterDropdown(matchLabels[matches.indexOf(vm.match)], matches.mapIndexed { i, m -> matchLabels[i] to m }, { _, m -> vm.filterMatch(m) })
         }
         PagedLazyColumn(vm.list) { rows ->
             items(rows, key = { it.id }) { item -> DataRow(item, appLabel(item.app), actions, onLongClick = { vm.requestDelete(item) }) }
@@ -151,78 +168,96 @@ fun dataPreview(raw: String): DataPreview {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DataRow(item: AppDataModel, label: AppLabel?, actions: DataActions, onLongClick: () -> Unit) {
-    val c = AnkioTheme.colorScheme
-    val text = AnkioTheme.textStyles
+    val d = AnkioTheme.design
     var expanded by androidx.compose.runtime.saveable.rememberSaveable(item.id) { androidx.compose.runtime.mutableStateOf(false) }
-    ThemeCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().testTag(DataTags.row(item.id)).combinedClickable(onClick = {}, onLongClick = onLongClick).padding(16.dp),
+    val matched = item.isMatched()
+    DesignCard {
+        Column(Modifier.fillMaxWidth().testTag(DataTags.row(item.id)).combinedClickable(onClick = {}, onLongClick = onLongClick).padding(d.dimens.cardPadding),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            // 头部：应用图标 + 名称，副行为时间 · 来源类型；右侧为识别状态
+            // 头部：应用头像（38dp/12dp 圆角）+ 名称，副行为时间 · 来源类型；右侧为识别状态胶囊
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val name = label?.name ?: item.app
                 val icon = label?.icon
-                if (icon != null) Image(icon, null, Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)))
-                else Box(Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)).background(c.surfaceContainerHigh))
+                if (icon != null) Image(icon, null, Modifier.size(d.dimens.rowAvatar).clip(RoundedCornerShape(d.dimens.rowAvatarRadius)))
+                else LetterAvatar(name)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    ThemeText(label?.name ?: item.app, text.body1, c.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    ThemeText(name, d.type.rowTitle, d.colors.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     val type = stringResource(when (item.type) {
                         DataType.NOTICE -> R.string.data_type_notice
                         DataType.DATA -> R.string.data_type_app
                         DataType.OCR -> R.string.data_type_ocr
                     })
-                    ThemeText("${DateUtils.stampToDate(item.time)} · $type", text.footnote1, c.onSurfaceVariant, maxLines = 1)
+                    ThemeText("${DateUtils.stampToDate(item.time)} · $type", d.type.rowSub, d.colors.muted, maxLines = 1)
                 }
-                StatusChip(item.isMatched(), Modifier.testTag(DataTags.status(item.id)))
+                StatusChip(matched, Modifier.testTag(DataTags.status(item.id)))
             }
             if (item.image.isNotBlank()) {
-                AsyncImage(item.image, null, Modifier.fillMaxWidth().heightIn(max = 160.dp).clip(RoundedCornerShape(8.dp))
+                AsyncImage(item.image, null, Modifier.fillMaxWidth().heightIn(max = 160.dp).clip(RoundedCornerShape(12.dp))
                     .testTag(DataTags.content(item.id)).clickable { actions.image(item) }, contentScale = ContentScale.Fit)
             } else {
                 val preview = remember(item.data) { dataPreview(item.data) }
+                // 原文摘要：页面底色浅块
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.surfaceContainerHigh)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(d.colors.bg)
                         .testTag(DataTags.content(item.id)).clickable { expanded = !expanded }.padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    if (preview.title.isNotEmpty()) ThemeText(preview.title, text.footnote1, c.onSurfaceVariant, maxLines = 1)
+                    if (preview.title.isNotEmpty()) ThemeText(preview.title, d.type.rowSub, d.colors.muted, maxLines = 1)
                     ThemeText(
-                        preview.body, text.body2, c.onSurface,
+                        preview.body, d.type.body, d.colors.muted,
                         Modifier.testTag(DataTags.preview(item.id)),
                         maxLines = if (expanded) Int.MAX_VALUE else 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
             }
-            if (item.isMatched()) ThemeText(extractRuleName(item.rule), text.footnote1, c.primary, maxLines = 1)
-            // 操作：主操作“测试”放最右，其余为次要文字按钮；展开后可查看/复制原文
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                if (expanded && item.image.isBlank()) ActionText(R.string.data_view_raw, DataTags.raw(item.id), secondary = true) { actions.content(item) }
-                Spacer(Modifier.weight(1f))
-                ActionText(R.string.btn_create_rule, DataTags.create(item.id), secondary = true) { actions.createRule(item) }
-                ActionText(if (item.hasValidMatch()) R.string.btn_upload_feedback else R.string.btn_upload_adapter, DataTags.upload(item.id), secondary = true) { actions.upload(item) }
-                ActionText(R.string.btn_test_rule, DataTags.test(item.id)) { actions.test(item) }
+            if (matched) ThemeText(extractRuleName(item.rule), d.type.rowSub, d.colors.accent, maxLines = 1)
+            // 操作：右对齐文字按钮；未识别时主操作为「创建规则」，已识别时为「测试」
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                if (item.image.isBlank()) ActionText(R.string.data_view_raw, DataTags.raw(item.id), primary = false) { actions.content(item) }
+                ActionText(if (item.hasValidMatch()) R.string.btn_upload_feedback else R.string.btn_upload_adapter, DataTags.upload(item.id), primary = false) { actions.upload(item) }
+                if (matched) {
+                    ActionText(R.string.btn_create_rule, DataTags.create(item.id), primary = false) { actions.createRule(item) }
+                    ActionText(R.string.btn_test_rule, DataTags.test(item.id), primary = true) { actions.test(item) }
+                } else {
+                    ActionText(R.string.btn_test_rule, DataTags.test(item.id), primary = false) { actions.test(item) }
+                    ActionText(R.string.btn_create_rule, DataTags.create(item.id), primary = true) { actions.createRule(item) }
+                }
             }
         }
     }
 }
 
-/** 识别状态：已识别用 success 语义色，未识别用中性色 */
+/** 无图标时的首字头像（强调色 12% 底块） */
+@Composable
+private fun LetterAvatar(name: String) {
+    val d = AnkioTheme.design
+    Box(
+        Modifier.size(d.dimens.rowAvatar).clip(RoundedCornerShape(d.dimens.rowAvatarRadius)).background(d.colors.accentSoft),
+        contentAlignment = Alignment.Center,
+    ) { ThemeText(name.take(1), d.type.rowTitle, d.colors.accent) }
+}
+
+/** 识别状态胶囊：已识别为成功绿，未识别为警示橙（设计稿） */
 @Composable
 private fun StatusChip(matched: Boolean, modifier: Modifier = Modifier) {
-    val c = AnkioTheme.colorScheme
-    val (fg, bg) = if (matched) c.semantic.success.text to c.semantic.success.bg else c.onSurfaceVariant to c.surfaceContainerHigh
-    ThemeText(
+    val d = AnkioTheme.design
+    StatusTag(
         stringResource(if (matched) R.string.data_status_matched else R.string.data_status_unmatched),
-        AnkioTheme.textStyles.footnote2, fg,
-        modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 4.dp),
+        if (matched) d.colors.success else d.colors.warning,
+        if (matched) d.colors.successSoft else d.colors.warningSoft,
+        modifier,
     )
 }
 
 @Composable
-private fun ActionText(res: Int, tag: String, secondary: Boolean = false, onClick: () -> Unit) {
-    val c = AnkioTheme.colorScheme
-    // 主操作为浅色填充胶囊，次要操作为纯文字
-    ThemeText(stringResource(res), AnkioTheme.textStyles.body2, if (secondary) c.onSurfaceVariant else c.onSecondaryContainer,
-        Modifier.clip(RoundedCornerShape(50)).then(if (secondary) Modifier else Modifier.background(c.secondaryContainer))
-            .testTag(tag).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp))
+private fun ActionText(res: Int, tag: String, primary: Boolean, onClick: () -> Unit) {
+    val d = AnkioTheme.design
+    ThemeText(
+        stringResource(res),
+        if (primary) d.type.rowSub.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) else d.type.rowSub,
+        if (primary) d.colors.accent else d.colors.muted,
+        Modifier.clip(RoundedCornerShape(8.dp)).testTag(tag).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 6.dp),
+    )
 }

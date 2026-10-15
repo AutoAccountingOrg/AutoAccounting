@@ -41,6 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -222,4 +224,17 @@ fun RowDivider(start: Dp = AnkioTheme.design.dimens.cardPadding) {
 @Composable
 fun Chevron() {
     ThemeIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = AnkioTheme.design.colors.muted)
+}
+
+/** 筛选胶囊（设计稿：选中为强调色底 + 白字，未选中为卡片底） */
+@Composable
+fun DesignChip(label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
+    val d = AnkioTheme.design
+    ThemeText(
+        label, d.type.rowSub.copy(fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else null),
+        if (selected) d.colors.onAccent else d.colors.text,
+        Modifier.clip(RoundedCornerShape(99.dp)).background(if (selected) d.colors.accent else d.colors.card)
+            .testTag(tag).semantics { this.selected = selected }.clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp),
+        maxLines = 1,
+    )
 }
