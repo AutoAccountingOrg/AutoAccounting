@@ -19,6 +19,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -146,11 +148,14 @@ fun billColorRes(t: BillType, expenseRed: Boolean): Int = when (t) {
 
 @Composable
 private fun Label(text: String, bg: Color, fg: Color) {
-    ThemeText(text, AnkioTheme.textStyles.body2, fg,
-        Modifier.clip(RoundedCornerShape(4.dp)).background(bg).padding(horizontal = 6.dp, vertical = 1.dp))
+    ThemeText(text, AnkioTheme.design.type.caption, fg,
+        Modifier.clip(RoundedCornerShape(6.dp)).background(bg).padding(horizontal = 6.dp, vertical = 1.dp))
 }
 
-/** 账单卡片（点击编辑，长按删除，更多按钮查看合并账单） */
+/**
+ * 账单行（设计稿）：左侧 38dp 分类头像，标题为分类，副行为 账户 · 时间；右侧金额（按收支着色）。
+ * 手续费 / 优惠 / 标签 / 不计收支 等附加信息以小标签行展示；[container] 为 true 时自带卡片。
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BillRow(
@@ -159,53 +164,76 @@ fun BillRow(
     onLongClick: () -> Unit,
     onMore: (() -> Unit)?,
     prefs: BillRowPrefs = BillRowPrefs(),
+    container: Boolean = true,
+) {
+    if (container) DesignCard { BillRowContent(bill, onClick, onLongClick, onMore, prefs) }
+    else BillRowContent(bill, onClick, onLongClick, onMore, prefs)
+}
+
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun BillRowContent(
+    bill: BillInfoModel,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onMore: (() -> Unit)?,
+    prefs: BillRowPrefs,
 ) {
     val ctx = LocalContext.current
     val c = AnkioTheme.colorScheme
-    val text = AnkioTheme.textStyles
+    val ds = AnkioTheme.design
     val d = billRowData(bill, prefs, stringResource(R.string.setting_default_book),
-        DateUtils.stampToDate(bill.time, "HH:mm:ss")) { id, a -> ctx.getString(id, *a) }
-    ThemeCard(Modifier.fillMaxWidth()) {
-        Column(
-            Modifier.fillMaxWidth().testTag(BillRowTags.row(bill.id))
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        DateUtils.stampToDate(bill.time, "HH:mm")) { id, a -> ctx.getString(id, *a) }
+    Row(
+        Modifier.fillMaxWidth().testTag(BillRowTags.row(bill.id))
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = ds.dimens.cardPadding, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(ds.dimens.rowAvatar).clip(RoundedCornerShape(ds.dimens.rowAvatarRadius)).background(ds.colors.accentSoft),
+            contentAlignment = Alignment.Center,
         ) {
+            if (d.categoryIconName != null) CategoryIconByName(d.categoryIconName, Modifier.size(22.dp))
+            else ThemeText(d.category.take(1), ds.type.rowTitle, ds.colors.accent)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            ThemeText(d.category, ds.type.rowTitle, ds.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val sub = buildList {
+                d.fromAccount?.let { add(if (d.toAccount != null) "$it → ${d.toAccount}" else it) }
+                add(d.time)
+                if (bill.remark.isNotEmpty()) add(bill.remark)
+            }.joinToString(" · ")
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (d.categoryIconName != null) { CategoryIconByName(d.categoryIconName, Modifier.size(24.dp)); Spacer(Modifier.width(8.dp)) }
-                ThemeText(d.category, text.body1, c.onSurface, Modifier.weight(1f))
-                ThemeText(stringResource(R.string.bill_amount_format, d.sign, d.amount, d.currencySuffix), text.body1, colorResource(billColorRes(d.colorType, prefs.expenseRed)))
-            }
-            d.conversion?.let { ThemeText(it, text.body2, c.onSurfaceVariant) }
-            if (bill.remark.isNotEmpty()) ThemeText(bill.remark, text.body2, c.onSurfaceVariant)
-            if (d.fromAccount != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                AssetIconByName(d.fromAccount, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp))
-                ThemeText(d.fromAccount, text.body2, c.onSurfaceVariant)
-                if (d.toAccount != null) {
-                    ThemeIcon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 6.dp).size(14.dp))
-                    AssetIconByName(d.toAccount, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp))
-                    ThemeText(d.toAccount, text.body2, c.onSurfaceVariant)
-                }
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
-                itemVerticalAlignment = Alignment.CenterVertically) {
-                ThemeText(d.time, text.body2, c.onSurfaceVariant)
-                d.book?.let { Label(it, c.secondaryContainer, c.onSecondaryContainer) }
-                if (d.fee < 0) Label(stringResource(R.string.bill_fee_label, BillTool.formatAmount(kotlin.math.abs(d.fee))), c.errorContainer, c.onErrorContainer)
-                if (d.fee > 0) Label(stringResource(R.string.bill_discount_label, BillTool.formatAmount(d.fee)), c.tertiaryContainer, c.onTertiaryContainer)
-                if (d.flagNotCount) Label(stringResource(R.string.bill_flag_not_count), c.surfaceContainerHigh, c.onSurfaceVariant)
-                if (d.flagNotBudget) Label(stringResource(R.string.bill_flag_not_budget), c.surfaceContainerHigh, c.onSurfaceVariant)
-                d.tags.forEach { Label(it, c.primaryContainer, c.onPrimaryContainer) }
-                if (bill.auto) ThemeIcon(Icons.Filled.Bolt, null, tint = c.primary, modifier = Modifier.size(14.dp))
+                if (bill.auto) { ThemeIcon(Icons.Filled.Bolt, null, tint = ds.colors.accent, modifier = Modifier.size(12.dp)); Spacer(Modifier.width(2.dp)) }
+                ThemeText(sub, ds.type.rowSub, ds.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Spacer(Modifier.width(4.dp))
                 ThemeIcon(
                     when (bill.state) { BillState.Synced -> R.drawable.ic_sync; BillState.Wait2Edit -> R.drawable.icon_edit; else -> R.drawable.ic_no_sync },
-                    null, tint = c.onSurfaceVariant, modifier = Modifier.size(14.dp),
+                    null, tint = ds.colors.muted, modifier = Modifier.size(12.dp),
                 )
             }
-            if (onMore != null && prefs.showMore) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                ThemeIconButton(onClick = onMore, modifier = Modifier.size(28.dp).testTag(BillRowTags.more(bill.id))) {
-                    ThemeIcon(Icons.Filled.MoreHoriz, stringResource(R.string.a11y_more), tint = c.onSurfaceVariant)
-                }
+            val hasTags = d.book != null || d.fee != 0.0 || d.flagNotCount || d.flagNotBudget || d.tags.isNotEmpty() || d.conversion != null
+            if (hasTags) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                d.conversion?.let { Label(it, ds.colors.bg, ds.colors.muted) }
+                d.book?.let { Label(it, ds.colors.accentSoft, ds.colors.accent) }
+                if (d.fee < 0) Label(stringResource(R.string.bill_fee_label, BillTool.formatAmount(kotlin.math.abs(d.fee))), ds.colors.dangerSoft, ds.colors.danger)
+                if (d.fee > 0) Label(stringResource(R.string.bill_discount_label, BillTool.formatAmount(d.fee)), ds.colors.successSoft, ds.colors.success)
+                if (d.flagNotCount) Label(stringResource(R.string.bill_flag_not_count), ds.colors.bg, ds.colors.muted)
+                if (d.flagNotBudget) Label(stringResource(R.string.bill_flag_not_budget), ds.colors.bg, ds.colors.muted)
+                d.tags.forEach { Label(it, ds.colors.accentSoft, ds.colors.accent) }
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            ThemeText(
+                stringResource(R.string.bill_amount_format, d.sign.trim(), d.amount, d.currencySuffix), ds.type.amount,
+                if (d.colorType == BillType.Expend && !prefs.expenseRed) ds.colors.text else colorResource(billColorRes(d.colorType, prefs.expenseRed)),
+                maxLines = 1,
+            )
+            if (onMore != null && prefs.showMore) ThemeIconButton(onClick = onMore, modifier = Modifier.size(28.dp).testTag(BillRowTags.more(bill.id))) {
+                ThemeIcon(Icons.Filled.MoreHoriz, stringResource(R.string.a11y_more), tint = c.onSurfaceVariant)
             }
         }
     }

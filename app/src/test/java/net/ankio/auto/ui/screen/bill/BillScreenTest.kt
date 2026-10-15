@@ -61,5 +61,10 @@ class BillScreenTest {
         assertTrue(vm.searching)
         compose.onNodeWithTag(BillTags.CLEAR).performClick()
         assertTrue(vm.confirmClear)
+        // 设计稿胶囊筛选：同步状态可切换
+        compose.onNodeWithTag(BillTags.chip(org.ezbook.server.constant.BillState.Synced.name)).performClick()
+        assertEquals(org.ezbook.server.constant.BillState.Synced, vm.state)
+        compose.onNodeWithTag(BillTags.chip(org.ezbook.server.constant.BillState.Synced.name)).performClick()
+        assertEquals(null, vm.state)
     }
 }

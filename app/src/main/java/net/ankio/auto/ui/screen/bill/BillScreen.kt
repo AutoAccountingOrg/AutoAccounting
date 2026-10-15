@@ -31,6 +31,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.ankio.auto.R
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import net.ankio.auto.ui.screen.common.SectionLabel
+import net.ankio.auto.ui.screen.common.RowDivider
+import net.ankio.auto.ui.screen.common.DesignChip
+import net.ankio.auto.ui.screen.common.DesignCard
 import net.ankio.auto.ui.screen.common.BillRow
 import net.ankio.auto.ui.screen.common.BillRowPrefs
 import net.ankio.auto.ui.screen.common.ConfirmSheet
@@ -49,6 +57,7 @@ object BillTags {
     const val SEARCH = "bill:search"
     const val SYNC = "bill:sync"
     const val CLEAR = "bill:clear"
+    fun chip(key: String) = "bill:chip:$key"
 }
 
 /** 月份筛选的两种动作 */
@@ -78,20 +87,22 @@ fun BillScreen(
         }
     }) {
         if (vm.searching) SearchField(vm.keyword, vm::search)
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // 设计稿：胶囊筛选（月份 / 全部时间 + 同步状态）
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
             val m = vm.month
-            FilterDropdown(
-                label = m?.let { monthLabel(it.first, it.second) } ?: stringResource(R.string.filter_time_all),
-                options = listOf(stringResource(R.string.filter_time_month) to TimeFilter.MONTH, stringResource(R.string.filter_time_all) to TimeFilter.ALL),
-                onSelect = { _, v -> if (v == TimeFilter.MONTH) onPickMonth() else vm.selectAllTime() },
-            )
+            DesignChip(m?.let { monthLabel(it.first, it.second) } ?: stringResource(R.string.filter_time_month), m != null, BillTags.chip("month")) { onPickMonth() }
+            DesignChip(stringResource(R.string.filter_time_all), m == null, BillTags.chip("allTime")) { vm.selectAllTime() }
             val states = listOf(
-                stringResource(R.string.filter_type_all) to null,
                 stringResource(R.string.item_synced) to BillState.Synced,
                 stringResource(R.string.item_wait_sync) to BillState.Edited,
                 stringResource(R.string.item_wait_edit) to BillState.Wait2Edit,
             )
-            FilterDropdown(states.first { it.second == vm.state }.first, states, { _, v -> vm.selectState(v) })
+            states.forEach { (label, st) ->
+                DesignChip(label, vm.state == st, BillTags.chip(st.name)) { vm.selectState(if (vm.state == st) null else st) }
+            }
         }
         if (vm.loaded && vm.groups.isEmpty()) EmptyHint(
             title = stringResource(R.string.empty_bill_title), hint = stringResource(R.string.empty_bill_hint),
@@ -99,10 +110,16 @@ fun BillScreen(
         )
         else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 设计稿：按日期分组，每天一张卡片，行间细分隔线
             vm.groups.forEach { g ->
-                item(key = "h_" + g.date) { ThemeSectionHeader(g.date) }
-                items(g.bills, key = { it.id }) { b ->
-                    BillRow(b, onClick = { onEdit(b) }, onLongClick = { vm.requestDelete(b) }, onMore = { onMore(b) }, prefs = prefs)
+                item(key = "h_" + g.date) { Box(Modifier.padding(top = 8.dp)) { SectionLabel(g.date) } }
+                item(key = "g_" + g.date) {
+                    DesignCard {
+                        g.bills.forEachIndexed { i, b ->
+                            if (i > 0) RowDivider(start = 66.dp)
+                            BillRow(b, onClick = { onEdit(b) }, onLongClick = { vm.requestDelete(b) }, onMore = { onMore(b) }, prefs = prefs, container = false)
+                        }
+                    }
                 }
             }
         }
