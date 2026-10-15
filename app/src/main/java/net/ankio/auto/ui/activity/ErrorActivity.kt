@@ -29,7 +29,7 @@ import androidx.core.view.updatePadding
 import net.ankio.auto.R
 import net.ankio.auto.databinding.ActivityErrorBinding
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.api.BaseActivity
+import androidx.appcompat.app.AppCompatActivity
 import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.utils.SystemUtils
 
@@ -37,7 +37,7 @@ import net.ankio.auto.utils.SystemUtils
  * 错误页面Activity - 提供用户友好的错误处理界面
  * 支持错误信息展示、日志复制、重启应用等功能
  */
-class ErrorActivity : BaseActivity() {
+class ErrorActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityErrorBinding
     private var fullErrorMessage: String = ""

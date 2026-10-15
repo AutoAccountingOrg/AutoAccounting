@@ -50,8 +50,6 @@ class SystemPreferenceFragment : PrefsFragment() {
             requireContext().createConfigurationContext(config)
             requireActivity().recreate()
         }
-        override fun applyNightMode(mode: Int) = AppCompatDelegate.setDefaultNightMode(mode)
-        override fun recreate() { activity?.recreate() }
         override fun clearDatabase() { confirmClear = true }
     }
 

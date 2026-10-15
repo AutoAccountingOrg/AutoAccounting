@@ -24,11 +24,9 @@ class SystemPrefsTest {
     private val log = mutableListOf<String>()
     private val fx = object : SystemPrefs.Effects {
         override fun applyLocale(tag: String) { log += "locale:$tag" }
-        override fun applyNightMode(mode: Int) { log += "night:$mode" }
-        override fun recreate() { log += "recreate" }
         override fun clearDatabase() { log += "clear" }
     }
-    private val store = MapPrefStore(mutableMapOf("language" to "SYSTEM", "darkTheme" to "-1", "followSystemAccent" to true))
+    private val store = MapPrefStore(mutableMapOf("language" to "SYSTEM"))
     private val c = SystemPrefs.controller(store, fx, languages = { listOf("System" to "SYSTEM", "English" to "en") })
 
     @Test fun languageAppliesOnlyOnChange() {
@@ -39,20 +37,11 @@ class SystemPrefsTest {
         assertEquals(listOf("locale:en"), log)
     }
 
-    @Test fun themeColorDependsOnSystemAccent() {
-        val color = c.find("themeColor") as ChoicePref
-        assertFalse(color.enabled())
-        c.toggle(c.find("followSystemAccent") as SwitchPref, false)
-        assertTrue(color.enabled())
-        c.choose(color, "BLUE")
-        assertEquals(listOf("recreate", "recreate"), log)
-    }
-
-    @Test fun nightModeAndClear() {
-        val dark = c.find("darkTheme") as ChoicePref
-        c.choose(dark, "-1")
-        c.choose(dark, "2")
+    @Test fun oldThemePrefsRemovedAndClear() {
+        listOf("themeColor", "followSystemAccent", "darkTheme", "blackDarkTheme").forEach { k ->
+            assertTrue(k, runCatching { c.find(k) }.isFailure)
+        }
         c.click(c.find("clearDatabase"))
-        assertEquals(listOf("night:2", "clear"), log)
+        assertEquals(listOf("clear"), log)
     }
 }

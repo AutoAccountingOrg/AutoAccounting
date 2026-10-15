@@ -25,7 +25,7 @@ import com.google.android.material.elevation.SurfaceColors
 import com.google.android.material.R as MaterialR
 import androidx.appcompat.R as AppCompatR
 import net.ankio.auto.autoApp
-import net.ankio.auto.utils.ThemeUtils
+import net.ankio.theme.ThemeSettings
 
 /**
  * 统一的主题色访问入口：Color.Primary/OnPrimary 等。
@@ -40,7 +40,7 @@ object DynamicColors {
     @JvmStatic
     @ColorInt
     fun resolve(@AttrRes attr: Int, @ColorInt defaultColor: Int = AndroidColor.WHITE): Int {
-        val themed = ThemeUtils.themedCtx(autoApp)
+        val themed = ThemeSettings.themedContext(autoApp)
         return MaterialColors.getColor(themed, attr, defaultColor)
     }
 
@@ -98,11 +98,11 @@ object DynamicColors {
     val Outline get() = resolve(MaterialR.attr.colorOutline)
     val OutlineVariant get() = resolve(MaterialR.attr.colorOutlineVariant)
 
-    val SurfaceColor1 get() = SurfaceColors.SURFACE_1.getColor(ThemeUtils.themedCtx(autoApp))
-    val SurfaceColor2 get() = SurfaceColors.SURFACE_2.getColor(ThemeUtils.themedCtx(autoApp))
-    val SurfaceColor3 get() = SurfaceColors.SURFACE_3.getColor(ThemeUtils.themedCtx(autoApp))
-    val SurfaceColor4 get() = SurfaceColors.SURFACE_4.getColor(ThemeUtils.themedCtx(autoApp))
-    val SurfaceColor5 get() = SurfaceColors.SURFACE_5.getColor(ThemeUtils.themedCtx(autoApp))
+    val SurfaceColor1 get() = SurfaceColors.SURFACE_1.getColor(ThemeSettings.themedContext(autoApp))
+    val SurfaceColor2 get() = SurfaceColors.SURFACE_2.getColor(ThemeSettings.themedContext(autoApp))
+    val SurfaceColor3 get() = SurfaceColors.SURFACE_3.getColor(ThemeSettings.themedContext(autoApp))
+    val SurfaceColor4 get() = SurfaceColors.SURFACE_4.getColor(ThemeSettings.themedContext(autoApp))
+    val SurfaceColor5 get() = SurfaceColors.SURFACE_5.getColor(ThemeSettings.themedContext(autoApp))
 
     val PrimaryInverse get() = resolve(MaterialR.attr.colorPrimaryInverse)
 }

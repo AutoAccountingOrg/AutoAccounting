@@ -28,15 +28,11 @@ object SystemPrefs {
     /** 平台副作用 */
     interface Effects {
         fun applyLocale(tag: String)
-        fun applyNightMode(mode: Int)
-        fun recreate()
         fun clearDatabase()
     }
 
     fun store(): PrefStore = TablePrefStore(
         bools = mapOf(
-            "followSystemAccent" to ({ PrefManager.followSystemAccent } to { v: Boolean -> PrefManager.followSystemAccent = v }),
-            "blackDarkTheme" to ({ PrefManager.blackDarkTheme } to { v: Boolean -> PrefManager.blackDarkTheme = v }),
             "autoCheckAppUpdate" to ({ PrefManager.autoCheckAppUpdate } to { v: Boolean -> PrefManager.autoCheckAppUpdate = v }),
             "autoCheckRuleUpdate" to ({ PrefManager.autoCheckRuleUpdate } to { v: Boolean -> PrefManager.autoCheckRuleUpdate = v }),
             "debugMode" to ({ PrefManager.debugMode } to { v: Boolean -> PrefManager.debugMode = v }),
@@ -44,8 +40,6 @@ object SystemPrefs {
         ),
         strs = mapOf(
             "language" to ({ PrefManager.language } to { v: String -> PrefManager.language = v }),
-            "themeColor" to ({ PrefManager.themeColor } to { v: String -> PrefManager.themeColor = v }),
-            "darkTheme" to ({ PrefManager.darkTheme.toString() } to { v: String -> PrefManager.darkTheme = v.toIntOrNull() ?: -1 }),
             "appChannel" to ({ PrefManager.appChannel } to { v: String -> PrefManager.appChannel = v }),
         ),
     )
@@ -69,17 +63,6 @@ object SystemPrefs {
             PrefSection(R.string.setting_category_appearance, listOf(
                 ChoicePref("language", R.drawable.setting2_icon_language, R.string.settings_language, languages,
                     { store.str("language") }, { v -> if (v != store.str("language")) { store.setStr("language", v); fx.applyLocale(v) } }),
-                sw("followSystemAccent", R.drawable.setting2_icon_system_theme, R.string.settings_system_theme_color, R.string.settings_system_theme_color) { fx.recreate() },
-                ChoicePref("themeColor", R.drawable.setting2_icon_theme, R.string.settings_theme_color, R.array.color_texts, R.array.color_values,
-                    { store.str("themeColor") }, { store.setStr("themeColor", it); fx.recreate() },
-                    enabled = { !store.bool("followSystemAccent") }),
-                ChoicePref("darkTheme", R.drawable.setting2_icon_dark_theme, R.string.dark_theme, R.array.theme_texts, R.array.theme_values,
-                    { store.str("darkTheme") }, { v ->
-                        val changed = v != store.str("darkTheme")
-                        store.setStr("darkTheme", v)
-                        if (changed) fx.applyNightMode(v.toIntOrNull() ?: -1)
-                    }),
-                sw("blackDarkTheme", R.drawable.setting2_icon_dark_true_theme, R.string.settings_pure_black_dark_theme, R.string.settings_pure_black_dark_theme_summary) { fx.recreate() },
             )),
             PrefSection(R.string.setting_category_update, listOf(
                 sw("autoCheckAppUpdate", R.drawable.setting2_icon_update, R.string.setting_auto_check_app_update, R.string.setting_auto_check_app_update_summary),
