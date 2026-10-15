@@ -39,6 +39,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import net.ankio.auto.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import net.ankio.auto.ui.screen.common.Chevron
+import net.ankio.auto.ui.screen.common.RowDivider
 import net.ankio.auto.ui.screen.common.AssetIconByName
 import net.ankio.auto.ui.screen.common.CategoryIconByName
 import net.ankio.auto.ui.screen.common.TagChip
@@ -114,26 +130,24 @@ fun BillEditor(
     val c = AnkioTheme.colorScheme
     val t = AnkioTheme.textStyles
     val main = s.mainType
+    val d = AnkioTheme.design
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // 账本 + 类型
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.testTag(BillEditorTags.BOOK).clickable(onClick = host::pickBook), verticalAlignment = Alignment.CenterVertically) {
-                bookIcon(); Spacer(Modifier.width(6.dp)); ThemeText(b.bookName, t.body1, c.onSurface)
-            }
-            // 类型芯片单行横向滚动，避免长文案（如“转账（信用卡还款）”）被挤压换行
+        // 设计稿：顶部居中「账本」+ 大号金额
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(
-                Modifier.weight(1f).testTag(BillEditorTags.MAIN_TYPES).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            ) {
-                BillEditorLogic.mainTypes(f).forEach { mt ->
-                    TagChip(stringResource(billTypeLabel(mt)), Modifier.testTag(BillEditorTags.main(mt)), selected = main == mt, onClick = { s.setMainType(mt) })
-                }
-            }
+                Modifier.clip(RoundedCornerShape(99.dp)).testTag(BillEditorTags.BOOK).clickable(onClick = host::pickBook)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { bookIcon(); Spacer(Modifier.width(6.dp)); ThemeText(b.bookName, d.type.rowSub, d.colors.muted) }
+            AmountInput(s.amountText, s::onAmount, Modifier.testTag(BillEditorTags.AMOUNT))
+            conversionText?.let { ThemeText(it, d.type.rowSub, d.colors.muted) }
         }
-        // 金额
-        ThemeTextField(s.amountText, s::onAmount, Modifier.fillMaxWidth().testTag(BillEditorTags.AMOUNT), label = stringResource(R.string.edit_amount),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-        conversionText?.let { ThemeText(it, t.body2, c.onSurfaceVariant) }
+        // 设计稿：分段控件切换收支类型
+        Segmented(
+            BillEditorLogic.mainTypes(f), main, { s.setMainType(it) },
+            label = { stringResource(billTypeLabel(it)) }, tag = { BillEditorTags.main(it) },
+            modifier = Modifier.testTag(BillEditorTags.MAIN_TYPES),
+        )
         if (BillEditorLogic.showFee(main, f)) ThemeTextField(s.feeText, s::onFee, Modifier.fillMaxWidth().testTag(BillEditorTags.FEE),
             label = stringResource(R.string.edit_fee), placeholder = stringResource(R.string.hint_fee),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
@@ -156,21 +170,38 @@ fun BillEditor(
         if (subs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             subs.forEach { st -> TagChip(stringResource(billTypeLabel(st)), Modifier.testTag(BillEditorTags.sub(st)), selected = b.type == st, onClick = { s.toggleSubType(st) }) }
         }
-        // 账户
-        if (f.assetManage) Accounts(s, host, personSuggestions)
-        // 基本信息
-        if (main != BillType.Transfer) Field(BillEditorTags.CATEGORY, b.cateName, host::pickCategory) {
-            CategoryIconByName(b.cateName, Modifier.size(24.dp), type = main.name)
-        }
-        Field(BillEditorTags.TIME, DateUtils.stampToDate(b.time), host::pickTime) { ThemeIcon(R.drawable.float_time, null, tint = c.onSurfaceVariant, modifier = Modifier.size(24.dp)) }
-        if (f.multiCurrency) Field(BillEditorTags.CURRENCY, currencyName.ifEmpty { b.currencyCode() }, host::pickCurrency) {
-            ThemeIcon(R.drawable.float_money, null, tint = c.onSurfaceVariant, modifier = Modifier.size(24.dp))
-        }
-        if (BillEditorLogic.showTags(b.type, f)) {
-            val tags = b.getTagList()
-            FlowRow(Modifier.fillMaxWidth().testTag(BillEditorTags.TAGS).clickable(onClick = host::pickTags), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (tags.isEmpty()) TagChip(stringResource(R.string.bill_tag_unselected), onClick = host::pickTags)
-                else tags.forEach { TagChip(it, selected = true, onClick = host::pickTags) }
+        // 设计稿：键值行（左标签、右取值 + 箭头），行间细线
+        Column(Modifier.fillMaxWidth()) {
+            if (main != BillType.Transfer) {
+                Field(stringResource(R.string.be_label_category), BillEditorTags.CATEGORY, b.cateName, host::pickCategory) {
+                    CategoryIconByName(b.cateName, Modifier.size(20.dp), type = main.name)
+                }
+                RowDivider(0.dp)
+            }
+            if (f.assetManage) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ThemeText(stringResource(R.string.be_label_account), d.type.body, d.colors.muted, Modifier.width(64.dp))
+                    Box(Modifier.weight(1f)) { Accounts(s, host, personSuggestions) }
+                }
+                RowDivider(0.dp)
+            }
+            Field(stringResource(R.string.be_label_time), BillEditorTags.TIME, DateUtils.stampToDate(b.time), host::pickTime) {}
+            if (f.multiCurrency) {
+                RowDivider(0.dp)
+                Field(stringResource(R.string.be_label_currency), BillEditorTags.CURRENCY, currencyName.ifEmpty { b.currencyCode() }, host::pickCurrency) {}
+            }
+            if (BillEditorLogic.showTags(b.type, f)) {
+                RowDivider(0.dp)
+                val tags = b.getTagList()
+                Row(Modifier.fillMaxWidth().testTag(BillEditorTags.TAGS).clickable(onClick = host::pickTags).padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    ThemeText(stringResource(R.string.be_label_tags), d.type.body, d.colors.muted, Modifier.width(64.dp))
+                    FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
+                        if (tags.isEmpty()) TagChip(stringResource(R.string.bill_tag_unselected), onClick = host::pickTags)
+                        else tags.forEach { TagChip(it, selected = true, onClick = host::pickTags) }
+                    }
+                    Chevron()
+                }
             }
         }
         ThemeTextField(b.remark, { r -> s.edit { remark = r } }, Modifier.fillMaxWidth().testTag(BillEditorTags.REMARK), label = stringResource(R.string.float_remark))
@@ -194,11 +225,60 @@ fun BillEditor(
     }
 }
 
+/** 键值行：左侧标签，右侧图标 + 取值 + 箭头 */
 @Composable
-private fun Field(tag: String, text: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().testTag(tag).clickable(onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        icon(); Spacer(Modifier.width(10.dp))
-        ThemeText(text, AnkioTheme.textStyles.body1, AnkioTheme.colorScheme.onSurface)
+private fun Field(label: String, tag: String, text: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
+    val d = AnkioTheme.design
+    Row(Modifier.fillMaxWidth().testTag(tag).clickable(onClick = onClick).padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+        ThemeText(label, d.type.body, d.colors.muted, Modifier.width(64.dp))
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+            icon()
+            ThemeText(text.ifEmpty { "-" }, d.type.body.copy(fontWeight = FontWeight.Medium), d.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Chevron()
+    }
+}
+
+/** 大号金额输入（居中，¥ 前缀） */
+@Composable
+private fun AmountInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    val d = AnkioTheme.design
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        ThemeText("¥", d.type.sheetAmount.copy(fontSize = 26.sp), d.colors.text)
+        Spacer(Modifier.width(4.dp))
+        BasicTextField(
+            value, onChange, modifier.width(IntrinsicSize.Min).widthIn(min = 60.dp),
+            textStyle = d.type.sheetAmount.copy(color = d.colors.text),
+            singleLine = true,
+            cursorBrush = SolidColor(d.colors.accent),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        )
+    }
+}
+
+/** 分段控件：底色轨道 + 卡片色选中段（设计稿） */
+@Composable
+internal fun <T> Segmented(
+    items: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: @Composable (T) -> String,
+    tag: (T) -> String,
+    modifier: Modifier = Modifier,
+) {
+    val d = AnkioTheme.design
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(d.colors.bg).padding(3.dp)) {
+        items.forEach { item ->
+            val on = item == selected
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (on) d.colors.card else Color.Transparent)
+                    .testTag(tag(item)).semantics { this.selected = on }.clickable { onSelect(item) }.padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                ThemeText(label(item), d.type.rowSub.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal),
+                    if (on) d.colors.text else d.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 

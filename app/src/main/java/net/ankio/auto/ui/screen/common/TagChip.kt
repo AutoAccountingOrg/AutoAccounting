@@ -45,21 +45,21 @@ fun TagChip(
     onClose: (() -> Unit)? = null,
     closeModifier: Modifier = Modifier,
 ) {
-    val c = AnkioTheme.colorScheme
-    val shape = RoundedCornerShape(8.dp)
+    // 设计稿胶囊：选中为强调色底 + 白字，未选中为页面底色
+    val d = AnkioTheme.design
+    val shape = RoundedCornerShape(99.dp)
     Row(
         modifier
             .clip(shape)
-            .background(if (selected) c.primaryContainer else c.surfaceContainer)
-            .border(if (selected) 1.5.dp else 1.dp, if (selected) c.primary else c.outline.copy(alpha = 0.4f), shape)
+            .background(if (selected) d.colors.accent else d.colors.bg)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ThemeText(text, AnkioTheme.textStyles.body2, if (selected) c.onPrimaryContainer else c.onSurface)
+        ThemeText(text, d.type.rowSub, if (selected) d.colors.onAccent else d.colors.text)
         if (onClose != null) {
             Spacer(Modifier.width(4.dp))
-            ThemeIcon(Icons.Filled.Close, null, tint = c.onSurfaceVariant,
+            ThemeIcon(Icons.Filled.Close, null, tint = if (selected) d.colors.onAccent else d.colors.muted,
                 modifier = closeModifier.size(16.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onClose))
         }
     }

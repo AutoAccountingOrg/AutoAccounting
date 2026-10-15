@@ -1140,4 +1140,9 @@
     <string name="home_quick_data">待识别</string>
     <string name="home_section_book_app">记账软件</string>
     <string name="data_filter_all">全部</string>
+    <string name="be_label_category">分类</string>
+    <string name="be_label_account">账户</string>
+    <string name="be_label_time">时间</string>
+    <string name="be_label_currency">币种</string>
+    <string name="be_label_tags">标签</string>
 </resources>

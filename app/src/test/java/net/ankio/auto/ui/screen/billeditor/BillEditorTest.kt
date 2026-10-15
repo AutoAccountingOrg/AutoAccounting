@@ -133,13 +133,14 @@ class BillEditorScreenTest {
         assertEquals(listOf("book", "category", "time", "assettrue", "disable", "confirm"), host.calls)
     }
 
-    /** 窄屏下“转账（信用卡还款）”等类型芯片保持单行，不被挤压换行 */
+    /** 设计稿分段控件：窄屏下各段等宽且单行（长文案省略而不换行） */
     @Test fun mainTypeChipsStaySingleLineOnNarrowWidth() {
         val s = BillEditorState(bill(), BillEditorFeatures(), false, false)
         compose.setContent { TestTheme { Box(Modifier.width(300.dp)) { BillEditor(s, FakeHost(), emptyList()) } } }
         val ref = compose.onNodeWithTag(BillEditorTags.main(BillType.Expend)).getUnclippedBoundsInRoot()
         val tr = compose.onNodeWithTag(BillEditorTags.main(BillType.Transfer)).getUnclippedBoundsInRoot()
         assertEquals(ref.height.value, tr.height.value, 0.5f)
-        assertTrue(tr.width > ref.width)
+        assertEquals(ref.width.value, tr.width.value, 1.5f)
+        assertEquals(ref.top.value, tr.top.value, 0.5f)
     }
 }

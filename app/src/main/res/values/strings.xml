@@ -1177,4 +1177,9 @@
     <string name="home_quick_data">Data</string>
     <string name="home_section_book_app">Bookkeeping app</string>
     <string name="data_filter_all">All</string>
+    <string name="be_label_category">Category</string>
+    <string name="be_label_account">Account</string>
+    <string name="be_label_time">Time</string>
+    <string name="be_label_currency">Currency</string>
+    <string name="be_label_tags">Tags</string>
 </resources>
