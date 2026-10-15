@@ -17,12 +17,12 @@ package net.ankio.auto.ui.fragment
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.datafilter.DataFilterScreen
 import net.ankio.auto.ui.screen.datafilter.DataFilterViewModel
 
 /** 数据过滤条件（白名单 / 黑名单）—— nav_graph 宿主 */
-class DataFilterFragment : ComposeFragment() {
+class DataFilterFragment : ComposePage() {
     @Composable
     override fun Content() {
         DataFilterScreen(
