@@ -17,8 +17,7 @@ package net.ankio.auto.http
 
 import android.net.Uri
 import com.google.gson.JsonObject
-import net.ankio.auto.BuildConfig
-import net.ankio.auto.storage.Logger
+import net.ankio.auto.http.ClientLogger as Logger
 import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -94,7 +93,7 @@ class RequestsUtils {
             addHeader(key, value)
         }
 
-        addHeader("User-Agent", "AutoAccounting/${BuildConfig.VERSION_CODE}")
+        addHeader("User-Agent", "AutoAccounting/${ClientConfig.versionCode}")
     }
 
 

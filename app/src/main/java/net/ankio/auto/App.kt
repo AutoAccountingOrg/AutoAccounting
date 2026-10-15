@@ -15,6 +15,8 @@
 
 package net.ankio.auto
 
+import net.ankio.auto.http.ClientConfig
+import net.ankio.auto.http.ClientLogger
 import android.app.Application
 import android.content.Context
 import android.os.Build
@@ -79,6 +81,8 @@ open class App : Application() {
         // 设置全局实例
         autoApp = this
         MMKV.initialize(this)
+        ClientLogger.delegate = Logger
+        ClientConfig.versionCode = BuildConfig.VERSION_CODE
         // 初始化核心组件（优先初始化PrefManager以获取用户设置）
         initSystemComponents()
         initBuglyIfRelease()

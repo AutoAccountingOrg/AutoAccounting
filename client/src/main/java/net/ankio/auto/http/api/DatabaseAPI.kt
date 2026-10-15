@@ -18,7 +18,7 @@ package net.ankio.auto.http.api
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ankio.auto.http.LocalNetwork
-import net.ankio.auto.storage.Logger
+import net.ankio.auto.http.ClientLogger as Logger
 import org.ezbook.server.tools.runCatchingExceptCancel
 import java.io.File
 

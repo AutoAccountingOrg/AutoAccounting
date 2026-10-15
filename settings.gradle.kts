@@ -18,7 +18,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "AutoAccounting"
-include(":app", ":server")
+include(":app", ":server", ":client")
 // XposedLib 为 Git 子模块（AnkioTomas/XposedLib），提供 Dex 类查找等能力，构建脚本由宿主提供
 include(":xposedlib")
 project(":xposedlib").projectDir = file("XposedLib/lib")

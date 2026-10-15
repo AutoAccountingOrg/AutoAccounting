@@ -21,7 +21,7 @@ import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ankio.auto.http.LocalNetwork
-import net.ankio.auto.storage.Logger
+import net.ankio.auto.http.ClientLogger as Logger
 import org.ezbook.server.constant.LogLevel
 import org.ezbook.server.db.model.LogModel
 import org.ezbook.server.tools.runCatchingExceptCancel

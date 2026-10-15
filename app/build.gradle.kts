@@ -242,6 +242,7 @@ dependencies {
     implementation(libs.xmltojson)
 
     implementation(project(":server"))
+    implementation(project(":client"))
     implementation(project(":theme"))
     implementation(project(":shell"))
     implementation(project(":ocr"))

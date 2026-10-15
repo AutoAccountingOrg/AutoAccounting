@@ -15,6 +15,8 @@
 
 package net.ankio.auto.xposed.core
 
+import net.ankio.auto.http.ClientConfig
+import net.ankio.auto.http.ClientLogger
 import android.app.AndroidAppHelper
 import android.app.Application
 import android.app.Instrumentation
@@ -134,6 +136,8 @@ class App : IXposedHookLoadPackage, IXposedHookZygoteInit {
      * 加载包时的回调
      */
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
+        ClientLogger.delegate = XposedLogger
+        ClientConfig.versionCode = BuildConfig.VERSION_CODE
         val targetApp = findTargetApp(lpparam.packageName, lpparam.processName) ?: return
 
         XposedLogger.app = lpparam.packageName

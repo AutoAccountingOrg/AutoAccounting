@@ -20,7 +20,7 @@ import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ankio.auto.http.LocalNetwork
-import net.ankio.auto.storage.Logger
+import net.ankio.auto.http.ClientLogger as Logger
 import net.ankio.auto.ui.models.OrderGroup
 import org.ezbook.server.constant.BillState
 import org.ezbook.server.db.model.BillInfoModel
