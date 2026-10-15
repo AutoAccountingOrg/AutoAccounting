@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023 ankio(ankio@ankio.net)
+ * Copyright (C) 2026 ankio(ankio@ankio.net)
  * Licensed under the Apache License, Version 3.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,190 +13,62 @@
  *   limitations under the License.
  */
 
-
 package net.ankio.auto.ui.fragment
 
-import android.graphics.Color
-import android.os.Bundle
-import android.view.View
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import net.ankio.auto.R
-import net.ankio.auto.databinding.FragmentSettingBinding
-import net.ankio.auto.http.LicenseNetwork
-import net.ankio.auto.http.license.ActivateAPI
-import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.api.BaseFragment
-import net.ankio.auto.ui.dialog.EditorDialogBuilder
-import net.ankio.auto.ui.utils.ToastUtils
-import net.ankio.auto.ui.utils.LoadingUtils
-import net.ankio.auto.utils.CustomTabsHelper
-import net.ankio.auto.utils.PrefManager
+import androidx.compose.runtime.Composable
 import androidx.core.net.toUri
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.fragment.findNavController
-import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.theme.DynamicColors
+import net.ankio.auto.R
+import net.ankio.auto.http.LicenseNetwork
+import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.screen.setting.ActivationRepository
+import net.ankio.auto.ui.screen.setting.SettingEntry
+import net.ankio.auto.ui.screen.setting.SettingMessage
+import net.ankio.auto.ui.screen.setting.SettingScreen
+import net.ankio.auto.ui.screen.setting.SettingViewModel
+import net.ankio.auto.ui.utils.ToastUtils
+import net.ankio.auto.utils.CustomTabsHelper
 
-
-class SettingFragment : BaseFragment<FragmentSettingBinding>() {
-
-    // 缓存键删除：保持逻辑单一
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        binding.topAppBar.setOnMenuItemClickListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.item_purchase -> CustomTabsHelper.launchUrl(
-                    requireActivity(),
-                    LicenseNetwork.url.toUri()
-                )
-
-                else -> false
-            }
-        }
-
-        // 设置激活信息卡片点击事件
-        binding.proCard.setOnClickListener {
-            showActivationDialog()
-        }
-
-        // 设置导航点击事件 - 消除重复代码
-        setupNavigationClickListeners()
-    }
+/** 设置首页 —— nav_graph 宿主 */
+class SettingFragment : ComposeFragment() {
+    private var vm: SettingViewModel? = null
 
     override fun onResume() {
         super.onResume()
-        // 简化：直接加载激活信息（内部自行切线程并串联逻辑）
-        loadActivateInfo()
+        vm?.loadInfo()
     }
 
-    /**
-     * 设置导航点击事件 - 统一处理所有设置项的导航
-     */
-    private fun setupNavigationClickListeners() {
-        val navigationMap = mapOf(
-            // 新的6大分类（外观设置已合并到系统设置）
-            binding.settingRecording to R.id.action_settingFragment_to_recordingPreferenceFragment,
-            binding.settingInteraction to R.id.action_settingFragment_to_interactionPreferenceFragment,
-            binding.settingAiAssistant to R.id.action_settingFragment_to_aiAssistantPreferenceFragment,
-            binding.settingDataManagement to R.id.action_settingFragment_to_dataManagementPreferenceFragment,
-            binding.settingSystem to R.id.action_settingFragment_to_systemPreferenceFragment,
-            binding.settingAbout to R.id.action_settingFragment_to_aboutPreferenceFragment
-        )
-
-        navigationMap.forEach { (view, actionId) ->
-            view.setOnClickListener { findNavController().navigate(actionId) }
-        }
-    }
-
-    // 移除多余的UI切换包装，直接在需要处切到主线程
-
-    /**
-     * 显示激活码输入对话框
-     */
-    private fun showActivationDialog() {
-        BaseSheetDialog.create<EditorDialogBuilder>(requireContext())
-            .setTitleInt(R.string.pro_activate_dialog_title)
-            .setMessage("")
-            .setEditorPositiveButton(R.string.btn_confirm) { activationCode ->
-                launch {
-                    handleActivation(activationCode)
+    @Composable
+    override fun Content() {
+        val viewModel = viewModel<SettingViewModel>(factory = viewModelFactory {
+            initializer {
+                SettingViewModel(ActivationRepository.Default) { m ->
+                    when (m) {
+                        is SettingMessage.Info -> ToastUtils.info(m.res)
+                        is SettingMessage.Error -> ToastUtils.error(getString(m.res, *m.args.toTypedArray()))
+                    }
                 }
             }
-            .setNegativeButton(R.string.btn_cancel) { _, _ ->
-                // 用户取消，不做任何操作
-            }
-            .show()
-    }
-
-    /**
-     * 处理激活码验证 - 统一错误处理和UI更新
-     */
-    private suspend fun handleActivation(activationCode: String) {
-        val trimmedCode = activationCode.trim()
-
-        // 输入验证
-        if (trimmedCode.isEmpty()) {
-            ToastUtils.error(R.string.pro_activate_code_format_error)
-            return
-        }
-
-        // 执行激活并处理结果（显示 Loading，IO 线程执行网络）
-        val loading = LoadingUtils(requireContext())
-        loading.show(R.string.loading)
-        val result = try {
-            withContext(Dispatchers.IO) { ActivateAPI.active(trimmedCode) }
-        } catch (e: Exception) {
-            Logger.e("激活码验证异常: ${e.message}", e)
-            ToastUtils.error(
-                getString(
-                    R.string.pro_activate_failed,
-                    e.message ?: getString(R.string.unknown_error)
+        }).also { vm = it }
+        SettingScreen(
+            viewModel,
+            onPurchase = { CustomTabsHelper.launchUrl(requireActivity(), LicenseNetwork.url.toUri()) },
+            onOpen = { e ->
+                findNavController().navigate(
+                    when (e) {
+                        SettingEntry.Recording -> R.id.action_settingFragment_to_recordingPreferenceFragment
+                        SettingEntry.Interaction -> R.id.action_settingFragment_to_interactionPreferenceFragment
+                        SettingEntry.AiAssistant -> R.id.action_settingFragment_to_aiAssistantPreferenceFragment
+                        SettingEntry.DataManagement -> R.id.action_settingFragment_to_dataManagementPreferenceFragment
+                        SettingEntry.Appearance -> R.id.action_settingFragment_to_uiSettingsFragment
+                        SettingEntry.System -> R.id.action_settingFragment_to_systemPreferenceFragment
+                        SettingEntry.About -> R.id.action_settingFragment_to_aboutPreferenceFragment
+                    }
                 )
-            )
-            return
-        } finally {
-            loading.close()
-        }
-
-        if (result == null) {
-            ToastUtils.info(R.string.pro_activate_success)
-            // 激活成功后重新加载信息
-            ActivateAPI.clearInfoCache()
-            loadActivateInfo()
-        } else {
-            ToastUtils.error(getString(R.string.pro_activate_failed, result))
-        }
+            },
+        )
     }
-
-    /**
-     * 加载激活信息 - 简化流程，减少不必要的线程切换
-     */
-    private fun loadActivateInfo() {
-        launch {
-            // 无 token：直接提示输入激活码
-            if (PrefManager.token.isEmpty()) {
-                applyActivationState(false, getString(R.string.pro_activate_click_to_enter))
-                return@launch
-            }
-
-            // 显示加载状态
-            applyActivationState(false, getString(R.string.loading))
-
-            // 拉取信息（IO 线程）
-            val info = withContext(Dispatchers.IO) { ActivateAPI.info() }
-
-            // 处理结果：错误或成功
-            when {
-                info.isEmpty() -> return@launch
-                info.containsKey("error") -> {
-                    Logger.e("激活信息接口返回错误: ${info["error"]}")
-                    applyActivationState(
-                        false,
-                        getString(R.string.pro_activate_info_failed, info["error"] ?: "")
-                    )
-                }
-
-                else -> {
-                    val count = info["count"] ?: "0"
-                    val time = info["time"] ?: getString(R.string.unknown)
-                    applyActivationState(
-                        true,
-                        getString(R.string.pro_activate_info_format, count, time)
-                    )
-                }
-            }
-        }
-    }
-
-    /**
-     * 应用激活状态到 UI - 极简且直接
-     */
-    private fun applyActivationState(isActivated: Boolean, displayText: String) {
-        binding.proCardContent.setBackgroundColor(if (isActivated) Color.TRANSPARENT else DynamicColors.PrimaryContainer)
-        binding.proActivateInfo.text = displayText
-    }
-
 }
-

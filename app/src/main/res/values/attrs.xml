@@ -33,11 +33,6 @@
     <declare-styleable name="StatusPage">
         <attr name="innerHeight" format="string" />
     </declare-styleable>
-    <declare-styleable name="SettingItemView">
-        <attr name="settingIcon" format="reference" />
-        <attr name="settingTitle" format="string" />
-        <attr name="settingDesc" format="string" />
-    </declare-styleable>
     <declare-styleable name="GradientImageView">
         <attr name="cornerRadiusTopLeft" format="dimension" />
         <attr name="cornerRadiusTopRight" format="dimension" />

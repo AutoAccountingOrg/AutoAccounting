@@ -120,8 +120,10 @@
     <fragment
         android:id="@+id/settingFragment"
         android:name="net.ankio.auto.ui.fragment.SettingFragment"
-        android:label="@string/title_setting"
-        tools:layout="@layout/fragment_setting">
+        android:label="@string/title_setting">
+        <action
+            android:id="@+id/action_settingFragment_to_uiSettingsFragment"
+            app:destination="@id/uiSettingsFragment" />
 
         <!-- 新的7大分类 -->
         <action
@@ -408,5 +410,10 @@
 
     </fragment>
     -->
+
+    <fragment
+        android:id="@+id/uiSettingsFragment"
+        android:name="net.ankio.auto.ui.fragment.settings.UiSettingsFragment"
+        android:label="@string/setting_title_appearance" />
 
 </navigation>
