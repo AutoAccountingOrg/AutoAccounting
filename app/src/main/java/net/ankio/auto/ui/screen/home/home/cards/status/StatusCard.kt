@@ -97,8 +97,7 @@ private fun StatusCardContent(
 ) {
     val colors = AnkioTheme.colorScheme
     val textStyles = AnkioTheme.textStyles
-    val cardBg = if (isActive) colors.secondaryContainer else colors.surfaceContainerHigh
-    val cardTextColor = if (isActive) colors.onSecondaryContainer else colors.primary
+    val (cardBg, cardTextColor) = statusCardColors(isActive, colors)
     val statusIcon = if (isActive) Icons.Filled.CheckCircle else Icons.Filled.Error
 
     Row(
@@ -124,7 +123,7 @@ private fun StatusCardContent(
                         .align(Alignment.BottomEnd)
                         .offset(x = 20.dp, y = 20.dp)
                         .alpha(0.3f),
-                    tint = colors.primary
+                    tint = cardTextColor
                 )
 
                 Column(
@@ -143,9 +142,9 @@ private fun StatusCardContent(
                     ThemeText(
                         text = workModeName.uppercase(Locale.getDefault()),
                         style = textStyles.footnote2,
-                        color = colors.onPrimary,
+                        color = if (isActive) colors.primary else colors.onPrimary,
                         modifier = Modifier
-                            .background(colors.primary, RoundedCornerShape(4.dp))
+                            .background(if (isActive) colors.onPrimary else colors.primary, RoundedCornerShape(4.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
 
@@ -258,3 +257,7 @@ private fun StatusCardPreview(
         )
     }
 }
+
+/** 状态卡配色：工作中用 primary 实底 + onPrimary 文字（保证对比度），未激活用中性卡片 + primary 文字 */
+internal fun statusCardColors(isActive: Boolean, colors: net.ankio.theme.compat.ThemeColorScheme): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> =
+    if (isActive) colors.primary to colors.onPrimary else colors.surfaceContainerHigh to colors.primary
