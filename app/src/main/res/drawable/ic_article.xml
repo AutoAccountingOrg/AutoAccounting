@@ -3,7 +3,7 @@
     android:height="24dp"
     android:viewportWidth="960"
     android:viewportHeight="960"
-    android:tint="?colorOnBackground"
+    android:tint="?android:attr/colorForeground"
     android:autoMirrored="true">
     <path
         android:fillColor="#000000"

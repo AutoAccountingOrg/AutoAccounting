@@ -5,7 +5,7 @@
     android:height="24dp"
     android:viewportWidth="960"
     android:viewportHeight="960"
-    android:tint="?colorOnBackground"
+    android:tint="?android:attr/colorForeground"
     tools:ignore="VectorPath">
     <path
         android:fillColor="@android:color/white"

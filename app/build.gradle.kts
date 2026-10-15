@@ -186,7 +186,6 @@ dependencies {
 
 
 
-    implementation(libs.about)
 
     // Miuix 已通过 libs.miuix (0.8.7) 引入，勿重复声明
     implementation(libs.bugly)

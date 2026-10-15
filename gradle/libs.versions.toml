@@ -104,6 +104,7 @@ flexbox = { module = "com.google.android.flexbox:flexbox", version.ref = "flexbo
 round = { module = "io.github.xiaofeidev:round", version.ref = "round" }
 toaster = { module = "com.github.getActivity:Toaster", version.ref = "toaster" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
+materialkolor-utilities = { module = "com.materialkolor:material-color-utilities", version = "4.1.1" }
 about = { module = "com.drakeet.about:about", version.ref = "about" }
 rikkaMaterial = { module = "dev.rikka.rikkax.material:material", version.ref = "rikkaMaterial" }
 
