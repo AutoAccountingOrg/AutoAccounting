@@ -47,6 +47,11 @@ import net.ankio.theme.ThemeSettings
  */
 abstract class BaseComposeActivity : ComponentActivity() {
 
+    /** 应用用户选择的语言（PrefManager.language） */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(net.ankio.auto.utils.LanguageUtils.initAppLanguage(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

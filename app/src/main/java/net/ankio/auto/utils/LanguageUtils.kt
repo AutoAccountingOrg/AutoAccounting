@@ -27,8 +27,10 @@ import org.ezbook.server.constant.Setting
 import java.util.Locale
 
 object LanguageUtils {
-    fun initAppLanguage(context: Context): Context {
-        val language = getAppLang()
+    fun initAppLanguage(context: Context): Context = wrap(context, getAppLang())
+
+    /** 返回应用了 [language] 的上下文（"SYSTEM" 跟随系统） */
+    fun wrap(context: Context, language: String): Context {
         val locale = getLocale(language)
         Logger.i("App Language: $language => ${locale.language}")
         Locale.setDefault(locale)
@@ -90,7 +92,7 @@ object LanguageUtils {
     }
 
 
-    private fun getLocale(language: String): Locale {
+    internal fun getLocale(language: String): Locale {
         return if (language == "SYSTEM") getSystemLocale() else Locale.forLanguageTag(language)
     }
 
@@ -98,7 +100,7 @@ object LanguageUtils {
         context: Context,
         locale: Locale,
     ): Context {
-        val configuration: Configuration = context.resources.configuration
+        val configuration = Configuration(context.resources.configuration)
         configuration.setLocale(locale)
         return context.createConfigurationContext(configuration)
     }
