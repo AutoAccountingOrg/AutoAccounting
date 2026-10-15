@@ -29,7 +29,6 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import net.ankio.auto.BuildConfig
 import net.ankio.auto.R
@@ -38,7 +37,7 @@ import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.http.LocalNetwork
 import net.ankio.auto.ui.activity.MainActivity
 import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.dialog.AppDialog
 import net.ankio.auto.ui.dialog.BookSelectorDialog
 import net.ankio.auto.ui.screen.home.home.HomeEnv
@@ -55,7 +54,7 @@ import net.ankio.auto.utils.CustomTabsHelper
 import net.ankio.auto.utils.PrefManager
 
 /** 首页 —— nav_graph 宿主 */
-class HomeFragment : ComposeFragment() {
+class HomeFragment : ComposePage() {
     private var vm: HomeViewModel? = null
     private var resumeTick by mutableIntStateOf(0)
 

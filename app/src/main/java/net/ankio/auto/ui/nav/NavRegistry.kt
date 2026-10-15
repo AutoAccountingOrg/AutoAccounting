@@ -29,7 +29,7 @@ sealed interface NavDest {
 /** 目的地 id → 页面；路由字符串与之互转 */
 object NavRegistry {
     val destinations: Map<Int, NavDest> = mapOf(
-        R.id.homeFragment to NavDest.FragmentDest(HomeFragment::class.java),
+        R.id.homeFragment to NavDest.Page(::HomeFragment),
         R.id.dataFragment to NavDest.Page(::DataFragment),
         R.id.ruleFragment to NavDest.Page(::RuleManageFragment),
         R.id.RuleEditV3Fragment to NavDest.Page(::RuleEditV3Fragment),
