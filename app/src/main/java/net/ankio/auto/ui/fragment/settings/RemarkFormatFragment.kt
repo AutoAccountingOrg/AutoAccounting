@@ -18,13 +18,13 @@ package net.ankio.auto.ui.fragment.settings
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.R
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.remark.RemarkFormatScreen
 import net.ankio.auto.ui.screen.remark.RemarkFormatViewModel
 import net.ankio.auto.ui.utils.ToastUtils
 
 /** 备注格式设置 —— nav_graph 宿主 */
-class RemarkFormatFragment : ComposeFragment() {
+class RemarkFormatFragment : ComposePage() {
     @Composable
     override fun Content() {
         RemarkFormatScreen(
