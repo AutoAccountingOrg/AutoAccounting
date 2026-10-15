@@ -17,12 +17,12 @@ package net.ankio.auto.ui.fragment.settings
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.pagesig.PageSignaturesScreen
 import net.ankio.auto.ui.screen.pagesig.PageSignaturesViewModel
 
 /** 已记住页面管理 —— nav_graph 宿主 */
-class PageSignaturesFragment : ComposeFragment() {
+class PageSignaturesFragment : ComposePage() {
 
     private var vm: PageSignaturesViewModel? = null
 
