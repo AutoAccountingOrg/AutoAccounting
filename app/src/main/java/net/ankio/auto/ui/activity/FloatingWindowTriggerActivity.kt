@@ -9,9 +9,9 @@ import net.ankio.auto.R
 import net.ankio.auto.service.CoreService
 import net.ankio.auto.storage.Constants
 import net.ankio.auto.storage.Logger
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 
-class FloatingWindowTriggerActivity : AppCompatActivity() {
+class FloatingWindowTriggerActivity : ComponentActivity() {
 
     companion object {
         private const val WINDOW_SIZE = 1
