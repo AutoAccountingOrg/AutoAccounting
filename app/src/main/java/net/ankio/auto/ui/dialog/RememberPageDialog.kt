@@ -22,45 +22,23 @@ import net.ankio.auto.service.ocr.PageSignatureManager
 import net.ankio.auto.ui.api.BaseSheetDialog
 import net.ankio.auto.ui.utils.ToastUtils
 
-/**
- * 记住页面弹窗
- *
- * 手动 OCR 识别成功后展示，询问用户是否记住当前页面特征。
- * 支持 Service 环境（自动使用悬浮窗模式）。
- */
+/** OCR 识别后询问是否记住当前页面（Compose 弹窗，经 BottomSheetDialogBuilder 渲染） */
 object RememberPageDialog {
 
-    /**
-     * 展示记住页面弹窗
-     *
-     * @param context 上下文（Activity/Service 均可，Service 时自动悬浮窗）
-     * @param packageName 包名
-     * @param activityName Activity 类名
-     * @param ruleName 匹配规则名
-     */
-    fun show(
-        context: Context,
-        packageName: String,
-        activityName: String,
-        structureFingerprint: String = "",
-    ) {
+    /** 无包名时不弹；活动名为空时用占位文本 */
+    fun displayName(activityName: String, unknown: String) = activityName.ifBlank { unknown }
+
+    fun signature(packageName: String, activityName: String, fingerprint: String) =
+        PageSignature(packageName = packageName, activityName = activityName, structureFingerprint = fingerprint)
+
+    fun show(context: Context, packageName: String, activityName: String, structureFingerprint: String = "") {
         if (packageName.isBlank()) return
-
-        val displayName =
-            activityName.ifBlank { context.getString(R.string.ocr_remember_page_activity_unknown) }
-        val message = context.getString(R.string.ocr_remember_page_message, displayName)
-
+        val name = displayName(activityName, context.getString(R.string.ocr_remember_page_activity_unknown))
         BaseSheetDialog.create<BottomSheetDialogBuilder>(context)
             .setTitleInt(R.string.ocr_remember_page_title)
-            .setMessage(message)
+            .setMessage(context.getString(R.string.ocr_remember_page_message, name))
             .setPositiveButton(R.string.ocr_remember_page_confirm) { _, _ ->
-                PageSignatureManager.add(
-                    PageSignature(
-                        packageName = packageName,
-                        activityName = activityName,
-                        structureFingerprint = structureFingerprint,
-                    )
-                )
+                PageSignatureManager.add(signature(packageName, activityName, structureFingerprint))
                 ToastUtils.info(context.getString(R.string.ocr_remember_page_success))
             }
             .setNegativeButton(android.R.string.cancel, null)
