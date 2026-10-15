@@ -71,6 +71,7 @@ abstract class BaseSheetDialog(context: Context) :
 
     private val hostLifecycleOwner: LifecycleOwner = context.findLifecycleOwner()
     private val isOverlay: Boolean = hostLifecycleOwner is LifecycleService
+    private val hostObservation = HostObservation(hostLifecycleOwner, this)
 
     /** 带主题的上下文 */
     protected val ctx = context.toThemeCtx()
@@ -79,10 +80,6 @@ abstract class BaseSheetDialog(context: Context) :
     private var composeView: ComposeView? = null
     private val composeViewModelStore = object : ViewModelStoreOwner {
         override val viewModelStore = ViewModelStore()
-    }
-
-    init {
-        hostLifecycleOwner.lifecycle.addObserver(this)
     }
 
     /** 弹窗内容（已包裹 AutoTheme 与外观容器） */
@@ -109,7 +106,7 @@ abstract class BaseSheetDialog(context: Context) :
     }
 
     final override fun onDestroy(owner: LifecycleOwner) {
-        hostLifecycleOwner.lifecycle.removeObserver(this)
+        hostObservation.detach()
         onDialogDestroy()
         dismiss()
     }
@@ -131,6 +128,8 @@ abstract class BaseSheetDialog(context: Context) :
             }
         }
         Logger.d("显示对话框 - 悬浮窗模式: $isOverlay, 可取消: $cancel")
+        // 仅在显示期间观察宿主（dismiss 时移除），避免已关闭的弹窗被 Activity 生命周期长期持有
+        hostObservation.attach()
 
         val round = PrefManager.uiRoundStyle
         val navBar = DisplayUtils.getNavigationBarHeight(ctx)
@@ -190,6 +189,7 @@ abstract class BaseSheetDialog(context: Context) :
             }
         }.onFailure { Logger.e("关闭对话框出错", it) }
         composeView = null
+        hostObservation.detach()
         // 释放弹窗内 ViewModel，避免随 Dialog 实例滞留
         composeViewModelStore.viewModelStore.clear()
     }

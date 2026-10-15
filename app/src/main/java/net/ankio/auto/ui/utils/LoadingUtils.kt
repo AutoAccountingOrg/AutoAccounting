@@ -31,6 +31,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import net.ankio.auto.R
+import net.ankio.auto.ui.api.HostObservation
 import net.ankio.auto.ui.api.attachComposeOwners
 import net.ankio.auto.ui.screen.loading.LoadingContent
 import net.ankio.auto.utils.CoroutineUtils
@@ -60,13 +61,9 @@ import net.ankio.theme.AutoTheme
 class LoadingUtils(private val context: Context) : DefaultLifecycleObserver {
 
     private val lifecycleOwner: LifecycleOwner = context.findLifecycleOwner()
+    private val hostObservation = HostObservation(lifecycleOwner, this)
     private var dialog: ComponentDialog? = null
     private var message by mutableStateOf<String?>(null)
-
-    init {
-        // 宿主销毁时自动关闭，避免窗口泄漏
-        lifecycleOwner.lifecycle.addObserver(this)
-    }
 
     /** 兼容旧调用 */
     constructor(activity: Activity) : this(activity as Context)
@@ -77,6 +74,8 @@ class LoadingUtils(private val context: Context) : DefaultLifecycleObserver {
         CoroutineUtils.runOnUiThread {
             if (!lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED)) return@runOnUiThread
             if (dialog?.isShowing == true) return@runOnUiThread
+            // 显示期间观察宿主：宿主销毁时自动关闭；close 时移除，避免实例被 Activity 长期持有
+            hostObservation.attach()
             message = text
             dialog = ComponentDialog(context, R.style.CustomDialogTheme).apply {
                 setCancelable(false)
@@ -102,11 +101,11 @@ class LoadingUtils(private val context: Context) : DefaultLifecycleObserver {
         CoroutineUtils.runOnUiThread {
             dialog?.takeIf { it.isShowing }?.dismiss()
             dialog = null
+            hostObservation.detach()
         }
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
         close()
-        lifecycleOwner.lifecycle.removeObserver(this)
     }
 }

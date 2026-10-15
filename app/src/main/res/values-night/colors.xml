@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><!-- 夜间模式调色板覆盖：与日间同名，共 50 个色系 × strong/soft/bg -->
+<?xml version="1.0" encoding="utf-8"?><!-- 夜间模式颜色覆盖 -->
 <resources>
 
     <color name="info">#3B71CA</color>
