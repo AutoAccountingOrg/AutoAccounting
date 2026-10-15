@@ -20,16 +20,15 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.asset.AssetRepository
 import net.ankio.auto.ui.screen.asset.AssetScreen
 import net.ankio.auto.ui.screen.asset.AssetViewModel
 import net.ankio.auto.ui.utils.ToastUtils
 
 /** 资产管理 —— nav_graph 宿主 */
-class AssetFragment : ComposeFragment() {
+class AssetFragment : ComposePage() {
     private var vm: AssetViewModel? = null
 
     override fun onResume() {

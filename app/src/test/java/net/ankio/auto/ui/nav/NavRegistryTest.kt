@@ -52,6 +52,7 @@ class NavRegistryTest {
     private val pages = listOf<Int>(
         R.id.tagFragment,
         R.id.tagEditFragment,
+        R.id.assetFragment,
         // MIGRATED_PAGES
     )
 
