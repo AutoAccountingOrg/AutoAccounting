@@ -1182,4 +1182,7 @@
     <string name="be_label_time">Time</string>
     <string name="be_label_currency">Currency</string>
     <string name="be_label_tags">Tags</string>
+    <string name="setting_group_recording">Bookkeeping</string>
+    <string name="setting_group_recognition">Recognition</string>
+    <string name="setting_group_app">App</string>
 </resources>

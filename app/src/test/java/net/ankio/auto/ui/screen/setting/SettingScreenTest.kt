@@ -49,6 +49,13 @@ class SettingScreenTest {
         assertTrue(vm.showActivate)
     }
 
+    /** 设计稿分组：每组至少一项，且组内顺序与枚举一致 */
+    @Test fun entriesAreGrouped() {
+        SettingGroup.entries.forEach { g -> assertTrue(g.name, SettingEntry.entries.any { it.group == g }) }
+        val order = SettingGroup.entries.flatMap { g -> SettingEntry.entries.filter { it.group == g } }
+        assertEquals(SettingEntry.entries.toList(), order)
+    }
+
     /** 规则更新计划为普通分组行：与设置项左右对齐、高度相近，不再使用大面积主色块 */
     @Test fun proRowMatchesSettingRows() {
         val vm = SettingViewModel(FakeActivation())

@@ -1145,4 +1145,7 @@
     <string name="be_label_time">时间</string>
     <string name="be_label_currency">币种</string>
     <string name="be_label_tags">标签</string>
+    <string name="setting_group_recording">记账</string>
+    <string name="setting_group_recognition">识别</string>
+    <string name="setting_group_app">应用</string>
 </resources>

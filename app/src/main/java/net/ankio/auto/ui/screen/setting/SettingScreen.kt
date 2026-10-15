@@ -41,8 +41,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Box
 import net.ankio.auto.R
 import net.ankio.auto.ui.screen.common.ResIcon
+import net.ankio.auto.ui.screen.common.PageHeader
+import net.ankio.auto.ui.screen.common.SectionLabel
 import net.ankio.auto.ui.screen.common.positionOf
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.compat.ThemeCard
@@ -57,16 +60,23 @@ import net.ankio.theme.compat.ThemeTopAppBar
 import net.ankio.theme.settings.ThemeSettingClick
 import net.ankio.theme.sheet.ThemeBottomSheet
 
+/** 设置首页分组（设计稿：记账 / 识别 / 应用） */
+enum class SettingGroup(val title: Int) {
+    Recording(R.string.setting_group_recording),
+    Recognition(R.string.setting_group_recognition),
+    App(R.string.setting_group_app),
+}
+
 /** 设置首页的分类入口 */
-enum class SettingEntry(val icon: Int, val title: Int, val desc: Int) {
-    Recognition(R.drawable.setting2_icon_rule, R.string.setting_title_recognition, R.string.setting_desc_recognition),
-    Recording(R.drawable.ic_receipt_long, R.string.setting_title_recording, R.string.setting_desc_recording),
-    Interaction(R.drawable.ic_notifications, R.string.setting_title_interaction, R.string.setting_desc_interaction),
-    AiAssistant(R.drawable.ic_ai, R.string.setting_title_ai_assistant, R.string.setting_desc_ai_assistant),
-    DataManagement(R.drawable.setting2_icon_backup, R.string.setting_title_data_management, R.string.setting_desc_data_management),
-    Appearance(R.drawable.setting2_icon_theme, R.string.setting_title_appearance, R.string.setting_desc_appearance),
-    System(R.drawable.setting2_icon_update, R.string.setting_title_system, R.string.setting_desc_system),
-    About(R.drawable.ic_info, R.string.setting_title_about, R.string.setting_desc_about),
+enum class SettingEntry(val icon: Int, val title: Int, val desc: Int, val group: SettingGroup) {
+    Recording(R.drawable.ic_receipt_long, R.string.setting_title_recording, R.string.setting_desc_recording, SettingGroup.Recording),
+    Interaction(R.drawable.ic_notifications, R.string.setting_title_interaction, R.string.setting_desc_interaction, SettingGroup.Recording),
+    Recognition(R.drawable.setting2_icon_rule, R.string.setting_title_recognition, R.string.setting_desc_recognition, SettingGroup.Recognition),
+    AiAssistant(R.drawable.ic_ai, R.string.setting_title_ai_assistant, R.string.setting_desc_ai_assistant, SettingGroup.Recognition),
+    Appearance(R.drawable.setting2_icon_theme, R.string.setting_title_appearance, R.string.setting_desc_appearance, SettingGroup.App),
+    DataManagement(R.drawable.setting2_icon_backup, R.string.setting_title_data_management, R.string.setting_desc_data_management, SettingGroup.App),
+    System(R.drawable.setting2_icon_update, R.string.setting_title_system, R.string.setting_desc_system, SettingGroup.App),
+    About(R.drawable.ic_info, R.string.setting_title_about, R.string.setting_desc_about, SettingGroup.App),
 }
 
 /** 设置首页分组之间的间距 */
@@ -85,11 +95,11 @@ fun SettingScreen(viewModel: SettingViewModel, onPurchase: () -> Unit, onOpen: (
     val colors = AnkioTheme.colorScheme
     val text = AnkioTheme.textStyles
     Column(Modifier.fillMaxSize()) {
-        ThemeTopAppBar(title = stringResource(R.string.title_setting), actions = {
+        PageHeader(stringResource(R.string.title_setting)) {
             ThemeIconButton(onClick = onPurchase, modifier = Modifier.testTag(SettingTags.PURCHASE)) {
-                ThemeIcon(R.drawable.shopping_cart, stringResource(R.string.item_purchase), tint = colors.onSurface)
+                ThemeIcon(R.drawable.shopping_cart, stringResource(R.string.item_purchase), tint = AnkioTheme.design.colors.muted)
             }
-        })
+        }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
             val a = viewModel.activation
             // 规则更新计划：与下方设置项一致的分组行（独立一组），图标用主色点缀，不再使用大面积色块
@@ -101,17 +111,20 @@ fun SettingScreen(viewModel: SettingViewModel, onPurchase: () -> Unit, onOpen: (
                 position = SettingCardPosition.Single,
                 modifier = Modifier.testTag(SettingTags.PRO),
             )
-            Spacer(Modifier.height(SETTING_GROUP_GAP))
-            val entries = SettingEntry.entries
-            entries.forEachIndexed { i, e ->
-                ThemeSettingClick(
-                    title = stringResource(e.title),
-                    summary = stringResource(e.desc),
-                    onClick = { onOpen(e) },
-                    startAction = { ResIcon(e.icon) },
-                    position = positionOf(i, entries.size),
-                    modifier = Modifier.testTag(SettingTags.entry(e)),
-                )
+            SettingGroup.entries.forEach { g ->
+                Spacer(Modifier.height(SETTING_GROUP_GAP))
+                Box(Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)) { SectionLabel(stringResource(g.title)) }
+                val entries = SettingEntry.entries.filter { it.group == g }
+                entries.forEachIndexed { i, e ->
+                    ThemeSettingClick(
+                        title = stringResource(e.title),
+                        summary = stringResource(e.desc),
+                        onClick = { onOpen(e) },
+                        startAction = { ResIcon(e.icon) },
+                        position = positionOf(i, entries.size),
+                        modifier = Modifier.testTag(SettingTags.entry(e)),
+                    )
+                }
             }
         }
     }

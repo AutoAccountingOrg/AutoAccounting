@@ -133,7 +133,8 @@ fun <T> PagedLazyColumn(
 @Composable
 fun ListPage(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit = {}, body: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        BackTopBar(title, onBack, actions)
+        // 无返回键（底部导航一级页）使用设计稿大标题，子页使用返回顶栏
+        if (onBack == null) PageHeader(title) { actions() } else BackTopBar(title, onBack, actions)
         body()
     }
 }
