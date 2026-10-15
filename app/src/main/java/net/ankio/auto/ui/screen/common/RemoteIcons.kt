@@ -18,6 +18,7 @@ package net.ankio.auto.ui.screen.common
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,10 +51,13 @@ fun AssetIconByName(name: String, modifier: Modifier = Modifier.size(32.dp)) {
 @Composable
 fun UrlIcon(url: String?, fallback: Int, modifier: Modifier = Modifier.size(32.dp), tint: Color? = null, fallbackTint: Color? = null) {
     val p = painterResource(fallback)
-    val effective = tint ?: fallbackTint.takeIf { url.isNullOrBlank() }
+    // 未成功加载远程图（无 URL / 加载中 / 失败）时显示的是默认图，按 fallbackTint 着色
+    var loaded by androidx.compose.runtime.remember(url) { androidx.compose.runtime.mutableStateOf(false) }
+    val effective = tint ?: fallbackTint.takeIf { !loaded }
     AsyncImage(
         model = url?.ifBlank { null }, contentDescription = null, modifier = modifier,
         placeholder = p, error = p, fallback = p, colorFilter = effective?.let { ColorFilter.tint(it) },
+        onSuccess = { loaded = true }, onError = { loaded = false },
     )
 }
 
