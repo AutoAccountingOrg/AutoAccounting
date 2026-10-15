@@ -21,7 +21,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import net.ankio.auto.R
 import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.dialog.BillEditorDialog
 import net.ankio.auto.ui.dialog.BillMoreDialog
 import net.ankio.auto.ui.dialog.DateTimePickerDialog
@@ -32,7 +32,7 @@ import net.ankio.auto.utils.BillTool
 import net.ankio.auto.utils.PrefManager
 
 /** 账单列表（底部 Tab）—— nav_graph 宿主；编辑/合并账单/月份选择仍用旧弹窗 */
-class BillFragment : ComposeFragment() {
+class BillFragment : ComposePage() {
     private var vm: BillViewModel? = null
 
     override fun onResume() {
