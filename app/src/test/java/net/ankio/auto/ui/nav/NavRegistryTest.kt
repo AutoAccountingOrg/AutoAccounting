@@ -47,4 +47,15 @@ class NavRegistryTest {
             assertTrue(it.create() !== it.create())
         }
     }
+
+    /** 已迁移为纯 Compose 页面的目的地（不再经 AndroidFragment 承载） */
+    private val pages = listOf<Int>(
+        R.id.tagFragment,
+        // MIGRATED_PAGES
+    )
+
+    @Test
+    fun migratedDestinationsArePages() {
+        pages.forEach { assertTrue("$it", NavRegistry.destOf(it) is NavDest.Page) }
+    }
 }

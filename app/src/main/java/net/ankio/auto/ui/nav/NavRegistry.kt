@@ -53,7 +53,7 @@ object NavRegistry {
         R.id.assetFragment to NavDest.FragmentDest(AssetFragment::class.java),
         R.id.assetEditFragment to NavDest.FragmentDest(AssetEditFragment::class.java),
         R.id.assetMapFragment to NavDest.FragmentDest(AssetMapFragment::class.java),
-        R.id.tagFragment to NavDest.FragmentDest(TagFragment::class.java),
+        R.id.tagFragment to NavDest.Page(::TagFragment),
         R.id.tagEditFragment to NavDest.FragmentDest(TagEditFragment::class.java),
         R.id.dataFilterFragment to NavDest.FragmentDest(DataFilterFragment::class.java),
         R.id.appWhiteListFragment to NavDest.FragmentDest(AppWhiteListFragment::class.java),

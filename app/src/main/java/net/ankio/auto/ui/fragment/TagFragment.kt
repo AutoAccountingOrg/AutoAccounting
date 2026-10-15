@@ -20,9 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.tag.TagMessage
 import net.ankio.auto.ui.screen.tag.TagRepository
 import net.ankio.auto.ui.screen.tag.TagScreen
@@ -30,7 +29,7 @@ import net.ankio.auto.ui.screen.tag.TagViewModel
 import net.ankio.auto.ui.utils.ToastUtils
 
 /** 标签管理 —— nav_graph 宿主 */
-class TagFragment : ComposeFragment() {
+class TagFragment : ComposePage() {
     private var vm: TagViewModel? = null
 
     override fun onResume() {
