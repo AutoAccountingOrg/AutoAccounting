@@ -15,15 +15,12 @@
 
 package net.ankio.auto.ui.utils
 
-import android.widget.ImageView
 import androidx.core.content.ContextCompat
-import com.bumptech.glide.Glide
 import net.ankio.auto.ui.theme.DynamicColors as ThemeColor
 import net.ankio.auto.autoApp
 
 /**
- * 资源工具类，提供各种图标和图片的加载功能
- * 基于Glide实现，支持base64和网络图片
+ * 颜色资源扩展（图片加载已统一改用 Compose + Coil）
  */
 
 // ================================
@@ -37,32 +34,3 @@ import net.ankio.auto.autoApp
 fun Int.toThemeColor(): Int = ThemeColor.resolve(this)
 
 fun Int.resToColor(): Int = ContextCompat.getColor(autoApp, this)
-
-// ================================
-// 图片加载扩展函数
-// ================================
-
-/**
- * 给任意 ImageView 加载图片。
- *
- * @param src  图片源：可为 data:image;base64、http/https URL，或 null/空串
- * @param defaultResId 占位 & 错误图资源 id
- */
-fun ImageView.load(
-    src: String?,
-    defaultResId: Int? = null,
-) {
-
-    var glide = Glide.with(this)
-        .load(
-            when {
-                src.isNullOrBlank() -> defaultResId          // 空串直接用占位图
-                else -> src                   // 普通 URL
-            }
-        )
-        .error(defaultResId)
-    if (defaultResId != null) {
-        glide = glide.fallback(defaultResId)
-    }
-    glide.into(this)
-}

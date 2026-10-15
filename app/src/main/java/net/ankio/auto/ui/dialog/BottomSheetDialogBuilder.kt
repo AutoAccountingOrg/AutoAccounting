@@ -15,16 +15,11 @@
 package net.ankio.auto.ui.dialog
 
 import android.content.Context
-import android.view.View
-import android.view.ViewGroup
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.viewinterop.AndroidView
 import net.ankio.auto.ui.api.ComposeSheetDialog
 import net.ankio.auto.ui.screen.sheet.SheetBuilderContent
 import net.ankio.auto.ui.screen.sheet.SheetButton
@@ -39,7 +34,7 @@ typealias SheetListener = (dialog: BottomSheetDialogBuilder, which: Int) -> Unit
 open class BottomSheetDialogBuilder internal constructor(context: Context) : ComposeSheetDialog(context) {
     private var title by mutableStateOf<String?>(null)
     private val messages = mutableStateListOf<String>()
-    private val customViews = mutableStateListOf<View>()
+    private val customContent = mutableStateListOf<@Composable () -> Unit>()
     protected var positive by mutableStateOf<SheetButton?>(null)
     private var negative by mutableStateOf<SheetButton?>(null)
 
@@ -58,14 +53,12 @@ open class BottomSheetDialogBuilder internal constructor(context: Context) : Com
     open fun setNegativeButton(textId: Int, listener: SheetListener?): BottomSheetDialogBuilder =
         setNegativeButton(ctx.getString(textId), listener)
 
-    /** 兼容旧调用：以 AndroidView 嵌入任意 View */
-    open fun addCustomView(view: View): BottomSheetDialogBuilder = apply { customViews += view }
+    /** 在消息与按钮之间追加自定义 Compose 内容 */
+    open fun addContent(content: @Composable () -> Unit): BottomSheetDialogBuilder = apply { customContent += content }
 
     @Composable
     protected open fun Body() {
-        customViews.forEach { v ->
-            AndroidView(factory = { (v.parent as? ViewGroup)?.removeView(v); v }, modifier = Modifier.fillMaxWidth())
-        }
+        customContent.forEach { it() }
     }
 
     @Composable

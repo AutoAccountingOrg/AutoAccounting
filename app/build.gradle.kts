@@ -256,8 +256,6 @@ dependencies {
     implementation(libs.rikkaMaterial)
     implementation(libs.about)
 
-    implementation(libs.glide)
-
     // Miuix 已通过 libs.miuix (0.8.7) 引入，勿重复声明
     implementation(libs.bugly)
     implementation(libs.mmkv)

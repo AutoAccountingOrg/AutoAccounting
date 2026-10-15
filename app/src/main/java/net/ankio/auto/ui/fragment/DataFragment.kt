@@ -29,6 +29,7 @@ import com.google.gson.Gson
 import kotlinx.coroutines.launch
 import net.ankio.auto.BuildConfig
 import net.ankio.auto.R
+import net.ankio.auto.ui.screen.common.ImagePreview
 import net.ankio.auto.http.Pastebin
 import net.ankio.auto.http.api.AppDataAPI
 import net.ankio.auto.http.api.JsAPI
@@ -48,7 +49,6 @@ import net.ankio.auto.ui.screen.data.ruleBugIssue
 import net.ankio.auto.ui.screen.data.ruleHelpIssue
 import net.ankio.auto.ui.utils.LoadingUtils
 import net.ankio.auto.ui.utils.ToastUtils
-import net.ankio.auto.ui.utils.load
 import net.ankio.auto.utils.CustomTabsHelper
 import net.ankio.auto.utils.PrefManager
 import net.ankio.auto.utils.SystemUtils
@@ -108,16 +108,9 @@ class DataFragment : ComposePage(), DataActions {
     }
 
     override fun image(item: AppDataModel) {
-        val iv = com.google.android.material.imageview.ShapeableImageView(requireContext()).apply {
-            layoutParams = android.widget.FrameLayout.LayoutParams(-1, -2)
-            maxHeight = resources.getDimensionPixelSize(R.dimen.image_preview_max_height)
-            adjustViewBounds = true
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-        }
-        iv.load(item.image)
         BaseSheetDialog.create<BottomSheetDialogBuilder>(requireContext())
             .setTitle(getString(R.string.image_preview_title))
-            .addCustomView(iv)
+            .addContent { ImagePreview(item.image) }
             .setNegativeButton(getString(R.string.cancel_msg)) { _, _ -> }.show()
     }
 
