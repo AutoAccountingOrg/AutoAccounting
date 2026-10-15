@@ -14,6 +14,8 @@
  */
 package net.ankio.auto.ui.screen.loading
 
+import net.ankio.theme.loading.ThemeLoadingContent
+import net.ankio.theme.loading.ThemeLoadingTags
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,10 +37,32 @@ class LoadingScreenTest {
 
     @Test fun textHiddenWhenEmptyAndUpdatesLive() {
         var text by mutableStateOf<String?>(null)
-        compose.setContent { TestTheme { LoadingContent(text) } }
-        compose.onNodeWithTag(LoadingTags.ROOT).assertExists()
-        compose.onNodeWithTag(LoadingTags.TEXT).assertDoesNotExist()
+        compose.setContent { TestTheme { ThemeLoadingContent(text) } }
+        compose.onNodeWithTag(ThemeLoadingTags.ROOT).assertExists()
+        compose.onNodeWithTag(ThemeLoadingTags.TEXT).assertDoesNotExist()
         text = "Backing up"
-        compose.onNodeWithTag(LoadingTags.TEXT).assertTextEquals("Backing up")
+        compose.onNodeWithTag(ThemeLoadingTags.TEXT).assertTextEquals("Backing up")
+    }
+
+    private fun idle() = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+    @Test fun loadingUtilsShowsUpdatesClosesAndFollowsHost() {
+        net.ankio.theme.ThemeSettings.init(androidx.test.core.app.ApplicationProvider.getApplicationContext())
+        val controller = org.robolectric.Robolectric.buildActivity(androidx.activity.ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        val registry = activity.lifecycle as androidx.lifecycle.LifecycleRegistry
+        val before = registry.observerCount
+        val loading = net.ankio.auto.ui.utils.LoadingUtils(activity)
+        loading.show("Backing up"); idle()
+        org.junit.Assert.assertTrue(loading.isShowing)
+        loading.setText("Restoring"); idle()
+        loading.close(); idle()
+        org.junit.Assert.assertFalse(loading.isShowing)
+        org.junit.Assert.assertEquals(before, registry.observerCount)
+
+        loading.show(); idle()
+        org.junit.Assert.assertTrue(loading.isShowing)
+        controller.pause().stop().destroy(); idle()
+        org.junit.Assert.assertFalse(loading.isShowing)
     }
 }
