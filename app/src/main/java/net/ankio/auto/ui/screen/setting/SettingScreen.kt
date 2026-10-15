@@ -15,6 +15,8 @@
 
 package net.ankio.auto.ui.screen.setting
 
+import androidx.compose.foundation.layout.height
+import net.ankio.theme.settings.SettingCardPosition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,6 +68,9 @@ enum class SettingEntry(val icon: Int, val title: Int, val desc: Int) {
     About(R.drawable.ic_info, R.string.setting_title_about, R.string.setting_desc_about),
 }
 
+/** 设置首页分组之间的间距 */
+internal val SETTING_GROUP_GAP = 16.dp
+
 object SettingTags {
     const val PRO = "setting_pro"
     const val PURCHASE = "setting_purchase"
@@ -86,20 +91,16 @@ fun SettingScreen(viewModel: SettingViewModel, onPurchase: () -> Unit, onOpen: (
         })
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
             val a = viewModel.activation
-            ThemeCard(Modifier.fillMaxWidth().padding(16.dp)) {
-                Row(
-                    Modifier.fillMaxWidth().testTag(SettingTags.PRO).clickable(onClick = viewModel::openActivate)
-                        .background(if (a.activated) Color.Transparent else colors.primaryContainer).padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ThemeIcon(R.drawable.ic_verified, null, Modifier.size(32.dp), tint = colors.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        ThemeText(stringResource(R.string.pro_rule_update_plan), text.title3, colors.onSurface)
-                        ThemeText(stringResource(a.text, *a.args.toTypedArray()), text.body2, colors.onSurfaceVariant)
-                    }
-                }
-            }
+            // 规则更新计划：与下方设置项一致的分组行（独立一组），图标用主色点缀，不再使用大面积色块
+            ThemeSettingClick(
+                title = stringResource(R.string.pro_rule_update_plan),
+                summary = stringResource(a.text, *a.args.toTypedArray()),
+                onClick = viewModel::openActivate,
+                startAction = { ThemeIcon(R.drawable.ic_verified, null, Modifier.size(24.dp), tint = colors.primary) },
+                position = SettingCardPosition.Single,
+                modifier = Modifier.testTag(SettingTags.PRO),
+            )
+            Spacer(Modifier.height(SETTING_GROUP_GAP))
             val entries = SettingEntry.entries
             entries.forEachIndexed { i, e ->
                 ThemeSettingClick(

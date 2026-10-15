@@ -16,6 +16,8 @@
 package net.ankio.auto.ui.screen.setting
 
 import android.app.Application
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.height
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -45,5 +47,18 @@ class SettingScreenTest {
         assertEquals(listOf(SettingEntry.Appearance, SettingEntry.About), opened)
         compose.onNodeWithTag(SettingTags.PRO).performScrollTo().performClick()
         assertTrue(vm.showActivate)
+    }
+
+    /** 规则更新计划为普通分组行：与设置项左右对齐、高度相近，不再使用大面积主色块 */
+    @Test fun proRowMatchesSettingRows() {
+        val vm = SettingViewModel(FakeActivation())
+        compose.setContent { TestTheme { SettingScreen(vm, {}, {}) } }
+        val pro = compose.onNodeWithTag(SettingTags.PRO).getUnclippedBoundsInRoot()
+        val row = compose.onNodeWithTag(SettingTags.entry(SettingEntry.Recording)).getUnclippedBoundsInRoot()
+        assertEquals(row.left.value, pro.left.value, 0.5f)
+        assertEquals(row.right.value, pro.right.value, 0.5f)
+        assertTrue("pro=${pro.height} row=${row.height}", pro.height.value <= row.height.value * 1.5f)
+        val src = java.io.File("src/main/java/net/ankio/auto/ui/screen/setting/SettingScreen.kt").readText()
+        assertTrue(!src.contains("primaryContainer"))
     }
 }
