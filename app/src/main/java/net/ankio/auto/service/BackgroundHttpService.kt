@@ -7,9 +7,7 @@ import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.service.api.ICoreService
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.utils.PrefManager
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.hooks.auto.AutoHooker
-import net.ankio.auto.xposed.hooks.common.JsEngine
+import org.ezbook.server.engine.JsNativeLoader
 import org.ezbook.server.Server
 
 class BackgroundHttpService : ICoreService() {
@@ -26,13 +24,10 @@ class BackgroundHttpService : ICoreService() {
                 return
             }
 
-            Logger.d("Initializing Xposed hooks for OCR mode or LSPatch mode")
-            AppRuntime.manifest = AutoHooker()
-            AppRuntime.modulePath = coreService.packageManager
+            Logger.d("Starting local server in app process (OCR or LSPatch mode)")
+            val apkPath = coreService.packageManager
                 .getApplicationInfo(BuildConfig.APPLICATION_ID, 0)
                 .sourceDir
-            AppRuntime.classLoader = coreService.classLoader
-            AppRuntime.application = autoApp
 
             Server.packageName = BuildConfig.APPLICATION_ID
             Server.versionName = BuildConfig.VERSION_NAME
@@ -42,7 +37,7 @@ class BackgroundHttpService : ICoreService() {
             /**
              * js引擎
              */
-            JsEngine.init()
+            JsNativeLoader.load(apkPath) { msg, tr -> if (tr == null) Logger.d(msg) else Logger.e(msg, tr) }
             /**
              * 启动自动记账服务
              */

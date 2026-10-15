@@ -21,7 +21,7 @@ import net.ankio.auto.xposed.core.hook.Hooker
 class ActiveHooker : PartHooker() {
 
     override fun hook() {
-        val xposedModule = Hooker.loader("net.ankio.auto.xposed.XposedModule")
+        val xposedModule = Hooker.loader("net.ankio.auto.http.ModuleProbe")
         Hooker.replaceReturn(
             xposedModule,
             "active",

@@ -46,8 +46,4 @@ object XposedModule {
             BluetoothHook()
         )
     }
-
-    fun active(): Boolean {
-        return false
-    }
 }

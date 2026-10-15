@@ -28,7 +28,7 @@ import net.ankio.auto.service.OcrService
 import net.ankio.auto.update.AppUpdateHelper
 import net.ankio.auto.update.RuleUpdateHelper
 import net.ankio.auto.utils.PrefManager
-import net.ankio.auto.xposed.XposedModule
+import net.ankio.auto.http.ModuleProbe
 import java.util.Locale
 
 class StatusCardViewModel : ViewModel() {
@@ -46,7 +46,7 @@ class StatusCardViewModel : ViewModel() {
         isActive.value = when (PrefManager.workMode) {
             WorkMode.Ocr -> OcrService.serverStarted
             WorkMode.LSPatch -> CoreService.isRunning(context)
-            WorkMode.Xposed -> XposedModule.active()
+            WorkMode.Xposed -> ModuleProbe.active()
         }
         versionName.value = BuildConfig.VERSION_NAME
         workMode.value = PrefManager.workMode

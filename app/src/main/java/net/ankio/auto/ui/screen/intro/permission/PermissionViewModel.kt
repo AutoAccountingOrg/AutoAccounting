@@ -51,7 +51,7 @@ import net.ankio.auto.service.SmsReceiver
 import net.ankio.auto.service.ocr.OcrTools
 import net.ankio.auto.utils.SystemUtils
 import net.ankio.auto.ui.utils.ToastUtils
-import net.ankio.auto.xposed.XposedModule
+import net.ankio.auto.http.ModuleProbe
 
 /** 权限卡片三种状态 */
 enum class PermState { GRANTED, MISSING_REQUIRED, MISSING_OPTIONAL }
@@ -162,7 +162,7 @@ class PermissionViewModel : ViewModel() {
                 smsState.value = SmsReceiver.hasPermission()
                 notificationState.value = NotificationService.hasPermission()
             } else {
-                xposedState.value = XposedModule.active()
+                xposedState.value = ModuleProbe.active()
                 xposedRebootState.value = withContext(Dispatchers.IO) { LocalNetwork.isReachable() }
             }
             networkState.value = ContextCompat.checkSelfPermission(

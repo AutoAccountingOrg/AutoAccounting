@@ -24,4 +24,10 @@ class ThemeOnlyUiTest {
         val bad = offenders(Regex("""com\.google\.android\.material\.bottomsheet"""))
         assertTrue("sheets must use net.ankio.theme.sheet: $bad", bad.isEmpty())
     }
+
+    @Test
+    fun appCodeDoesNotImportXposed() {
+        val bad = offenders(Regex("""^import net\.ankio\.auto\.xposed\.""")).filterNot { it.startsWith("net/ankio/auto/xposed/") }
+        assertTrue("app must not depend on xposed code: $bad", bad.isEmpty())
+    }
 }

@@ -33,7 +33,7 @@ import net.ankio.auto.update.UpdateModel
 import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.utils.PrefManager
 import net.ankio.auto.utils.Throttle
-import net.ankio.auto.xposed.XposedModule
+import net.ankio.auto.http.ModuleProbe
 import java.util.Locale
 
 /**
@@ -108,7 +108,7 @@ class HomeActivityVm : ViewModel() {
         val isActive = when (PrefManager.workMode) {
             WorkMode.Ocr -> OcrService.serverStarted
             WorkMode.LSPatch -> CoreService.isRunning(context)
-            WorkMode.Xposed -> XposedModule.active()
+            WorkMode.Xposed -> ModuleProbe.active()
         }
         val channelValue = PrefManager.appChannel.lowercase(Locale.getDefault())
         statusData.value = StatusData(

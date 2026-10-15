@@ -15,36 +15,15 @@
 
 package net.ankio.auto.xposed.hooks.common
 
-import android.os.Build
+import org.ezbook.server.engine.JsNativeLoader
 import net.ankio.auto.xposed.core.logger.XposedLogger
 import net.ankio.auto.xposed.core.utils.AppRuntime
 
 
 object JsEngine {
-    private fun initSoDir() {
-        val framework = when {
-            Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a") -> "arm64"
-            Build.SUPPORTED_64_BIT_ABIS.contains("x86_64") -> "x86_64"
-            Build.SUPPORTED_32_BIT_ABIS.contains("armeabi-v7a") -> "arm"
-            Build.SUPPORTED_32_BIT_ABIS.contains("x86") -> "x86"
-            else -> "unsupported"
-        }
-
-        if (framework == "unsupported") {
-            XposedLogger.d("JsEngine: unsupported arch, ABIs=${Build.SUPPORTED_64_BIT_ABIS.toList() + Build.SUPPORTED_32_BIT_ABIS.toList()}")
-            return
-        }
-
-        AppRuntime.moduleSoPath =
-            AppRuntime.modulePath.replace("/base.apk", "") + "/lib/$framework/"
-
-        XposedLogger.d("JsEngine: so path=$framework")
-    }
-
     fun init() {
-        initSoDir()
-
-        AppRuntime.load("mimalloc")
-        AppRuntime.load("quickjs-android")
+        AppRuntime.moduleSoPath = JsNativeLoader.load(AppRuntime.modulePath) { msg, tr ->
+            if (tr == null) XposedLogger.d(msg) else XposedLogger.e(msg, tr)
+        } ?: return
     }
 }

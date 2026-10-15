@@ -29,7 +29,7 @@ import net.ankio.auto.autoApp
 import net.ankio.auto.constant.WorkMode
 import net.ankio.auto.http.api.SettingAPI
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.xposed.XposedModule
+import net.ankio.auto.http.ModuleScope
 import org.ezbook.server.constant.DefaultData
 import org.ezbook.server.constant.Setting
 
@@ -774,11 +774,7 @@ object PrefManager {
 
             // 当切换到 Xposed / LSPatch 模式时，自动从白名单中移除已 Hook 的应用，避免重复监听
             if (value == WorkMode.Xposed || value == WorkMode.LSPatch) {
-                val hookedPkgs = runCatching {
-                    XposedModule.get().map { it.packageName }
-                        .filter { pkg -> pkg.isNotBlank() && pkg != "android" && pkg != BuildConfig.APPLICATION_ID }
-                        .toSet()
-                }.getOrElse { emptySet() }
+                val hookedPkgs = ModuleScope.HOOKED_APPS
 
                 if (hookedPkgs.isNotEmpty()) {
                     val current = appWhiteList
