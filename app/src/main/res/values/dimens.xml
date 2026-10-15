@@ -15,31 +15,8 @@
 
 <resources>
     <dimen name="padding">16dp</dimen>
-    <dimen name="half_padding">8dp</dimen>
-    <dimen name="noPadding">0dp</dimen>
-    <dimen name="cardPadding">32dp</dimen>
-    <dimen name="cardPadding2">24dp</dimen>
-    <dimen name="mini_padding">4dp</dimen>
-    <dimen name="one_padding">8dp</dimen>
-    <dimen name="float_padding">10dp</dimen>
-    <dimen name="switch_width">48dp</dimen>
-    <dimen name="border_side">15dp</dimen>
-    <dimen name="padding_side">30dp</dimen>
-    <dimen name="image_size">38dp</dimen>
-    <dimen name="image_size_small_min">18dp</dimen>
-    <dimen name="image_size_small">28dp</dimen>
-    <dimen name="image_size_large">48dp</dimen>
-    <dimen name="image_size_large_max_2">88dp</dimen>
     <dimen name="image_preview_max_height">480dp</dimen>
     <dimen name="radius">24dp</dimen>
     <dimen name="radius_small">10dp</dimen>
     <dimen name="icon_size">30dp</dimen>
-    <dimen name="float_icon_size">25dp</dimen>
-    <dimen name="font_size_normal">12sp</dimen>
-    <dimen name="icon_text_spacing">8dp</dimen>
-    <dimen name="btn_height">80dp</dimen>
-    <dimen name="btn_height_small">60dp</dimen>
-    <dimen name="screen_horizontal_margin">16dp</dimen>
-    <dimen name="screen_vertical_margin">16dp</dimen>
-    <dimen name="max_content_width">1200dp</dimen>
 </resources>

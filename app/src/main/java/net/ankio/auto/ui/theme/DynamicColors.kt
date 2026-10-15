@@ -64,51 +64,29 @@ object DynamicColors {
     val Primary get() = resolve(AppCompatR.attr.colorPrimary)
     val OnPrimary get() = resolve(MaterialR.attr.colorOnPrimary)
     val PrimaryContainer get() = resolve(MaterialR.attr.colorPrimaryContainer)
-    val OnPrimaryContainer get() = resolve(MaterialR.attr.colorOnPrimaryContainer)
 
     val Secondary get() = resolve(MaterialR.attr.colorSecondary)
     val OnSecondary get() = resolve(MaterialR.attr.colorOnSecondary)
-    val SecondaryContainer get() = resolve(MaterialR.attr.colorSecondaryContainer)
-    val OnSecondaryContainer get() = resolve(MaterialR.attr.colorOnSecondaryContainer)
 
     val Tertiary get() = resolve(MaterialR.attr.colorTertiary)
-    val OnTertiary get() = resolve(MaterialR.attr.colorOnTertiary)
     val TertiaryContainer get() = resolve(MaterialR.attr.colorTertiaryContainer)
-    val OnTertiaryContainer get() = resolve(MaterialR.attr.colorOnTertiaryContainer)
 
     val Error get() = resolve(AppCompatR.attr.colorError)
-    val OnError get() = resolve(MaterialR.attr.colorOnError)
-    val ErrorContainer get() = resolve(MaterialR.attr.colorErrorContainer)
-    val OnErrorContainer get() = resolve(MaterialR.attr.colorOnErrorContainer)
 
     val Surface get() = resolve(MaterialR.attr.colorSurface)
     val OnSurface get() = resolve(MaterialR.attr.colorOnSurface)
     val SurfaceVariant get() = resolve(MaterialR.attr.colorSurfaceVariant)
     val OnSurfaceVariant get() = resolve(MaterialR.attr.colorOnSurfaceVariant)
-    val SurfaceInverse get() = resolve(MaterialR.attr.colorSurfaceInverse)
-    val OnSurfaceInverse get() = resolve(MaterialR.attr.colorOnSurfaceInverse)
 
-    val SurfaceDim get() = resolve(MaterialR.attr.colorSurfaceDim)
-    val SurfaceBright get() = resolve(MaterialR.attr.colorSurfaceBright)
     val SurfaceContainerLowest get() = resolve(MaterialR.attr.colorSurfaceContainerLowest)
     val SurfaceContainerLow get() = resolve(MaterialR.attr.colorSurfaceContainerLow)
     val SurfaceContainer get() = resolve(MaterialR.attr.colorSurfaceContainer)
-    val SurfaceContainerHigh get() = resolve(MaterialR.attr.colorSurfaceContainerHigh)
-    val SurfaceContainerHighest get() = resolve(MaterialR.attr.colorSurfaceContainerHighest)
 
-    val Background get() = resolve(MaterialR.attr.backgroundColor)
-    val OnBackground get() = resolve(MaterialR.attr.colorOnBackground)
 
     val Outline get() = resolve(MaterialR.attr.colorOutline)
-    val OutlineVariant get() = resolve(MaterialR.attr.colorOutlineVariant)
 
-    val SurfaceColor1 get() = SurfaceColors.SURFACE_1.getColor(themedApp())
-    val SurfaceColor2 get() = SurfaceColors.SURFACE_2.getColor(themedApp())
     val SurfaceColor3 get() = SurfaceColors.SURFACE_3.getColor(themedApp())
-    val SurfaceColor4 get() = SurfaceColors.SURFACE_4.getColor(themedApp())
-    val SurfaceColor5 get() = SurfaceColors.SURFACE_5.getColor(themedApp())
 
-    val PrimaryInverse get() = resolve(MaterialR.attr.colorPrimaryInverse)
 }
 
 fun Int.toHex(): String {
