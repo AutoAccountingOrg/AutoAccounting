@@ -28,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.R
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.intro.ai.AiSettingsForm
 import net.ankio.auto.ui.screen.intro.ai.AiViewModel
 import net.ankio.theme.AnkioTheme
@@ -40,7 +40,7 @@ import net.ankio.theme.compat.ThemeTopAppBar
  * AI 配置页 —— 复用引导页的 [AiSettingsForm] / [AiViewModel]。
  * 与旧版一致：仅在测试连接成功后写入配置。
  */
-class AiConfigFragment : ComposeFragment() {
+class AiConfigFragment : ComposePage() {
     @Composable
     override fun Content() {
         val vm = viewModel<AiViewModel>()
