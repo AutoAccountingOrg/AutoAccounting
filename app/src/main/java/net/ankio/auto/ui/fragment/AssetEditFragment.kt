@@ -20,7 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import net.ankio.auto.http.api.AssetsAPI
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.assetedit.AssetEditEvent
 import net.ankio.auto.ui.screen.assetedit.AssetEditRepository
 import net.ankio.auto.ui.screen.assetedit.AssetEditScreen
@@ -32,7 +32,7 @@ import net.ankio.auto.utils.PrefManager
 import org.ezbook.server.db.model.AssetsModel
 
 /** 资产编辑 —— nav_graph 宿主 */
-class AssetEditFragment : ComposeFragment() {
+class AssetEditFragment : ComposePage() {
     @Composable
     override fun Content() {
         val id = arguments?.getLong("assetId", 0L) ?: 0L
