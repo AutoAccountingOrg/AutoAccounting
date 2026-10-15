@@ -14,15 +14,6 @@
   -->
 
 <resources>
-    <declare-styleable name="IconView">
-        <attr name="iconSrc" format="reference" />
-        <attr name="iconTintEnabled" format="boolean" />
-        <attr name="text" format="string" />
-        <attr name="textColor" format="color" />
-        <attr name="textSize" format="dimension" />
-        <attr name="maxLines" format="integer" />
-        <attr name="iconSpacing" format="dimension" />
-    </declare-styleable>
 
     <!-- 分类图标 + 右下角 more 组件属性 -->
 

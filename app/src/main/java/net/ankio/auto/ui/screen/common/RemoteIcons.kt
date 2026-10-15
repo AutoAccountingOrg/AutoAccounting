@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -29,12 +31,12 @@ import net.ankio.auto.http.api.CategoryAPI
 
 /** 按名称异步解析分类图标（与旧 ImageView.setCategoryIcon(name) 等价） */
 @Composable
-fun CategoryIconByName(name: String, modifier: Modifier = Modifier.size(32.dp), bookId: String = "", type: String = "") {
+fun CategoryIconByName(name: String, modifier: Modifier = Modifier.size(32.dp), bookId: String = "", type: String = "", tint: Color? = null) {
     val icon by produceState<String?>(null, name, bookId, type) {
         val cate = if (name.contains("-")) name.split("-")[1].trim() else name
-        value = runCatching { CategoryAPI.getByName(cate, bookId, type)?.icon }.getOrNull()
+        value = if (cate.isEmpty()) null else runCatching { CategoryAPI.getByName(cate, bookId, type)?.icon }.getOrNull()
     }
-    UrlIcon(icon, R.drawable.default_cate, modifier)
+    UrlIcon(icon, R.drawable.default_cate, modifier, tint)
 }
 
 @Composable
@@ -46,7 +48,10 @@ fun AssetIconByName(name: String, modifier: Modifier = Modifier.size(32.dp)) {
 }
 
 @Composable
-fun UrlIcon(url: String?, fallback: Int, modifier: Modifier = Modifier.size(32.dp)) {
+fun UrlIcon(url: String?, fallback: Int, modifier: Modifier = Modifier.size(32.dp), tint: Color? = null) {
     val p = painterResource(fallback)
-    AsyncImage(model = url?.ifBlank { null }, contentDescription = null, modifier = modifier, placeholder = p, error = p, fallback = p)
+    AsyncImage(
+        model = url?.ifBlank { null }, contentDescription = null, modifier = modifier,
+        placeholder = p, error = p, fallback = p, colorFilter = tint?.let { ColorFilter.tint(it) },
+    )
 }
