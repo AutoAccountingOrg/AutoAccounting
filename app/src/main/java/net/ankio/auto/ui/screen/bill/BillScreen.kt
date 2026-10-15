@@ -15,6 +15,7 @@
 
 package net.ankio.auto.ui.screen.bill
 
+import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -92,7 +93,10 @@ fun BillScreen(
             )
             FilterDropdown(states.first { it.second == vm.state }.first, states, { _, v -> vm.selectState(v) })
         }
-        if (vm.loaded && vm.groups.isEmpty()) EmptyHint()
+        if (vm.loaded && vm.groups.isEmpty()) EmptyHint(
+            title = stringResource(R.string.empty_bill_title), hint = stringResource(R.string.empty_bill_hint),
+            icon = androidx.compose.material.icons.Icons.Outlined.ReceiptLong,
+        )
         else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             vm.groups.forEach { g ->

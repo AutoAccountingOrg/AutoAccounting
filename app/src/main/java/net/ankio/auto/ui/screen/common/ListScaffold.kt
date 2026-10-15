@@ -15,6 +15,7 @@
 
 package net.ankio.auto.ui.screen.common
 
+import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,13 +66,15 @@ fun BackTopBar(title: String, onBack: (() -> Unit)?, actions: @Composable () -> 
 }
 
 @Composable
-fun EmptyHint(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        ThemeText(
-            stringResource(R.string.empty_text), AnkioTheme.textStyles.body2, AnkioTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag(ListTags.EMPTY),
-        )
-    }
+fun EmptyHint(
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    hint: String? = null,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = androidx.compose.material.icons.Icons.Outlined.Inbox,
+    compact: Boolean = false,
+) {
+    // 统一委托给 EmptyState（保留 ListTags.EMPTY 标签）
+    EmptyState(title ?: stringResource(R.string.empty_title_default), modifier, icon = icon, hint = hint, compact = compact)
 }
 
 @Composable
@@ -89,10 +92,11 @@ fun SearchField(value: String, onChange: (String) -> Unit) {
 fun <T> PagedLazyColumn(
     list: PagedList<T>,
     modifier: Modifier = Modifier,
+    empty: (@Composable () -> Unit)? = null,
     content: LazyListScope.(List<T>) -> Unit,
 ) {
     if (list.loaded && list.items.isEmpty()) {
-        EmptyHint(modifier)
+        if (empty != null) empty() else EmptyHint(modifier)
         return
     }
     val state = rememberLazyListState()

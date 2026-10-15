@@ -14,6 +14,8 @@
  */
 package net.ankio.auto.ui.screen.billmore
 
+import net.ankio.auto.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -54,7 +56,8 @@ fun BillMoreList(state: BillMoreState, prefs: BillRowPrefs, onEdit: (BillInfoMod
     when {
         state.loading -> ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         // 空态限制高度：EmptyHint 默认 fillMaxSize，在底部弹窗中会撑满整屏
-        state.bills.isEmpty() -> EmptyHint(Modifier.testTag(BILL_MORE_EMPTY).fillMaxWidth().heightIn(max = 160.dp))
+        state.bills.isEmpty() -> EmptyHint(Modifier.testTag(BILL_MORE_EMPTY).fillMaxWidth().heightIn(max = 160.dp),
+            title = stringResource(R.string.empty_bill_more_title), compact = true)
         else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(state.bills, key = { it.id }) { b ->
                 BillRow(b, onClick = { onEdit(b) }, onLongClick = { onUngroup(b) }, onMore = null, prefs = prefs.copy(showMore = false))

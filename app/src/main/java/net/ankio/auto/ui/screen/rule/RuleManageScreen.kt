@@ -15,6 +15,8 @@
 
 package net.ankio.auto.ui.screen.rule
 
+import androidx.compose.material.icons.automirrored.outlined.Rule
+import net.ankio.auto.ui.screen.common.EmptyHint
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -123,7 +125,10 @@ private fun DataRulesTab(vm: DataRulesViewModel, onEdit: (RuleModel) -> Unit) {
         FilterDropdown(creatorLabels[creators.indexOf(vm.creator).coerceAtLeast(0)], creators.mapIndexed { i, v -> creatorLabels[i] to v }, { _, v -> vm.filterCreator(v) })
     }
     @Suppress("UNUSED_VARIABLE") val v = vm.version
-    PagedLazyColumn(vm.list) { rows ->
+    PagedLazyColumn(vm.list, empty = {
+        EmptyHint(title = stringResource(R.string.empty_rule_title), hint = stringResource(R.string.empty_rule_hint),
+            icon = androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Rule)
+    }) { rows ->
         items(rows, key = { it.id }) { r ->
             val system = r.creator == "system"
             ThemeCard(Modifier.fillMaxWidth()) {
@@ -204,7 +209,10 @@ private fun CategoryRulesTab(vm: CategoryRulesViewModel, onEdit: (CategoryRuleMo
             } else Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
                 TagChip(stringResource(R.string.batch_delete), Modifier.testTag(RuleTags.BATCH), onClick = vm::enterSelection)
             }
-            PagedLazyColumn(vm.list) { rows ->
+            PagedLazyColumn(vm.list, empty = {
+                EmptyHint(title = stringResource(R.string.empty_rule_title), hint = stringResource(R.string.empty_rule_hint),
+                    icon = androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Rule)
+            }) { rows ->
                 itemsIndexed(rows, key = { _, r -> r.id }) { i, r ->
                     val spec = CategoryRuleSpec.parse(r.element)
                     ThemeCard(Modifier.fillMaxWidth().testTag(RuleTags.catRow(r.id))) {

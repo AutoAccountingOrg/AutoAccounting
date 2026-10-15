@@ -1118,4 +1118,10 @@
     <string name="data_status_matched">已识别</string>
     <string name="data_status_unmatched">未识别</string>
     <string name="data_view_raw">原文</string>
+    <string name="empty_title_default">暂无数据</string>
+    <string name="empty_rule_title">暂无规则</string>
+    <string name="empty_rule_hint">可在「数据」页从一条数据创建规则，或更新云端规则</string>
+    <string name="empty_bill_title">暂无账单</string>
+    <string name="empty_bill_hint">识别到的账单会显示在这里</string>
+    <string name="empty_bill_more_title">没有合并的子账单</string>
 </resources>

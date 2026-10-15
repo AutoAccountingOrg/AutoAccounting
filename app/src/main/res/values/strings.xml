@@ -1155,4 +1155,10 @@
     <string name="data_status_matched">Matched</string>
     <string name="data_status_unmatched">Unmatched</string>
     <string name="data_view_raw">Raw</string>
+    <string name="empty_title_default">Nothing here</string>
+    <string name="empty_rule_title">No rules</string>
+    <string name="empty_rule_hint">Create a rule from an item on the Data page, or update cloud rules</string>
+    <string name="empty_bill_title">No bills yet</string>
+    <string name="empty_bill_hint">Recognized bills will show up here</string>
+    <string name="empty_bill_more_title">No merged bills</string>
 </resources>
