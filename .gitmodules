@@ -2,11 +2,11 @@
 	path = shell
 	url = https://github.com/AnkioTomas/shell.git
 	branch = main
-[submodule "dex"]
-	path = dex
-	url = https://github.com/AnkioTomas/dex.git
-	branch = main
 [submodule "theme"]
 	path = theme
 	url = https://github.com/AnkioTomas/theme.git
+	branch = main
+[submodule "XposedLib"]
+	path = XposedLib
+	url = https://github.com/AnkioTomas/XposedLib.git
 	branch = main

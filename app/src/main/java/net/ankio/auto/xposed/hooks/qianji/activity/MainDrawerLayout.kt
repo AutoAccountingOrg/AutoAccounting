@@ -16,7 +16,7 @@
 package net.ankio.auto.xposed.hooks.qianji.activity
 
 import net.ankio.auto.xposed.core.api.HookerClazz
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 
 class MainDrawerLayout {
     companion object : HookerClazz() {

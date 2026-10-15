@@ -58,7 +58,7 @@ import net.ankio.auto.xposed.hooks.qianji.models.UserModel
 import net.ankio.auto.xposed.hooks.qianji.sync.SyncClazz
 import net.ankio.auto.xposed.hooks.qianji.utils.BroadcastUtils
 import net.ankio.auto.xposed.hooks.qianji.utils.TimeRecordUtils
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 
 class QianjiHooker : HookerManifest() {
     override val packageName: String

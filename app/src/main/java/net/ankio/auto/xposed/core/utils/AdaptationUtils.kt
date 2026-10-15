@@ -23,9 +23,9 @@ import net.ankio.auto.xposed.core.logger.XposedLogger
 import net.ankio.auto.xposed.core.utils.DataUtils.get
 import net.ankio.auto.xposed.core.utils.DataUtils.set
 import net.ankio.auto.xposed.core.utils.MessageUtils.toast
-import net.ankio.dex.Dex
-import net.ankio.dex.model.Clazz
-import net.ankio.dex.result.ClazzResult
+import net.ankio.xposed.lib.dex.Dex
+import net.ankio.xposed.lib.dex.model.Clazz
+import net.ankio.xposed.lib.dex.result.ClazzResult
 import org.ezbook.server.tools.runCatchingExceptCancel
 
 /**

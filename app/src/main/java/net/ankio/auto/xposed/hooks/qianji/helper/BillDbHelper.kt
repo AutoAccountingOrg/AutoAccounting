@@ -18,8 +18,8 @@ package net.ankio.auto.xposed.hooks.qianji.helper
 import de.robv.android.xposed.XposedHelpers
 import net.ankio.auto.xposed.core.api.HookerClazz
 import net.ankio.auto.xposed.hooks.qianji.models.QjBillModel
-import net.ankio.dex.model.Clazz
-import net.ankio.dex.model.ClazzMethod
+import net.ankio.xposed.lib.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.ClazzMethod
 
 class BillDbHelper(private val obj: Any) {
     companion object : HookerClazz() {

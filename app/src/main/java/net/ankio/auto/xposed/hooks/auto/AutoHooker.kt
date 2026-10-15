@@ -22,7 +22,7 @@ import net.ankio.auto.xposed.core.api.HookerManifest
 import net.ankio.auto.xposed.core.api.PartHooker
 import net.ankio.auto.xposed.hooks.auto.hooks.ActiveHooker
 import net.ankio.auto.xposed.hooks.common.CommonHooker
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 
 
 class AutoHooker : HookerManifest() {

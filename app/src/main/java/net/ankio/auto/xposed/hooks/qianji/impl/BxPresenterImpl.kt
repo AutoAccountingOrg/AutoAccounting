@@ -50,7 +50,7 @@ import net.ankio.auto.xposed.core.logger.XposedLogger
 object BxPresenterImpl : HookerClazz() {
     private const val CLAZZ = "com.mutangtech.qianji.bill.baoxiao.BxPresenterImpl"
     private val baoXiaoImpl by lazy { clazz() }
-    override var rule = net.ankio.dex.model.Clazz(name = this::class.java.name, nameRule = CLAZZ)
+    override var rule = net.ankio.xposed.lib.dex.model.Clazz(name = this::class.java.name, nameRule = CLAZZ)
 
 
     /**

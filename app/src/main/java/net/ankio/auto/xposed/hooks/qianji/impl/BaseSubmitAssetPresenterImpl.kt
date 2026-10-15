@@ -19,7 +19,7 @@ import de.robv.android.xposed.XposedHelpers
 import net.ankio.auto.xposed.core.api.HookerClazz
 import net.ankio.auto.xposed.hooks.qianji.models.QjAssetAccountModel
 import net.ankio.auto.xposed.hooks.qianji.models.QjBookModel
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 import org.ezbook.server.db.model.BookNameModel
 import org.json.JSONObject
 

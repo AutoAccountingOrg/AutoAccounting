@@ -19,7 +19,7 @@ import net.ankio.auto.BuildConfig
 import net.ankio.auto.xposed.core.api.HookerManifest
 import net.ankio.auto.xposed.core.api.PartHooker
 import net.ankio.auto.xposed.hooks.common.CommonHooker
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 
 class BluetoothHook() : HookerManifest() {
     override val packageName: String = "com.android.bluetooth"

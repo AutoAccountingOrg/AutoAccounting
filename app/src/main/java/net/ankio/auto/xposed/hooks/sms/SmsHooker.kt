@@ -20,7 +20,7 @@ import net.ankio.auto.xposed.core.api.HookerManifest
 import net.ankio.auto.xposed.core.api.PartHooker
 import net.ankio.auto.xposed.hooks.common.CommonHooker
 import net.ankio.auto.xposed.hooks.sms.hooks.SmsIntentHooker
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 
 class SmsHooker : HookerManifest() {
     override val packageName: String

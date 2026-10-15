@@ -20,7 +20,7 @@ import net.ankio.auto.xposed.core.api.PartHooker
 import net.ankio.auto.xposed.hooks.alipay.hooks.MessageBoxHooker
 import net.ankio.auto.xposed.hooks.alipay.hooks.SecurityHooker
 import net.ankio.auto.xposed.hooks.alipay.hooks.WebViewHooker
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 
 class AliPayHooker : HookerManifest() {
     override val packageName: String

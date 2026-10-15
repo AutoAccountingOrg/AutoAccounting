@@ -16,7 +16,7 @@
 package net.ankio.auto.xposed.core.api
 
 import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 
 /**
  * 所有需要xposed调用的类都必须使用HookerClazz抽象出来

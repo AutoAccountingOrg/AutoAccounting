@@ -23,9 +23,9 @@ import kotlinx.coroutines.withContext
 import net.ankio.auto.xposed.core.api.HookerClazz
 import net.ankio.auto.xposed.hooks.qianji.helper.BillDbHelper
 import net.ankio.auto.xposed.hooks.qianji.models.QjBillModel
-import net.ankio.dex.model.Clazz
-import net.ankio.dex.model.ClazzField
-import net.ankio.dex.model.ClazzMethod
+import net.ankio.xposed.lib.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.ClazzField
+import net.ankio.xposed.lib.dex.model.ClazzMethod
 
 /**
  * 同步调度器类的规则定义，用于在宿主中定位同步相关实现。

@@ -37,7 +37,7 @@ import kotlin.coroutines.suspendCoroutine
 object RefundPresenterImpl : HookerClazz() {
     private const val CLAZZ = "com.mutangtech.qianji.bill.refund.RefundPresenterImpl"
     private val refundImpl by lazy { clazz() }
-    override var rule = net.ankio.dex.model.Clazz(name = this::class.java.name, nameRule = CLAZZ)
+    override var rule = net.ankio.xposed.lib.dex.model.Clazz(name = this::class.java.name, nameRule = CLAZZ)
 
     /**
      * 执行退款。

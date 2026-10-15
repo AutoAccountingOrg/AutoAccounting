@@ -18,7 +18,7 @@ package net.ankio.auto.xposed.hooks.android
 import net.ankio.auto.xposed.core.api.HookerManifest
 import net.ankio.auto.xposed.core.api.PartHooker
 import net.ankio.auto.xposed.hooks.android.hooks.NotificationHooker
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 
 class AndroidHooker : HookerManifest() {
     override val packageName: String

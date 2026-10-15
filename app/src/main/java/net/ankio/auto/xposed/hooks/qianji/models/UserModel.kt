@@ -17,8 +17,8 @@ package net.ankio.auto.xposed.hooks.qianji.models
 
 import de.robv.android.xposed.XposedHelpers
 import net.ankio.auto.xposed.core.api.HookerClazz
-import net.ankio.dex.model.Clazz
-import net.ankio.dex.model.ClazzMethod
+import net.ankio.xposed.lib.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.ClazzMethod
 
 class UserModel {
 

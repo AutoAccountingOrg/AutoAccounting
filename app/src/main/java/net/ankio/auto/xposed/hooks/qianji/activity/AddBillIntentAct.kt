@@ -19,9 +19,9 @@ import android.content.Intent
 import de.robv.android.xposed.XposedHelpers
 import net.ankio.auto.xposed.core.api.HookerClazz
 import net.ankio.auto.xposed.hooks.qianji.models.AutoTaskLogModel
-import net.ankio.dex.model.Clazz
-import net.ankio.dex.model.ClazzField
-import net.ankio.dex.model.ClazzMethod
+import net.ankio.xposed.lib.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.ClazzField
+import net.ankio.xposed.lib.dex.model.ClazzMethod
 
 class AddBillIntentAct(private val obj: Any) {
     companion object : HookerClazz() {

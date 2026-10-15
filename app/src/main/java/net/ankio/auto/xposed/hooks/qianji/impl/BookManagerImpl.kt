@@ -29,9 +29,9 @@ import net.ankio.auto.http.api.BookNameAPI
 import net.ankio.auto.http.api.SettingAPI
 import net.ankio.auto.xposed.core.logger.XposedLogger
 import org.ezbook.server.db.model.BookNameModel
-import net.ankio.dex.model.Clazz
-import net.ankio.dex.model.ClazzMethod
-import net.ankio.dex.model.ClazzField
+import net.ankio.xposed.lib.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.ClazzMethod
+import net.ankio.xposed.lib.dex.model.ClazzField
 
 /**
  * 钱迹账本管理适配器（Hook 端）。

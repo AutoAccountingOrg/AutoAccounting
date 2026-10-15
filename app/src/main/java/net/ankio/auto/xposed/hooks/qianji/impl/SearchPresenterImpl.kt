@@ -46,7 +46,7 @@ import net.ankio.auto.xposed.core.logger.XposedLogger
 object SearchPresenterImpl : HookerClazz() {
     private const val CLAZZ = "com.mutangtech.qianji.bill.search.SearchPresenterImpl"
     private val searchImpl by lazy { clazz() }
-    override var rule = net.ankio.dex.model.Clazz(name = this::class.java.name, nameRule = CLAZZ)
+    override var rule = net.ankio.xposed.lib.dex.model.Clazz(name = this::class.java.name, nameRule = CLAZZ)
 
     /**
      * 获取最近10天的账单列表

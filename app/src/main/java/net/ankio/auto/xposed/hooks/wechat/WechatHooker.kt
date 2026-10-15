@@ -30,7 +30,7 @@ import net.ankio.auto.xposed.hooks.wechat.hooks.WebViewHooker
 import net.ankio.auto.xposed.hooks.wechat.models.LuckMoneyModel
 import net.ankio.auto.xposed.hooks.wechat.models.RemittanceModel
 import net.ankio.auto.xposed.hooks.wechat.models.WechatUserModel
-import net.ankio.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.Clazz
 import org.ezbook.server.constant.DefaultData
 import java.io.File
 

@@ -237,7 +237,7 @@ dependencies {
     implementation(libs.okhttp)
 
     // Dex工具
-    implementation(project(":dex"))
+    implementation(project(":xposedlib"))
 
     // xml2json
     implementation(libs.xmltojson)

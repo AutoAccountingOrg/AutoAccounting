@@ -21,8 +21,8 @@ import android.view.View
 import de.robv.android.xposed.XposedHelpers
 import net.ankio.auto.xposed.core.api.HookerClazz
 import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.dex.model.Clazz
-import net.ankio.dex.model.ClazzMethod
+import net.ankio.xposed.lib.dex.model.Clazz
+import net.ankio.xposed.lib.dex.model.ClazzMethod
 import java.lang.reflect.Proxy
 
 /**
