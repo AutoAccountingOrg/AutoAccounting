@@ -21,20 +21,20 @@ import net.ankio.auto.R
 
 /** 关于页条目的动作类型 */
 sealed interface AboutAction {
-    data class Url(@StringRes val url: Int, val marksHelpRead: Boolean = false) : AboutAction
-    data class Mail(@StringRes val uri: Int) : AboutAction
-    data class Copy(@StringRes val text: Int) : AboutAction
+    data class Url(@param:StringRes val url: Int, val marksHelpRead: Boolean = false) : AboutAction
+    data class Mail(@param:StringRes val uri: Int) : AboutAction
+    data class Copy(@param:StringRes val text: Int) : AboutAction
 }
 
 data class AboutEntry(
     val key: String,
-    @DrawableRes val icon: Int,
-    @StringRes val title: Int,
-    @StringRes val summary: Int,
+    @param:DrawableRes val icon: Int,
+    @param:StringRes val title: Int,
+    @param:StringRes val summary: Int,
     val action: AboutAction,
 )
 
-data class AboutSection(@StringRes val title: Int, val entries: List<AboutEntry>)
+data class AboutSection(@param:StringRes val title: Int, val entries: List<AboutEntry>)
 
 /** 平台副作用，便于测试替换 */
 interface AboutEffects {

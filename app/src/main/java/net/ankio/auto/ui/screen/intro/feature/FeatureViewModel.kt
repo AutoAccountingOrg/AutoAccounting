@@ -19,9 +19,9 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AttachMoney
-import androidx.compose.material.icons.filled.Label
+import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.LocalOffer
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Money
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,8 +36,8 @@ import net.ankio.auto.utils.PrefManager
 data class FeatureItem(
     val feature: BookFeatures,
     val iconVector: ImageVector,
-    @StringRes val titleRes: Int,
-    @StringRes val descRes: Int,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val descRes: Int,
     val getter: () -> Boolean,
     val setter: (Boolean) -> Unit
 )
@@ -62,7 +62,7 @@ class FeatureViewModel : ViewModel() {
             { PrefManager.featureAssetManage = it }),
         FeatureItem(
             BookFeatures.MULTI_BOOK,
-            Icons.Filled.MenuBook,
+            Icons.AutoMirrored.Filled.MenuBook,
             R.string.feature_multi_book,
             R.string.feature_multi_book_desc,
             { PrefManager.featureMultiBook },
@@ -97,7 +97,7 @@ class FeatureViewModel : ViewModel() {
             { PrefManager.featureMultiCurrency = it }),
         FeatureItem(
             BookFeatures.TAG,
-            Icons.Filled.Label,
+            Icons.AutoMirrored.Filled.Label,
             R.string.feature_tag,
             R.string.feature_tag_desc,
             { PrefManager.featureTag },

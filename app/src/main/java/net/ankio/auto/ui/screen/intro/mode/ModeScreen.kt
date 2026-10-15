@@ -66,8 +66,8 @@ import net.ankio.theme.ThemePreviewParameterProvider
 private data class ModeItem(
     val mode: WorkMode,
     val iconVector: ImageVector,
-    @StringRes val titleRes: Int,
-    @StringRes val descRes: Int
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val descRes: Int
 )
 
 /** 三种工作模式，顺序与原版 XML 一致 */

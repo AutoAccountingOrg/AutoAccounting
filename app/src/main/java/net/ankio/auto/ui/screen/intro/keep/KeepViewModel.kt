@@ -38,8 +38,8 @@ import net.ankio.auto.ui.utils.ToastUtils
 /** 保活项数据：图标、标题、描述、点击回调 */
 data class KeepItem(
     val iconVector: ImageVector,
-    @StringRes val titleRes: Int,
-    @StringRes val descRes: Int,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val descRes: Int,
     val onClick: () -> Unit
 )
 

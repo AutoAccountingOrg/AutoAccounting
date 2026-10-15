@@ -21,18 +21,9 @@
     <!-- 背景用淡色版本 -->
     <color name="danger_bg">#1AE52544</color>  <!-- 10% 透明度的红色 -->
     <color name="success_bg">#1A189D4C</color> <!-- 10% 透明度的绿色 -->
-    <!-- 成功 -->
     <color name="log_info">#007BFF</color> <!-- 信息 -->
     <color name="log_warning">#FFC107</color> <!-- 警告 -->
     <color name="log_error">#DC3545</color> <!-- 错误 -->
     <color name="log_debug">#6C757D</color> <!-- 调试 -->
-
-<!-- 48 % 黑：整张卡半透明暗化 -->
-<!-- 50 % 黑：待同步条 -->
-<!-- 收入/支出标签 -->
-
-<!-- 亮蓝 -->
-<!-- 红 -->
-<!-- 70% 黑 -->
 
 </resources>

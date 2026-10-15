@@ -60,8 +60,8 @@ enum class PermState { GRANTED, MISSING_REQUIRED, MISSING_OPTIONAL }
 data class PermItem(
     val state: MutableState<Boolean>,
     val iconVector: ImageVector,
-    @StringRes val titleRes: Int,
-    @StringRes val descRes: Int,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val descRes: Int,
     val isRequired: Boolean = true
 )
 

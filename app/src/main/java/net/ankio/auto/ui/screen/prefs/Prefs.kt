@@ -40,7 +40,7 @@ class SwitchPref(
     override val key: String,
     override val icon: Int,
     override val title: Int,
-    @StringRes val summary: Int?,
+    @param:StringRes val summary: Int?,
     val get: () -> Boolean,
     val set: (Boolean) -> Unit,
     override val enabled: () -> Boolean = { true },
@@ -90,7 +90,7 @@ class TextPref(
     val placeholder: String = "",
 ) : Pref
 
-class PrefSection(@StringRes val title: Int, val items: List<Pref>)
+class PrefSection(@param:StringRes val title: Int, val items: List<Pref>)
 
 /** 设置页状态：[version] 每次写入后自增，驱动摘要/可用性重算 */
 class PrefsController(val sections: List<PrefSection>) {

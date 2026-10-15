@@ -15,9 +15,9 @@
 
 package net.ankio.auto.ui.page
 
+import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.core.os.bundleOf
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -48,7 +48,7 @@ class AiSummaryPage : ComposePage() {
             }
         })
         AiSummaryScreen(vm, onBack = ::navigateUp, onOpen = { id ->
-            appNav().navigate(R.id.analysisDetailPage, bundleOf("task_id" to id))
+            appNav().navigate(R.id.analysisDetailPage, Bundle().apply { putLong("task_id", id) })
         })
     }
 }
