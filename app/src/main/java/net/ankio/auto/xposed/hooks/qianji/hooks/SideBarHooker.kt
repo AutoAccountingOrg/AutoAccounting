@@ -18,6 +18,7 @@ package net.ankio.auto.xposed.hooks.qianji.hooks
 import android.app.Activity
 import android.content.Intent
 import android.view.LayoutInflater
+import android.widget.TextView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import net.ankio.auto.BuildConfig
 import net.ankio.auto.R
-import net.ankio.auto.databinding.MenuItemBinding
 import net.ankio.auto.http.LocalNetwork
 import net.ankio.auto.xposed.core.api.PartHooker
 import net.ankio.auto.xposed.core.hook.Hooker
@@ -104,18 +104,23 @@ class SideBarHooker : PartHooker() {
         val backgroundColor = colorUtils.getBackgroundColor(context)
 
         // 初始化菜单项布局
-        val itemMenuBinding = MenuItemBinding.inflate(LayoutInflater.from(context))
-        itemMenuBinding.root.setBackgroundColor(backgroundColor)
+        // 注入到钱迹的 View 体系中，只能用传统布局（无 Compose 宿主）
+        val menuItem = LayoutInflater.from(context).inflate(R.layout.menu_item, null)
+        menuItem.setBackgroundColor(backgroundColor)
 
         // 设置菜单项标题和版本号
-        itemMenuBinding.title.text = context.getString(R.string.app_name)
-        itemMenuBinding.title.setTextColor(mainColor)
-        itemMenuBinding.version.text = BuildConfig.VERSION_NAME
-        itemMenuBinding.version.setTextColor(subColor)
+        menuItem.findViewById<TextView>(R.id.title).apply {
+            text = context.getString(R.string.app_name)
+            setTextColor(mainColor)
+        }
+        menuItem.findViewById<TextView>(R.id.version).apply {
+            text = BuildConfig.VERSION_NAME
+            setTextColor(subColor)
+        }
 
 
         // 设置图标点击事件，打开自动记账
-        itemMenuBinding.root.setOnClickListener {
+        menuItem.setOnClickListener {
             context.startActivity(Intent().setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .setClassName(
                     BuildConfig.APPLICATION_ID,
@@ -127,17 +132,17 @@ class SideBarHooker : PartHooker() {
 
 
         // 添加菜单项到侧边栏
-        linearLayout.addView(itemMenuBinding.root)
+        linearLayout.addView(menuItem)
 
         // 启动持续状态检查
         CoroutineUtils.withIO {
             while (true) {
-                if (!itemMenuBinding.root.isAttachedToWindow) break
+                if (!menuItem.isAttachedToWindow) break
                 val result = LocalNetwork.get<String>("/")
                 val background =
                     if (result.isSuccess) R.drawable.status_running else R.drawable.status_stopped
                 withContext(Dispatchers.Main) {
-                    itemMenuBinding.serviceStatus.setBackgroundResource(background)
+                    menuItem.findViewById<android.view.View>(R.id.serviceStatus).setBackgroundResource(background)
                 }
                 delay(1000) // 延迟1秒
             }
