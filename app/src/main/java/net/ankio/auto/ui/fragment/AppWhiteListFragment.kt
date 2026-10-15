@@ -19,13 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.whitelist.AppWhiteListScreen
 import net.ankio.auto.ui.screen.whitelist.AppWhiteListViewModel
 import net.ankio.auto.ui.screen.whitelist.WhiteListRepository
 
 /** 监听应用白名单 —— nav_graph 宿主 */
-class AppWhiteListFragment : ComposeFragment() {
+class AppWhiteListFragment : ComposePage() {
     @Composable
     override fun Content() {
         val app = requireContext().applicationContext
