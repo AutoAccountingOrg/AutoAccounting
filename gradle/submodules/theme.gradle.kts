@@ -1,3 +1,8 @@
+/*
+ * theme 子模块（AnkioTomas/theme 的 lib 模块）在宿主工程中的构建脚本。
+ * 子模块自身使用 AGP 9 / 独立 version catalog，宿主仍是 AGP 8，
+ * 因此这里用宿主的 libs 重新声明构建配置，源码直接取自子模块 theme/lib。
+ */
 plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.kotlinAndroid)
@@ -10,7 +15,7 @@ android {
 
     defaultConfig {
         minSdk = 29
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles("consumer-rules.pro")
     }
 
     compileOptions {
@@ -30,12 +35,17 @@ android {
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.material3)
-    implementation("androidx.compose.material:material-icons-extended")
+    api(platform(libs.androidx.compose.bom))
+    api(libs.androidx.compose.material3)
+    api("androidx.compose.material:material-icons-extended")
+    api(libs.miuix)
+    api("androidx.navigation:navigation-compose:2.9.0")
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation(libs.miuix)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.service)
     implementation(libs.material)
     implementation(libs.core.ktx)
+    implementation(libs.androidx.appcompat)
 }
