@@ -20,12 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import net.ankio.auto.R
 import net.ankio.auto.http.api.CategoryRuleAPI
 import net.ankio.auto.http.api.RuleManageAPI
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.rule.CategoryRulesViewModel
 import net.ankio.auto.ui.screen.rule.DataRulesViewModel
 import net.ankio.auto.ui.screen.rule.RuleManageScreen
@@ -36,7 +35,7 @@ import org.ezbook.server.db.model.CategoryRuleModel
 import org.ezbook.server.db.model.RuleModel
 
 /** 规则管理（数据规则 / 分类规则两个标签）—— nav_graph 宿主 */
-class RuleManageFragment : ComposeFragment() {
+class RuleManageFragment : ComposePage() {
     private object Repo : RuleRepository {
         override suspend fun rules(app: String, type: String, creator: String, page: Int, limit: Int, search: String) =
             RuleManageAPI.list(app, type, creator, page, limit, search)
