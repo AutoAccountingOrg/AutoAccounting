@@ -59,7 +59,7 @@ fun RemarkFormatScreen(
             title = stringResource(R.string.setting_bill_remark),
             navigationIcon = {
                 ThemeIconButton(onClick = onBack) {
-                    ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = AnkioTheme.colorScheme.onSurface)
+                    ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.a11y_back), tint = AnkioTheme.colorScheme.onSurface)
                 }
             },
         )

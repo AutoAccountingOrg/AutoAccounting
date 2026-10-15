@@ -49,7 +49,7 @@ class AiConfigFragment : ComposeFragment() {
                 title = stringResource(R.string.setting_title_ai_config),
                 navigationIcon = {
                     ThemeIconButton(onClick = ::navigateUp) {
-                        ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = AnkioTheme.colorScheme.onSurface)
+                        ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.a11y_back), tint = AnkioTheme.colorScheme.onSurface)
                     }
                 },
             )

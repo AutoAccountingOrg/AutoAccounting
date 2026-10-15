@@ -18,6 +18,9 @@ package net.ankio.auto.ui.screen.assetmap
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performClick
 import net.ankio.auto.testing.MainDispatcherRule
 import net.ankio.auto.testing.TestTheme
@@ -50,5 +53,14 @@ class AssetMapScreenTest {
         vm.cancelDelete()
         compose.onNodeWithTag(AssetMapTags.REAPPLY).performClick()
         assertTrue(vm.confirmReapply)
+    }
+
+    @Test fun iconButtonsHaveA11yLabels() {
+        val vm = AssetMapViewModel(FakeAssetMapRepository(amap(1, "a"), amap(2, "b")))
+        compose.setContent { TestTheme { AssetMapScreen(vm, {}) {} } }
+        compose.onNodeWithContentDescription("Add").assertExists()
+        compose.onNodeWithContentDescription("Back").assertExists()
+        compose.onAllNodesWithContentDescription("Move up").assertCountEquals(2)
+        compose.onAllNodesWithContentDescription("Move down").assertCountEquals(2)
     }
 }

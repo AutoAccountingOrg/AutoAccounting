@@ -204,7 +204,7 @@ fun BillRow(
             }
             if (onMore != null && prefs.showMore) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 ThemeIconButton(onClick = onMore, modifier = Modifier.size(28.dp).testTag(BillRowTags.more(bill.id))) {
-                    ThemeIcon(Icons.Filled.MoreHoriz, null, tint = c.onSurfaceVariant)
+                    ThemeIcon(Icons.Filled.MoreHoriz, stringResource(R.string.a11y_more), tint = c.onSurfaceVariant)
                 }
             }
         }

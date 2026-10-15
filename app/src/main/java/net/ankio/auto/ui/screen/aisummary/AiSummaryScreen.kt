@@ -78,7 +78,7 @@ fun AiSummaryScreen(viewModel: AiSummaryViewModel, onBack: () -> Unit, onOpen: (
         Box(Modifier.align(Alignment.BottomEnd).padding(24.dp)) {
             PeriodMenuButton(0, 0, onSelected = { s, e, l -> viewModel.create(l, s, e) }) { open ->
                 ThemeFloatingActionButton(onClick = open, modifier = Modifier.testTag(AiSummaryTags.CREATE)) {
-                    ThemeIcon(Icons.Filled.Add, null, tint = colors.onPrimaryContainer)
+                    ThemeIcon(Icons.Filled.Add, stringResource(R.string.add), tint = colors.onPrimaryContainer)
                 }
             }
         }

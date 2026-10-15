@@ -82,7 +82,7 @@ fun TagScreen(viewModel: TagViewModel, onBack: () -> Unit, onEdit: (Long) -> Uni
         }
         ThemeFloatingActionButton(onClick = { onEdit(0) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp).testTag(TagTags.ADD)) {
-            ThemeIcon(Icons.Filled.Add, null, tint = colors.onPrimaryContainer)
+            ThemeIcon(Icons.Filled.Add, stringResource(R.string.add), tint = colors.onPrimaryContainer)
         }
     }
     viewModel.pendingDelete?.let {

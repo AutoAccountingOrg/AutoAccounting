@@ -95,7 +95,7 @@ fun BookScreen(viewModel: BookViewModel, onBack: () -> Unit, onEdit: (BookNameMo
         }
         ThemeFloatingActionButton(onClick = { onEdit(null) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp).testTag(BookTags.ADD)) {
-            ThemeIcon(Icons.Filled.Add, null, tint = colors.onPrimaryContainer)
+            ThemeIcon(Icons.Filled.Add, stringResource(R.string.add), tint = colors.onPrimaryContainer)
         }
     }
     viewModel.pendingDelete?.let { b ->

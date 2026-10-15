@@ -94,10 +94,10 @@ fun AssetScreen(vm: AssetViewModel, onBack: () -> Unit, showCurrency: Boolean = 
                                 }
                             }
                             ThemeIconButton(onClick = { vm.move(i, -1) }, enabled = canMove(vm.items, i, i - 1), modifier = Modifier.testTag(AssetTags.up(a.id))) {
-                                ThemeIcon(Icons.Filled.KeyboardArrowUp, null, tint = c.onSurfaceVariant)
+                                ThemeIcon(Icons.Filled.KeyboardArrowUp, stringResource(R.string.a11y_move_up), tint = c.onSurfaceVariant)
                             }
                             ThemeIconButton(onClick = { vm.move(i, 1) }, enabled = canMove(vm.items, i, i + 1), modifier = Modifier.testTag(AssetTags.down(a.id))) {
-                                ThemeIcon(Icons.Filled.KeyboardArrowDown, null, tint = c.onSurfaceVariant)
+                                ThemeIcon(Icons.Filled.KeyboardArrowDown, stringResource(R.string.a11y_move_down), tint = c.onSurfaceVariant)
                             }
                             ThemeIconButton(onClick = { vm.requestDelete(a) }, modifier = Modifier.testTag(AssetTags.delete(a.id))) {
                                 ThemeIcon(R.drawable.icon_delete, stringResource(R.string.delete), tint = c.error)
@@ -108,7 +108,7 @@ fun AssetScreen(vm: AssetViewModel, onBack: () -> Unit, showCurrency: Boolean = 
             }
         }
         ThemeFloatingActionButton(onClick = { onEdit(0) }, modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp).testTag(AssetTags.ADD)) {
-            ThemeIcon(Icons.Filled.Add, null, tint = c.onPrimaryContainer)
+            ThemeIcon(Icons.Filled.Add, stringResource(R.string.add), tint = c.onPrimaryContainer)
         }
     }
     vm.pendingDelete?.let {

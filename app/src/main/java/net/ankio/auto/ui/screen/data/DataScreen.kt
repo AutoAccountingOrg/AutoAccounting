@@ -94,7 +94,7 @@ fun DataScreen(
     val c = AnkioTheme.colorScheme
     ListPage(stringResource(R.string.title_data), onBack, actions = {
         ThemeIconButton(onClick = { if (vm.searching) vm.closeSearch() else vm.openSearch() }, modifier = Modifier.testTag(DataTags.SEARCH)) {
-            if (vm.searching) ThemeIcon(Icons.Filled.Close, null, tint = c.onSurface)
+            if (vm.searching) ThemeIcon(Icons.Filled.Close, stringResource(R.string.close), tint = c.onSurface)
             else ThemeIcon(R.drawable.menu_icon_search, stringResource(R.string.item_search), tint = c.onSurface)
         }
         ThemeIconButton(onClick = vm::requestClear, modifier = Modifier.testTag(DataTags.CLEAR)) {

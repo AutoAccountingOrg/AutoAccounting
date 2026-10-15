@@ -1146,4 +1146,8 @@
     <string name="success_doc_url" translatable="false">https://ez-book.org/</string>
     <string name="analysis_task_created">Analysis task created, processing in background...</string>
     <string name="analysis_task_create_failed">Failed to create task; a task for the same time range may already exist</string>
+    <string name="a11y_move_up">Move up</string>
+    <string name="a11y_move_down">Move down</string>
+    <string name="a11y_more">More</string>
+    <string name="a11y_back">Back</string>
 </resources>

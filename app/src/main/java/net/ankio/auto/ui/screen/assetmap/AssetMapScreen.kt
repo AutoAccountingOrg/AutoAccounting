@@ -90,10 +90,10 @@ fun AssetMapScreen(vm: AssetMapViewModel, onBack: () -> Unit, onEdit: (AssetsMap
                                     }
                                 }
                                 ThemeIconButton(onClick = { vm.move(i, -1) }, enabled = i > 0, modifier = Modifier.testTag(AssetMapTags.up(item.id))) {
-                                    ThemeIcon(Icons.Filled.KeyboardArrowUp, null, tint = colors.onSurfaceVariant)
+                                    ThemeIcon(Icons.Filled.KeyboardArrowUp, stringResource(R.string.a11y_move_up), tint = colors.onSurfaceVariant)
                                 }
                                 ThemeIconButton(onClick = { vm.move(i, 1) }, enabled = i < rows.lastIndex, modifier = Modifier.testTag(AssetMapTags.down(item.id))) {
-                                    ThemeIcon(Icons.Filled.KeyboardArrowDown, null, tint = colors.onSurfaceVariant)
+                                    ThemeIcon(Icons.Filled.KeyboardArrowDown, stringResource(R.string.a11y_move_down), tint = colors.onSurfaceVariant)
                                 }
                                 ThemeIconButton(onClick = { vm.requestDelete(item) }, modifier = Modifier.testTag(AssetMapTags.delete(item.id))) {
                                     ThemeIcon(R.drawable.icon_delete, stringResource(R.string.delete), tint = colors.error)
@@ -106,7 +106,7 @@ fun AssetMapScreen(vm: AssetMapViewModel, onBack: () -> Unit, onEdit: (AssetsMap
         }
         ThemeFloatingActionButton(onClick = { onEdit(null) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp).testTag(AssetMapTags.ADD)) {
-            ThemeIcon(Icons.Filled.Add, null, tint = colors.onPrimaryContainer)
+            ThemeIcon(Icons.Filled.Add, stringResource(R.string.add), tint = colors.onPrimaryContainer)
         }
     }
     vm.pendingDelete?.let {

@@ -95,7 +95,7 @@ fun RuleManageScreen(
     val c = AnkioTheme.colorScheme
     ListPage(stringResource(R.string.title_rule), onBack, actions = {
         if (tab == 0) ThemeIconButton(onClick = { if (data.searching) data.closeSearch() else data.openSearch() }, modifier = Modifier.testTag(RuleTags.SEARCH)) {
-            if (data.searching) ThemeIcon(Icons.Filled.Close, null, tint = c.onSurface)
+            if (data.searching) ThemeIcon(Icons.Filled.Close, stringResource(R.string.close), tint = c.onSurface)
             else ThemeIcon(R.drawable.menu_icon_search, stringResource(R.string.search_rules), tint = c.onSurface)
         }
     }) {
@@ -146,7 +146,7 @@ private fun DataRulesTab(vm: DataRulesViewModel, onEdit: (RuleModel) -> Unit) {
                         Spacer(Modifier.weight(1f))
                         if (!system) {
                             ThemeIconButton(onClick = { onEdit(r) }, modifier = Modifier.testTag(RuleTags.edit(r.id))) {
-                                ThemeIcon(R.drawable.icon_edit, null, tint = c.primary)
+                                ThemeIcon(R.drawable.icon_edit, stringResource(R.string.edit), tint = c.primary)
                             }
                             ThemeIconButton(onClick = { vm.requestDelete(r) }, modifier = Modifier.testTag(RuleTags.delete(r.id))) {
                                 ThemeIcon(R.drawable.icon_delete, stringResource(R.string.delete_rule), tint = c.error)
@@ -215,10 +215,10 @@ private fun CategoryRulesTab(vm: CategoryRulesViewModel, onEdit: (CategoryRuleMo
                                 CategoryRuleSummary(spec)
                             }
                             if (!vm.selecting) Column {
-                                ThemeIconButton(onClick = { onEdit(r) }, modifier = Modifier.testTag(RuleTags.catEdit(r.id))) { ThemeIcon(R.drawable.icon_edit, null, tint = c.primary) }
-                                ThemeIconButton(onClick = { vm.requestDelete(r) }, modifier = Modifier.testTag(RuleTags.catDelete(r.id))) { ThemeIcon(R.drawable.icon_delete, null, tint = c.error) }
-                                ThemeIconButton(onClick = { vm.move(i, i - 1) }, modifier = Modifier.testTag(RuleTags.catUp(r.id)), enabled = i > 0) { ThemeIcon(Icons.Filled.KeyboardArrowUp, null, tint = c.onSurface) }
-                                ThemeIconButton(onClick = { vm.move(i, i + 1) }, modifier = Modifier.testTag(RuleTags.catDown(r.id)), enabled = i < rows.lastIndex) { ThemeIcon(Icons.Filled.KeyboardArrowDown, null, tint = c.onSurface) }
+                                ThemeIconButton(onClick = { onEdit(r) }, modifier = Modifier.testTag(RuleTags.catEdit(r.id))) { ThemeIcon(R.drawable.icon_edit, stringResource(R.string.edit), tint = c.primary) }
+                                ThemeIconButton(onClick = { vm.requestDelete(r) }, modifier = Modifier.testTag(RuleTags.catDelete(r.id))) { ThemeIcon(R.drawable.icon_delete, stringResource(R.string.delete), tint = c.error) }
+                                ThemeIconButton(onClick = { vm.move(i, i - 1) }, modifier = Modifier.testTag(RuleTags.catUp(r.id)), enabled = i > 0) { ThemeIcon(Icons.Filled.KeyboardArrowUp, stringResource(R.string.a11y_move_up), tint = c.onSurface) }
+                                ThemeIconButton(onClick = { vm.move(i, i + 1) }, modifier = Modifier.testTag(RuleTags.catDown(r.id)), enabled = i < rows.lastIndex) { ThemeIcon(Icons.Filled.KeyboardArrowDown, stringResource(R.string.a11y_move_down), tint = c.onSurface) }
                             }
                         }
                     }

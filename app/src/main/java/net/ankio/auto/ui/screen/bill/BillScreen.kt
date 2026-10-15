@@ -66,7 +66,7 @@ fun BillScreen(
     val colors = AnkioTheme.colorScheme
     ListPage(stringResource(R.string.title_order), onBack, actions = {
         ThemeIconButton(onClick = { if (vm.searching) vm.closeSearch() else vm.openSearch() }, modifier = Modifier.testTag(BillTags.SEARCH)) {
-            if (vm.searching) ThemeIcon(Icons.Filled.Close, null, tint = colors.onSurface)
+            if (vm.searching) ThemeIcon(Icons.Filled.Close, stringResource(R.string.close), tint = colors.onSurface)
             else ThemeIcon(R.drawable.menu_icon_search, stringResource(R.string.item_search), tint = colors.onSurface)
         }
         ThemeIconButton(onClick = onSync, modifier = Modifier.testTag(BillTags.SYNC)) {

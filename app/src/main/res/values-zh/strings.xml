@@ -1109,4 +1109,8 @@
     <string name="success_view_doc">查看文档</string>
     <string name="analysis_task_created">分析任务创建成功，正在后台处理...</string>
     <string name="analysis_task_create_failed">创建任务失败，可能已存在相同时间范围的任务</string>
+    <string name="a11y_move_up">上移</string>
+    <string name="a11y_move_down">下移</string>
+    <string name="a11y_more">更多</string>
+    <string name="a11y_back">返回</string>
 </resources>

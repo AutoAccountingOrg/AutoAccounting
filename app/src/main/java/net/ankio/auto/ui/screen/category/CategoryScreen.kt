@@ -131,7 +131,7 @@ fun CategoryScreen(
             }
         }
         ThemeFloatingActionButton(onClick = { onEdit(vm.editTarget(null)) }, modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp).testTag(CategoryTags.ADD)) {
-            ThemeIcon(Icons.Filled.Add, null, tint = c.onPrimaryContainer)
+            ThemeIcon(Icons.Filled.Add, stringResource(R.string.add), tint = c.onPrimaryContainer)
         }
     }
     vm.pendingDelete?.let {

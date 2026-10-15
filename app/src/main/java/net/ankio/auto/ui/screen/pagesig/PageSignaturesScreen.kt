@@ -66,7 +66,7 @@ fun PageSignaturesScreen(viewModel: PageSignaturesViewModel, onBack: () -> Unit)
             title = stringResource(R.string.setting_page_signatures),
             navigationIcon = {
                 ThemeIconButton(onClick = onBack) {
-                    ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = colors.onSurface)
+                    ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.a11y_back), tint = colors.onSurface)
                 }
             },
         )

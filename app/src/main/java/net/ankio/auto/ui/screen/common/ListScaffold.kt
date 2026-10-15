@@ -57,7 +57,7 @@ fun BackTopBar(title: String, onBack: (() -> Unit)?, actions: @Composable () -> 
         title = title,
         navigationIcon = {
             if (onBack != null) ThemeIconButton(onClick = onBack) {
-                ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = AnkioTheme.colorScheme.onSurface)
+                ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.a11y_back), tint = AnkioTheme.colorScheme.onSurface)
             }
         },
         actions = { actions() },

@@ -101,7 +101,7 @@ fun BookCard(
                 ThemeText(packageName, text.body2, colors.onSurfaceVariant)
             }
             if (showSync) ThemeIconButton(onClick = onSync, modifier = Modifier.testTag(BookCardTags.SYNC)) {
-                ThemeIcon(Icons.Filled.Refresh, null, tint = colors.primary)
+                ThemeIcon(Icons.Filled.Refresh, stringResource(R.string.action_sync), tint = colors.primary)
             }
         }
         actions.chunked(4).forEach { row ->
