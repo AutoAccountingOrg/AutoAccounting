@@ -644,10 +644,10 @@
 
     <string name="settings_theme">Theme</string>
     <string name="settings_color_mode">Color Mode</string>
-    <string name="color_mode_system_miui">Follow System (MIUI)</string>
+    <string name="color_mode_system_miui">System (MIUI)</string>
     <string name="color_mode_light_miui">Light (MIUI)</string>
     <string name="color_mode_dark_miui">Dark (MIUI)</string>
-    <string name="color_mode_system_monet">Follow System (Monet)</string>
+    <string name="color_mode_system_monet">System (Monet)</string>
     <string name="color_mode_light_monet">Light (Monet)</string>
     <string name="color_mode_dark_monet">Dark (Monet)</string>
     <string name="color_mode_dark_amoled">Dark (AMOLED)</string>
