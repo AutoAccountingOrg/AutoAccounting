@@ -48,4 +48,6 @@ dependencies {
     implementation(libs.material)
     implementation(libs.core.ktx)
     implementation(libs.androidx.appcompat)
+
+    testImplementation(libs.junit)
 }

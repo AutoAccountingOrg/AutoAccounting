@@ -60,6 +60,10 @@ base {
 }
 
 android {
+    // 单元测试中 android.* 桩方法返回默认值
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
     namespace = "net.ankio.auto"
     compileSdk = 36
 
@@ -260,6 +264,8 @@ dependencies {
     implementation(libs.mmkv)
     implementation(libs.zip4j)
     implementation(libs.coil.compose)
+
+    testImplementation(libs.junit)
     implementation(kotlin("reflect"))
 
 

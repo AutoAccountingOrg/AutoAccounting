@@ -19,4 +19,6 @@ dependencies {
     implementation(libs.gson)
     // Coroutines for async testing
     implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.junit)
 }
