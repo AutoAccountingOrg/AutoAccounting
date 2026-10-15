@@ -220,8 +220,7 @@
     <fragment
         android:id="@+id/bookEditFragment"
         android:name="net.ankio.auto.ui.fragment.BookEditFragment"
-        android:label="@string/title_book_edit"
-        tools:layout="@layout/fragment_book_edit">
+        android:label="@string/title_book_edit">
 
         <argument
             android:name="bookId"
