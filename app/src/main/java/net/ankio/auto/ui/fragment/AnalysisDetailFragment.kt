@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 import net.ankio.auto.R
 import net.ankio.auto.http.api.AnalysisTaskAPI
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.analysis.AnalysisDetailScreen
 import net.ankio.auto.ui.screen.analysis.AnalysisDetailViewModel
 import net.ankio.auto.ui.screen.analysis.ReportBranding
@@ -52,15 +52,15 @@ import java.util.Date
 import java.util.Locale
 
 /** AI 分析详情 —— nav_graph 宿主；截图分享依赖 WebView，留在宿主 */
-class AnalysisDetailFragment : ComposeFragment() {
+class AnalysisDetailFragment : ComposePage() {
     private val taskId get() = arguments?.getLong("task_id", -1) ?: -1
     private var webView: WebView? = null
     private var vm: AnalysisDetailViewModel? = null
     private var exportLoading: LoadingUtils? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    init {
+        // 导出长图需在创建任何 WebView 前开启
         WebView.enableSlowWholeDocumentDraw()
-        super.onCreate(savedInstanceState)
     }
 
     @Composable
@@ -82,11 +82,11 @@ class AnalysisDetailFragment : ComposeFragment() {
         })
     }
 
-    override fun onDestroyView() { webView = null; super.onDestroyView() }
+    override fun onDestroy() { webView = null; exportLoading?.close(); exportLoading = null }
 
     private inner class ExportBridge {
         @JavascriptInterface fun onImageCaptured(dataUrl: String) {
-            view?.post {
+            post {
                 lifecycleScope.launch {
                     runCatching {
                         val bytes = Base64.decode(dataUrl.removePrefix("data:image/png;base64,"), Base64.DEFAULT)
@@ -99,7 +99,7 @@ class AnalysisDetailFragment : ComposeFragment() {
             }
         }
         @JavascriptInterface fun onCaptureFailed(msg: String) {
-            view?.post { failed(msg); exportLoading?.close(); exportLoading = null }
+            post { failed(msg); exportLoading?.close(); exportLoading = null }
         }
     }
 
