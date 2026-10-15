@@ -77,6 +77,11 @@ class NavRegistryTest {
         R.id.settingFragment,
         R.id.aboutPreferenceFragment,
         R.id.categoryFragment,
+        R.id.recordingPreferenceFragment,
+        R.id.interactionPreferenceFragment,
+        R.id.aiAssistantPreferenceFragment,
+        R.id.dataManagementPreferenceFragment,
+        R.id.systemPreferenceFragment,
         // MIGRATED_PAGES
     )
 

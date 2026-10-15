@@ -15,7 +15,6 @@
 
 package net.ankio.auto.ui.fragment.settings
 
-import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
 import net.ankio.auto.ui.api.PrefsFragment
 import net.ankio.auto.ui.screen.prefs.AiAssistantPrefs

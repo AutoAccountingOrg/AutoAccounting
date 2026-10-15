@@ -46,8 +46,8 @@ import java.time.ZoneId
 class DataManagementPreferenceFragment : PrefsFragment() {
     override val titleRes = R.string.setting_title_data_management
 
-    private lateinit var backupManager: BackupManager
-    private lateinit var restoreManager: RestoreManager
+    private val backupManager by lazy { BackupManager(requireContext()) }
+    private val restoreManager by lazy { RestoreManager(requireContext()) }
     private var isBackupTriggered = false
     private var exportTesting = false
 
@@ -70,12 +70,6 @@ class DataManagementPreferenceFragment : PrefsFragment() {
             isBackupTriggered = false
             launchUi { toast(backupManager.createLocalBackup(), R.string.backup_success) }
         }
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        backupManager = BackupManager(requireContext())
-        restoreManager = RestoreManager(requireContext())
     }
 
     private val effects = object : DataManagementPrefs.Effects {

@@ -21,7 +21,7 @@ import net.ankio.auto.ui.screen.prefs.PrefsController
 import net.ankio.auto.ui.screen.prefs.PrefsScreen
 
 /** 设置页宿主：子类只需提供标题与 [PrefsController]（替代 BasePreferenceFragment） */
-abstract class PrefsFragment : ComposeFragment() {
+abstract class PrefsFragment : ComposePage() {
 
     @get:StringRes
     protected abstract val titleRes: Int
@@ -31,7 +31,6 @@ abstract class PrefsFragment : ComposeFragment() {
     protected val controller: PrefsController by lazy { createController() }
 
     override fun onResume() {
-        super.onResume()
         controller.invalidate()
     }
 

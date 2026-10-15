@@ -64,7 +64,7 @@ abstract class ComposePage {
     fun requireContext(): Context = requireActivity()
     val resources: Resources get() = requireContext().resources
     fun getString(@StringRes id: Int): String = requireContext().getString(id)
-    fun getString(@StringRes id: Int, vararg args: Any): String = requireContext().getString(id, *args)
+    fun getString(@StringRes id: Int, vararg args: Any?): String = requireContext().getString(id, *args)
     fun startActivity(intent: Intent) = requireActivity().startActivity(intent)
 
     /** 页面（返回栈条目）的生命周期 */
