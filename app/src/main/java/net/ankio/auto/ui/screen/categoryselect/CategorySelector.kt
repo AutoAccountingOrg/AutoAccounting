@@ -44,6 +44,7 @@ import net.ankio.auto.R
 import net.ankio.auto.ui.screen.common.EmptyHint
 import net.ankio.auto.ui.screen.common.TagChip
 import net.ankio.auto.ui.screen.common.UrlIcon
+import net.ankio.auto.ui.screen.common.CategoryUrlIcon
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.compat.ThemeLinearProgressIndicator
 import net.ankio.theme.compat.ThemePrimaryButton
@@ -104,7 +105,7 @@ fun CategorySelector(state: CategorySelectorState, onConfirm: (CategoryModel?, C
                             .clickable { scope.launch { state.selectParent(p) } }.padding(6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        UrlIcon(p.icon, R.drawable.default_cate, Modifier.size(32.dp))
+                        CategoryUrlIcon(p.icon, Modifier.size(32.dp))
                         ThemeText(p.name.orEmpty(), t.footnote1, if (sel) c.onPrimaryContainer else c.onSurface)
                     }
                 }

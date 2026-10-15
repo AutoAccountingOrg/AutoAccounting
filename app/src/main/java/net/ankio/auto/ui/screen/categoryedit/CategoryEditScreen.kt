@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import net.ankio.auto.R
 import net.ankio.auto.ui.screen.common.ListPage
 import net.ankio.auto.ui.screen.common.UrlIcon
+import net.ankio.auto.ui.screen.common.CategoryUrlIcon
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.compat.ThemeCard
 import net.ankio.theme.compat.ThemePrimaryButton
@@ -63,7 +64,7 @@ fun CategoryEditScreen(vm: CategoryEditViewModel, onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ThemeCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    UrlIcon(vm.selected?.icon, R.drawable.default_cate, Modifier.size(48.dp))
+                    CategoryUrlIcon(vm.selected?.icon, Modifier.size(48.dp))
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         ThemeText(stringResource(R.string.book_info_label) + "：" + vm.args.bookName, text.body2, colors.onSurfaceVariant)
@@ -99,7 +100,7 @@ fun CategoryEditScreen(vm: CategoryEditViewModel, onBack: () -> Unit) {
                             .padding(6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        UrlIcon(icon.icon, R.drawable.default_cate, Modifier.size(32.dp))
+                        CategoryUrlIcon(icon.icon, Modifier.size(32.dp))
                         ThemeText(icon.name.orEmpty(), text.body2, colors.onSurface)
                     }
                 }

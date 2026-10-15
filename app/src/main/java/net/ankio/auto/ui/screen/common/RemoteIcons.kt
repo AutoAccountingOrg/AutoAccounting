@@ -36,7 +36,7 @@ fun CategoryIconByName(name: String, modifier: Modifier = Modifier.size(32.dp), 
         val cate = if (name.contains("-")) name.split("-")[1].trim() else name
         value = if (cate.isEmpty()) null else runCatching { CategoryAPI.getByName(cate, bookId, type)?.icon }.getOrNull()
     }
-    UrlIcon(icon, R.drawable.default_cate, modifier, tint)
+    CategoryUrlIcon(icon, modifier, tint)
 }
 
 @Composable
@@ -48,10 +48,16 @@ fun AssetIconByName(name: String, modifier: Modifier = Modifier.size(32.dp)) {
 }
 
 @Composable
-fun UrlIcon(url: String?, fallback: Int, modifier: Modifier = Modifier.size(32.dp), tint: Color? = null) {
+fun UrlIcon(url: String?, fallback: Int, modifier: Modifier = Modifier.size(32.dp), tint: Color? = null, fallbackTint: Color? = null) {
     val p = painterResource(fallback)
+    val effective = tint ?: fallbackTint.takeIf { url.isNullOrBlank() }
     AsyncImage(
         model = url?.ifBlank { null }, contentDescription = null, modifier = modifier,
-        placeholder = p, error = p, fallback = p, colorFilter = tint?.let { ColorFilter.tint(it) },
+        placeholder = p, error = p, fallback = p, colorFilter = effective?.let { ColorFilter.tint(it) },
     )
 }
+
+/** 分类图标：默认图标是白色字形，无 URL 时着色为 onSurfaceVariant，避免在浅色卡片上不可见 */
+@Composable
+fun CategoryUrlIcon(url: String?, modifier: Modifier = Modifier.size(32.dp), tint: Color? = null) =
+    UrlIcon(url, R.drawable.default_cate, modifier, tint, fallbackTint = net.ankio.theme.AnkioTheme.colorScheme.onSurfaceVariant)
