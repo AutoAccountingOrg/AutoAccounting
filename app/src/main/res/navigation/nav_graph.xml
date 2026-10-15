@@ -315,8 +315,7 @@
     <fragment
         android:id="@+id/tagEditFragment"
         android:name="net.ankio.auto.ui.fragment.TagEditFragment"
-        android:label="@string/title_tag_edit"
-        tools:layout="@layout/fragment_tag_edit">
+        android:label="@string/title_tag_edit">
 
         <argument
             android:name="tagId"
