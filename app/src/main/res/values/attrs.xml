@@ -51,11 +51,6 @@
         <attr name="ecv_expanded" format="boolean" />
         <attr name="ecv_switch" format="boolean" />
     </declare-styleable>
-    <declare-styleable name="IconTileView">
-        <attr name="tileIcon" format="reference" />
-        <attr name="tileLabel" format="string" />
-        <attr name="circleColor" format="color" />
-    </declare-styleable>
 
     <!-- 分类图标 + 右下角 more 组件属性 -->
     <declare-styleable name="CategoryIconMoreView">

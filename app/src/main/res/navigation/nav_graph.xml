@@ -23,8 +23,7 @@
 <fragment
         android:id="@+id/homeFragment"
         android:name="net.ankio.auto.ui.fragment.HomeFragment"
-        android:label="@string/title_home"
-        tools:layout="@layout/fragment_plugin_home">
+        android:label="@string/title_home">
 
 
         <action
