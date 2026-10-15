@@ -52,11 +52,11 @@ object ListTags {
 
 /** 带返回键的顶栏 */
 @Composable
-fun BackTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
+fun BackTopBar(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit = {}) {
     ThemeTopAppBar(
         title = title,
         navigationIcon = {
-            ThemeIconButton(onClick = onBack) {
+            if (onBack != null) ThemeIconButton(onClick = onBack) {
                 ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = AnkioTheme.colorScheme.onSurface)
             }
         },
@@ -112,7 +112,7 @@ fun <T> PagedLazyColumn(
 }
 
 @Composable
-fun ListPage(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}, body: @Composable () -> Unit) {
+fun ListPage(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit = {}, body: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         BackTopBar(title, onBack, actions)
         body()
