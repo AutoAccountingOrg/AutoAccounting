@@ -49,7 +49,7 @@ object NavRegistry {
         R.id.bookEditFragment to NavDest.FragmentDest(BookEditFragment::class.java),
         R.id.categoryFragment to NavDest.FragmentDest(CategoryFragment::class.java),
         R.id.categoryEditFragment to NavDest.Page(::CategoryEditFragment),
-        R.id.categoryMapFragment to NavDest.FragmentDest(CategoryMapFragment::class.java),
+        R.id.categoryMapFragment to NavDest.Page(::CategoryMapFragment),
         R.id.assetFragment to NavDest.Page(::AssetFragment),
         R.id.assetEditFragment to NavDest.Page(::AssetEditFragment),
         R.id.assetMapFragment to NavDest.Page(::AssetMapFragment),

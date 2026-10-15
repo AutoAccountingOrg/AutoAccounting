@@ -18,7 +18,7 @@ package net.ankio.auto.ui.fragment
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.dialog.BookSelectorDialog
 import net.ankio.auto.ui.dialog.CategorySelectorDialog
 import net.ankio.auto.ui.screen.categorymap.CategoryMapScreen
@@ -26,7 +26,7 @@ import net.ankio.auto.ui.screen.categorymap.CategoryMapViewModel
 import net.ankio.auto.utils.BillTool
 
 /** 分类映射 —— nav_graph 宿主；选择器暂沿用旧 View 弹窗 */
-class CategoryMapFragment : ComposeFragment() {
+class CategoryMapFragment : ComposePage() {
     @Composable
     override fun Content() {
         val vm = viewModel<CategoryMapViewModel>()
