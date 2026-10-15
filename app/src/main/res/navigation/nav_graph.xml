@@ -200,8 +200,7 @@
     <fragment
         android:id="@+id/aiConfigFragment"
         android:name="net.ankio.auto.ui.fragment.settings.AiConfigFragment"
-        android:label="@string/setting_title_ai_config"
-        tools:layout="@layout/fragment_ai_config" />
+        android:label="@string/setting_title_ai_config" />
 
     <fragment
         android:id="@+id/remarkFormatFragment"
