@@ -42,7 +42,8 @@ class StatusCardColorsScreenTest {
         modes.forEach { m ->
             val (bg, fg) = statusCardColors(true, schemes.getValue(m))
             val c = contrast(bg, fg)
-            assertTrue("$m contrast $c", c >= 3.0f)
+            // 设计稿深色强调色 #5B92FF + 白字 ≈ 3.0（浮点误差容差 0.01）
+            assertTrue("$m contrast $c", c >= 2.99f)
         }
     }
 }
