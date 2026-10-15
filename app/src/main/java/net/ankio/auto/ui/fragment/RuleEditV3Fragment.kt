@@ -30,7 +30,7 @@ import net.ankio.auto.http.api.JsAPI
 import net.ankio.auto.http.api.RuleManageAPI
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.dialog.BottomSheetDialogBuilder
 import net.ankio.auto.ui.screen.ruleedit.RuleEditAction
 import net.ankio.auto.ui.screen.ruleedit.RuleEditEvent
@@ -44,7 +44,8 @@ import org.ezbook.server.db.model.RuleModel
 import org.ezbook.server.tools.DataConvert
 
 /** 规则编辑（V3，WebView 表单）—— nav_graph 宿主 */
-class RuleEditV3Fragment : ComposeFragment() {
+class RuleEditV3Fragment : ComposePage() {
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var webView: WebView? = null
 
     private object Repo : RuleEditRepository {
@@ -81,7 +82,7 @@ class RuleEditV3Fragment : ComposeFragment() {
         val rule = remember { initialRule() }
         if (rule == null) { androidx.compose.runtime.LaunchedEffect(Unit) { navigateUp() }; return }
         val vm = viewModel<RuleEditV3ViewModel>(factory = viewModelFactory {
-            initializer { RuleEditV3ViewModel(rule, Repo) { view?.post { handle(it) } } }
+            initializer { RuleEditV3ViewModel(rule, Repo) { e -> mainHandler.post { if (activity != null) handle(e) } } }
         })
         RuleEditV3Screen(vm, onBack = ::navigateUp, onAction = { action ->
             webView?.evaluateJavascript("getFormData()") { raw ->
@@ -109,5 +110,5 @@ class RuleEditV3Fragment : ComposeFragment() {
         })
     }
 
-    override fun onDestroyView() { webView = null; super.onDestroyView() }
+    override fun onDestroy() { webView = null; mainHandler.removeCallbacksAndMessages(null) }
 }

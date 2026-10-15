@@ -58,6 +58,7 @@ class NavRegistryTest {
         R.id.appWhiteListFragment,
         R.id.aiSummaryFragment,
         R.id.ruleFragment,
+        R.id.RuleEditV3Fragment,
         // MIGRATED_PAGES
     )
 

@@ -32,7 +32,7 @@ object NavRegistry {
         R.id.homeFragment to NavDest.FragmentDest(HomeFragment::class.java),
         R.id.dataFragment to NavDest.FragmentDest(DataFragment::class.java),
         R.id.ruleFragment to NavDest.Page(::RuleManageFragment),
-        R.id.RuleEditV3Fragment to NavDest.FragmentDest(RuleEditV3Fragment::class.java),
+        R.id.RuleEditV3Fragment to NavDest.Page(::RuleEditV3Fragment),
         R.id.logFragment to NavDest.FragmentDest(LogFragment::class.java),
         R.id.orderFragment to NavDest.FragmentDest(BillFragment::class.java),
         R.id.settingFragment to NavDest.FragmentDest(SettingFragment::class.java),
