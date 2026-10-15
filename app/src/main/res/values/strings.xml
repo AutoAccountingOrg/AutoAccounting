@@ -1152,4 +1152,7 @@
     <string name="a11y_back">Back</string>
     <string name="home_section_month">This month</string>
     <string name="home_section_shortcuts">Shortcuts</string>
+    <string name="data_status_matched">Matched</string>
+    <string name="data_status_unmatched">Unmatched</string>
+    <string name="data_view_raw">Raw</string>
 </resources>

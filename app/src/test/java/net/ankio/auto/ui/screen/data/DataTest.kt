@@ -16,6 +16,9 @@
 package net.ankio.auto.ui.screen.data
 
 import android.app.Application
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -109,7 +112,10 @@ class DataScreenTest {
             override fun upload(item: AppDataModel) { calls += "upload${item.id}" }
         }
         compose.setContent { TestTheme { DataScreen(vm, actions) } }
+        // 点击预览先展开，展开后出现“原文”入口
+        compose.onNodeWithTag(DataTags.raw(1)).assertDoesNotExist()
         compose.onNodeWithTag(DataTags.content(1)).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag(DataTags.raw(1)).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(DataTags.test(1)).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(DataTags.create(2)).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(DataTags.upload(2)).performSemanticsAction(SemanticsActions.OnClick)
@@ -122,5 +128,53 @@ class DataScreenTest {
         assertTrue(vm.confirmClear)
         compose.onNodeWithTag(DataTags.SEARCH).performSemanticsAction(SemanticsActions.OnClick)
         assertTrue(vm.searching)
+    }
+}
+
+class DataPreviewTest {
+    @Test fun smsJsonShowsSenderAndBody() {
+        val p = dataPreview("""{"sender":"95588","body":"您尾号1234的储蓄卡\n支出25.00元","t":1}""")
+        assertEquals("95588", p.title)
+        assertEquals("您尾号1234的储蓄卡 支出25.00元", p.body)
+    }
+
+    @Test fun notificationJsonUsesTitleAndText() {
+        assertEquals(DataPreview("微信支付", "支付成功 ¥12.00"), dataPreview("""{"title":"微信支付","text":"支付成功 ¥12.00","t":1}"""))
+    }
+
+    @Test fun plainOrUnknownJsonFallsBackToSquashedRaw() {
+        assertEquals(DataPreview("", "a b c"), dataPreview("a\n  b   c"))
+        val p = dataPreview("""{"amount":1}""")
+        assertEquals("", p.title); assertEquals("""{"amount":1}""", p.body)
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
+class DataCardScreenTest {
+    @get:Rule val main = MainDispatcherRule()
+    @get:Rule val compose = createComposeRule()
+
+    /** 状态胶囊区分已识别/未识别；预览默认最多两行，点击展开 */
+    @Test fun statusChipAndExpandablePreview() {
+        val long = (1..60).joinToString(" ") { "card$it" } // Robolectric 无 CJK 字形，用 ASCII 长文本
+        val repo = FakeDataRepo(data(1).apply { data = """{"sender":"95588","body":"$long"}""" }, data(2, rule = "[r]x"))
+        val vm = DataViewModel(repo, 0)
+        val actions = object : DataActions {
+            override fun test(item: AppDataModel) {}
+            override fun content(item: AppDataModel) {}
+            override fun image(item: AppDataModel) {}
+            override fun createRule(item: AppDataModel) {}
+            override fun upload(item: AppDataModel) {}
+        }
+        compose.setContent { TestTheme { DataScreen(vm, actions) } }
+        compose.onNodeWithTag(DataTags.status(1), useUnmergedTree = true).assertTextEquals("Unmatched")
+        compose.onNodeWithTag(DataTags.status(2), useUnmergedTree = true).assertTextEquals("Matched")
+        // 折叠时长文本最多两行（body2 两行约 35dp）
+        val collapsed = compose.onNodeWithTag(DataTags.preview(1), useUnmergedTree = true).getUnclippedBoundsInRoot().height
+        assertTrue("collapsed=$collapsed", collapsed.value <= 40f)
+        compose.onNodeWithTag(DataTags.raw(1)).assertDoesNotExist()
+        compose.onNodeWithTag(DataTags.content(1)).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag(DataTags.raw(1)).assertExists()
     }
 }
