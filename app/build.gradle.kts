@@ -63,9 +63,9 @@ android {
             }
         }
         getByName("release") {
-            // 开启代码压缩以启用R8优化，但通过proguard规则禁用混淆
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // 开启代码压缩以启用R8优化，但通过proguard规则禁用混淆（-dontobfuscate）
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
