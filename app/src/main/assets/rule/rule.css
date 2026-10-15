@@ -1183,3 +1183,18 @@ span.CodeMirror-selectedtext {
 .select-option:active {
     transform: scale(0.98);
 }
+/* 主题适配：CodeMirror 使用注入的主题变量（深色模式下不再是浅灰块） */
+.CodeMirror {
+    background-color: var(--color-surface-variant, #f2f2f2);
+    color: var(--color-text, #000);
+}
+.CodeMirror-cursor {
+    border-left-color: var(--color-text, #000);
+}
+.CodeMirror-gutters, .CodeMirror-gutter-filler, .CodeMirror-scrollbar-filler {
+    background-color: var(--color-surface-variant, #f7f7f7);
+    border-right-color: var(--color-outline, #ddd);
+}
+.CodeMirror-activeline-background {
+    background: var(--color-primary-light, #e8f2ff);
+}
