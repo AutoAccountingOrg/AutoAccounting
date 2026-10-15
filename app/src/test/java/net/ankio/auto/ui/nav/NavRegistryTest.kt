@@ -76,6 +76,7 @@ class NavRegistryTest {
         R.id.homeFragment,
         R.id.settingFragment,
         R.id.aboutPreferenceFragment,
+        R.id.categoryFragment,
         // MIGRATED_PAGES
     )
 

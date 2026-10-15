@@ -20,12 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import net.ankio.auto.R
 import net.ankio.auto.http.api.CategoryAPI
 import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.dialog.BookSelectorDialog
 import net.ankio.auto.ui.screen.category.CategoryMessage
 import net.ankio.auto.ui.screen.category.CategoryRepository
@@ -39,7 +38,7 @@ import org.ezbook.server.db.model.CategoryModel
 import org.ezbook.server.tools.MD5HashTable
 
 /** 分类管理 —— nav_graph 宿主；参数 [ARG_BOOK_MODEL] 为账本 JSON */
-class CategoryFragment : ComposeFragment() {
+class CategoryFragment : ComposePage() {
     companion object {
         const val ARG_BOOK_MODEL = "arg_book_model"
     }
@@ -56,13 +55,7 @@ class CategoryFragment : ComposeFragment() {
     }
 
     override fun onResume() {
-        super.onResume()
         vm?.refresh()
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        vm?.let { outState.putString(ARG_BOOK_MODEL, Gson().toJson(it.book)) }
     }
 
     @Composable
@@ -83,7 +76,11 @@ class CategoryFragment : ComposeFragment() {
             viewModel, onBack = ::navigateUp,
             onSwitchBook = {
                 BaseSheetDialog.create<BookSelectorDialog>(requireContext()).setShowSelect(false)
-                    .setCallback { b, _ -> viewModel.switchBook(b) }.show()
+                    .setCallback { b, _ ->
+                        viewModel.switchBook(b)
+                        // 写回参数（存于返回栈条目 SavedStateHandle），重建后仍打开切换后的账本
+                        arguments?.putString(ARG_BOOK_MODEL, Gson().toJson(b))
+                    }.show()
             },
             onEdit = { t ->
                 appNav().navigate(R.id.categoryEditFragment, Bundle().apply {
