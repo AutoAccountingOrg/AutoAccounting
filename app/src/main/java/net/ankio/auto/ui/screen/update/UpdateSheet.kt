@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,8 +52,8 @@ fun UpdateSheet(title: String, version: String, date: String, log: String, onUpd
             ThemeText(version, t.body1, c.primary, Modifier.weight(1f))
             ThemeText(date, t.footnote1, c.onSurfaceVariant)
         }
-        Text(AnnotatedString.fromHtml(updateLogHtml(log)), style = t.body2, color = c.onSurface,
-            modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()).testTag(UpdateSheetTags.LOG))
+        ThemeText(AnnotatedString.fromHtml(updateLogHtml(log)), t.body2, c.onSurface,
+             Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()).testTag(UpdateSheetTags.LOG))
         ThemePrimaryButton(onUpdate, stringResource(R.string.sure_update), Modifier.fillMaxWidth().testTag(UpdateSheetTags.UPDATE))
     }
 }

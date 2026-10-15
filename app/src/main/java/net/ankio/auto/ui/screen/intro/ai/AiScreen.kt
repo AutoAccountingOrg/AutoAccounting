@@ -15,6 +15,7 @@
 
 package net.ankio.auto.ui.screen.intro.ai
 
+import net.ankio.theme.compat.ThemeCircularProgressIndicator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -154,7 +155,7 @@ private fun AiScreenContent(
                     .background(colors.surface.copy(alpha = 0.5f)),
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.material3.CircularProgressIndicator(color = colors.primary)
+                ThemeCircularProgressIndicator(color = colors.primary)
             }
         }
     }

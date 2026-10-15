@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -141,7 +140,7 @@ internal fun AiSettingsFormContent(
                 label = stringResource(R.string.ai_token_hint),
                 modifier = Modifier.weight(1f),
                 isError = tokenErrorResId != null,
-                supportingText = tokenErrorResId?.let { { Text(stringResource(it)) } },
+                supportingText = tokenErrorResId?.let { { ThemeText(stringResource(it), AnkioTheme.textStyles.footnote1, AnkioTheme.colorScheme.error) } },
                 visualTransformation = if (BuildConfig.DEBUG) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             )

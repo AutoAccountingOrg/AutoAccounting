@@ -14,6 +14,7 @@
  */
 package net.ankio.auto.service.overlay
 
+import net.ankio.theme.compat.ThemeCircularProgressIndicator
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -30,7 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -128,9 +127,9 @@ private fun SideTip(state: FloatTipState, modifier: Modifier) {
         }
         if (left) { money(); Spacer(Modifier.width(12.dp)) }
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
-                progress = { state.fraction }, modifier = Modifier.fillMaxSize(),
-                color = c.primary, trackColor = Color.Transparent, strokeWidth = 3.dp, strokeCap = StrokeCap.Round,
+            ThemeCircularProgressIndicator(
+                Modifier.fillMaxSize(), progress = state.fraction,
+                color = c.primary, trackColor = Color.Transparent, strokeWidth = 3.dp,
             )
             Box(Modifier.size(36.dp).clip(CircleShape).background(c.surfaceContainer).padding(6.dp)) {
                 TintedCategory(m, color)
