@@ -24,12 +24,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import net.ankio.auto.ui.screen.common.BillRow
 import net.ankio.auto.ui.screen.common.BillRowPrefs
 import net.ankio.auto.ui.screen.common.EmptyHint
 import net.ankio.theme.compat.ThemeLinearProgressIndicator
 import org.ezbook.server.db.model.BillInfoModel
+
+const val BILL_MORE_EMPTY = "bm:empty"
 
 /** 合并账单的子账单列表状态 */
 class BillMoreState(private val load: suspend () -> List<BillInfoModel>) {
@@ -50,7 +53,8 @@ class BillMoreState(private val load: suspend () -> List<BillInfoModel>) {
 fun BillMoreList(state: BillMoreState, prefs: BillRowPrefs, onEdit: (BillInfoModel) -> Unit, onUngroup: (BillInfoModel) -> Unit) {
     when {
         state.loading -> ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        state.bills.isEmpty() -> EmptyHint()
+        // 空态限制高度：EmptyHint 默认 fillMaxSize，在底部弹窗中会撑满整屏
+        state.bills.isEmpty() -> EmptyHint(Modifier.testTag(BILL_MORE_EMPTY).fillMaxWidth().heightIn(max = 160.dp))
         else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(state.bills, key = { it.id }) { b ->
                 BillRow(b, onClick = { onEdit(b) }, onLongClick = { onUngroup(b) }, onMore = null, prefs = prefs.copy(showMore = false))

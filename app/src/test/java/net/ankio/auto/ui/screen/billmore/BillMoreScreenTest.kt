@@ -20,6 +20,14 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.runBlocking
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import net.ankio.auto.ui.screen.common.ListTags
+import org.junit.Assert.assertTrue
 import net.ankio.auto.testing.TestTheme
 import net.ankio.auto.ui.screen.common.BillRowPrefs
 import net.ankio.auto.ui.screen.common.BillRowTags
@@ -53,5 +61,13 @@ class BillMoreScreenTest {
         compose.onNodeWithTag(BillRowTags.row(2)).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(BillRowTags.row(1)).performSemanticsAction(SemanticsActions.OnLongClick)
         assertEquals(listOf("e2", "u1"), log)
+    }
+
+    /** 空态不应撑满底部弹窗 */
+    @Test fun emptyStateIsCompact() {
+        val s = BillMoreState { emptyList() }.also { runBlocking { it.refresh() } }
+        compose.setContent { TestTheme { Column(Modifier.height(900.dp)) { BillMoreList(s, prefs, {}, {}) } } }
+        val h = compose.onNodeWithTag(BILL_MORE_EMPTY).getUnclippedBoundsInRoot().height
+        assertTrue("empty container height $h", h.value <= 160f)
     }
 }
