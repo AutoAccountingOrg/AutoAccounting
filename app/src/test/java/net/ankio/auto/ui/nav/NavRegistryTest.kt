@@ -61,6 +61,7 @@ class NavRegistryTest {
         R.id.RuleEditV3Fragment,
         R.id.categoryRuleEditFragment,
         R.id.orderFragment,
+        R.id.categoryEditFragment,
         // MIGRATED_PAGES
     )
 

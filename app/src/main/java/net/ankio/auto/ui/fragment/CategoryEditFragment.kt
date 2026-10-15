@@ -22,7 +22,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ankio.auto.http.api.CategoryAPI
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.categoryedit.CategoryEditArgs
 import net.ankio.auto.ui.screen.categoryedit.CategoryEditEvent
 import net.ankio.auto.ui.screen.categoryedit.CategoryEditRepository
@@ -34,7 +34,7 @@ import org.ezbook.server.constant.BillType
 import org.ezbook.server.db.model.CategoryModel
 
 /** 分类编辑 —— nav_graph 宿主 */
-class CategoryEditFragment : ComposeFragment() {
+class CategoryEditFragment : ComposePage() {
     @Composable
     override fun Content() {
         val b = arguments
