@@ -16,7 +16,6 @@
 package net.ankio.auto.ui.utils
 
 import androidx.core.content.ContextCompat
-import net.ankio.auto.ui.theme.DynamicColors as ThemeColor
 import net.ankio.auto.autoApp
 
 /**
@@ -26,11 +25,5 @@ import net.ankio.auto.autoApp
 // ================================
 // 主题和资源扩展函数（来自ResUtils.kt）
 // ================================
-
-/**
- * 将Material Design颜色属性转换为当前主题下的实际颜色值
- * @return 当前主题下的颜色值
- */
-fun Int.toThemeColor(): Int = ThemeColor.resolve(this)
 
 fun Int.resToColor(): Int = ContextCompat.getColor(autoApp, this)

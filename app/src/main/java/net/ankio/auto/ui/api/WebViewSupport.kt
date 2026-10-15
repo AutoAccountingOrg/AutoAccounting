@@ -21,9 +21,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import net.ankio.auto.R
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.theme.DynamicColors
-import net.ankio.auto.ui.theme.toARGBHex
-import net.ankio.auto.ui.theme.toHex
+import androidx.compose.ui.graphics.toArgb
+import net.ankio.auto.autoApp
+import net.ankio.theme.currentColorScheme
 import net.ankio.auto.ui.utils.resToColor
 import net.ankio.auto.utils.PrefManager
 
@@ -74,26 +74,27 @@ object WebViewSupport {
         val isExpenseRed = PrefManager.isExpenseRed
         val incomeColor = if (isExpenseRed) R.color.success else R.color.danger
         val expenseColor = if (isExpenseRed) R.color.danger else R.color.success
+        val cs = currentColorScheme(autoApp)
         val vars = listOf(
-            "bg" to DynamicColors.SurfaceContainerLowest.toHex(),
-            "card" to DynamicColors.Surface.toHex(),
-            "card-hover" to DynamicColors.SurfaceContainerLow.toHex(),
-            "text" to DynamicColors.OnSurface.toHex(),
-            "text-light" to DynamicColors.OnSurfaceVariant.toHex(),
-            "text-muted" to DynamicColors.Outline.toHex(),
-            "primary" to DynamicColors.Primary.toHex(),
-            "primary-light" to DynamicColors.PrimaryContainer.toHex(),
-            "secondary" to DynamicColors.Secondary.toHex(),
-            "tertiary" to DynamicColors.Tertiary.toHex(),
-            "on-primary" to DynamicColors.OnPrimary.toHex(),
-            "on-secondary" to DynamicColors.OnSecondary.toHex(),
-            "warning" to DynamicColors.Tertiary.toHex(),
-            "warning-bg" to DynamicColors.TertiaryContainer.toHex(),
-            "border" to DynamicColors.Outline.toHex(),
-            "surface-variant" to DynamicColors.SurfaceVariant.toHex(),
-            "outline" to DynamicColors.Outline.toHex(),
-            "gradient-start" to DynamicColors.PrimaryContainer.toHex(),
-            "gradient-end" to DynamicColors.Primary.toHex(),
+            "bg" to cs.surfaceContainerLowest.toArgb().toHex(),
+            "card" to cs.surface.toArgb().toHex(),
+            "card-hover" to cs.surfaceContainerLow.toArgb().toHex(),
+            "text" to cs.onSurface.toArgb().toHex(),
+            "text-light" to cs.onSurfaceVariant.toArgb().toHex(),
+            "text-muted" to cs.outline.toArgb().toHex(),
+            "primary" to cs.primary.toArgb().toHex(),
+            "primary-light" to cs.primaryContainer.toArgb().toHex(),
+            "secondary" to cs.secondary.toArgb().toHex(),
+            "tertiary" to cs.tertiary.toArgb().toHex(),
+            "on-primary" to cs.onPrimary.toArgb().toHex(),
+            "on-secondary" to cs.onSecondary.toArgb().toHex(),
+            "warning" to cs.tertiary.toArgb().toHex(),
+            "warning-bg" to cs.tertiaryContainer.toArgb().toHex(),
+            "border" to cs.outline.toArgb().toHex(),
+            "surface-variant" to cs.surfaceVariant.toArgb().toHex(),
+            "outline" to cs.outline.toArgb().toHex(),
+            "gradient-start" to cs.primaryContainer.toArgb().toHex(),
+            "gradient-end" to cs.primary.toArgb().toHex(),
             "danger" to R.color.danger.resToColor().toHex(),
             "danger-bg" to R.color.danger_bg.resToColor().toARGBHex(),
             "success" to R.color.success.resToColor().toHex(),
@@ -113,3 +114,9 @@ object WebViewSupport {
         """.trimIndent()
     }
 }
+
+internal fun Int.toHex(): String = String.format("#%06X", 0xFFFFFF and this)
+
+/** #RRGGBBAA（CSS 顺序，Alpha 在最后） */
+internal fun Int.toARGBHex(): String =
+    String.format("#%02X%02X%02X%02X", (this shr 16) and 0xFF, (this shr 8) and 0xFF, this and 0xFF, (this shr 24) and 0xFF)
