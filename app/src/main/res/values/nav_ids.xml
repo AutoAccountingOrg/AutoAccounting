@@ -2,6 +2,7 @@
 <resources>
     <item name="homePage" type="id" />
     <item name="dataPage" type="id" />
+    <item name="recognitionPage" type="id" />
     <item name="rulePage" type="id" />
     <item name="RuleEditV3Page" type="id" />
     <item name="logPage" type="id" />

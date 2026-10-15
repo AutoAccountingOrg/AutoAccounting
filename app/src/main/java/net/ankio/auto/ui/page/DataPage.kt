@@ -78,7 +78,7 @@ class DataPage : ComposePage(), DataActions {
     @Composable
     override fun Content() {
         val vm = viewModel<DataViewModel>(factory = viewModelFactory { initializer { DataViewModel(Repo) } })
-        DataScreen(vm, this, ::label, onBack = null)
+        DataScreen(vm, this, ::label, onBack = ::navigateUp)
     }
 
     override fun test(item: AppDataModel) {

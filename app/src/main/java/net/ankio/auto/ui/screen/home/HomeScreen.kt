@@ -23,13 +23,9 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Rule
-import androidx.compose.material.icons.automirrored.outlined.Rule
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.outlined.Settings
@@ -56,7 +52,7 @@ import net.ankio.auto.ui.nav.NavRegistry
 import net.ankio.theme.compat.ThemeNavigationBar
 import net.ankio.theme.compat.ThemeNavigationBarItem
 
-/** 底部导航 Tab；dest 为对应页面的目的地 id */
+/** 底部导航 Tab（首页 / 账单 / 设置）；数据与规则在 设置 › 识别与规则 */
 enum class HomeTabs(
     val titleResId: Int,
     val selectedIcon: ImageVector,
@@ -64,8 +60,6 @@ enum class HomeTabs(
     val dest: Int,
 ) {
     HOME(R.string.title_home, Icons.Filled.Home, Icons.Outlined.Home, R.id.homePage),
-    DATA(R.string.title_data, Icons.Filled.Description, Icons.Outlined.Description, R.id.dataPage),
-    RULE(R.string.title_rule, Icons.AutoMirrored.Filled.Rule, Icons.AutoMirrored.Outlined.Rule, R.id.rulePage),
     ORDER(R.string.title_order, Icons.Filled.Receipt, Icons.Outlined.Receipt, R.id.orderPage),
     SETTING(R.string.title_setting, Icons.Filled.Settings, Icons.Outlined.Settings, R.id.settingPage),
 }

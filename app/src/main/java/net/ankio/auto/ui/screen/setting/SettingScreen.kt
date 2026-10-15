@@ -59,6 +59,7 @@ import net.ankio.theme.sheet.ThemeBottomSheet
 
 /** 设置首页的分类入口 */
 enum class SettingEntry(val icon: Int, val title: Int, val desc: Int) {
+    Recognition(R.drawable.setting2_icon_rule, R.string.setting_title_recognition, R.string.setting_desc_recognition),
     Recording(R.drawable.ic_receipt_long, R.string.setting_title_recording, R.string.setting_desc_recording),
     Interaction(R.drawable.ic_notifications, R.string.setting_title_interaction, R.string.setting_desc_interaction),
     AiAssistant(R.drawable.ic_ai, R.string.setting_title_ai_assistant, R.string.setting_desc_ai_assistant),

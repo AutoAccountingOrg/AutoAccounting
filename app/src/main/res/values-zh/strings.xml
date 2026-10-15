@@ -1124,4 +1124,8 @@
     <string name="empty_bill_title">暂无账单</string>
     <string name="empty_bill_hint">识别到的账单会显示在这里</string>
     <string name="empty_bill_more_title">没有合并的子账单</string>
+    <string name="setting_title_recognition">识别与规则</string>
+    <string name="setting_desc_recognition">识别记录、识别规则</string>
+    <string name="recognition_desc_data">从应用与通知中识别到的原始数据</string>
+    <string name="recognition_desc_rule">识别规则与分类规则</string>
 </resources>

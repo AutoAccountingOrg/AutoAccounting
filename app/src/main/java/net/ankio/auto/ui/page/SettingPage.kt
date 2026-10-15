@@ -58,6 +58,7 @@ class SettingPage : ComposePage() {
             onOpen = { e ->
                 appNav().navigate(
                     when (e) {
+                        SettingEntry.Recognition -> R.id.recognitionPage
                         SettingEntry.Recording -> R.id.recordingPreferencePage
                         SettingEntry.Interaction -> R.id.interactionPreferencePage
                         SettingEntry.AiAssistant -> R.id.aiAssistantPreferencePage

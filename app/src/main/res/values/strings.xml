@@ -1161,4 +1161,8 @@
     <string name="empty_bill_title">No bills yet</string>
     <string name="empty_bill_hint">Recognized bills will show up here</string>
     <string name="empty_bill_more_title">No merged bills</string>
+    <string name="setting_title_recognition">Recognition &amp; rules</string>
+    <string name="setting_desc_recognition">Recognized data, rules</string>
+    <string name="recognition_desc_data">Raw data captured from apps and notifications</string>
+    <string name="recognition_desc_rule">Recognition rules and category rules</string>
 </resources>

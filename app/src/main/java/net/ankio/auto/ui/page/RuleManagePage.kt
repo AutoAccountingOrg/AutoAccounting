@@ -60,7 +60,7 @@ class RuleManagePage : ComposePage() {
         val d = viewModel<DataRulesViewModel>(factory = viewModelFactory { initializer { DataRulesViewModel(Repo, { ToastUtils.info(it) }) } })
         val cvm = viewModel<CategoryRulesViewModel>(factory = viewModelFactory { initializer { CategoryRulesViewModel(Repo) } })
         if (data == null) { data = d; category = cvm; d.refresh(); cvm.reload() }
-        RuleManageScreen(d, cvm, onBack = null,
+        RuleManageScreen(d, cvm, onBack = ::navigateUp,
             onEditRule = { appNav().navigate(R.id.RuleEditV3Page, Bundle().apply { putString("rule", Gson().toJson(it)) }) },
             onEditCategoryRule = { r ->
                 appNav().navigate(R.id.categoryRuleEditPage, r?.let { Bundle().apply { putString("data", Gson().toJson(it)); putLong("ruleId", it.id) } })
