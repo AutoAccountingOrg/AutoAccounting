@@ -65,6 +65,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.ankio.auto.R
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
+import net.ankio.auto.ui.screen.common.StatusTag
 import net.ankio.auto.ui.components.CardGroupSpacer
 import net.ankio.auto.ui.components.ExpandableCard
 import net.ankio.auto.ui.components.cardPosition
@@ -104,6 +107,7 @@ fun PermissionScreen(
     val expandedIndex by permissionVm.expandedIndexState
 
     PermissionScreenContent(
+        modeName = net.ankio.auto.utils.PrefManager.workMode.name,
         perms = perms,
         expandedIndex = expandedIndex,
         onExpandedChange = { permissionVm.setExpandedIndex(it) },
@@ -119,9 +123,17 @@ fun PermissionScreen(
     )
 }
 
+object PermissionTags {
+    const val MODE = "perm:mode"
+    const val PROGRESS = "perm:progress"
+    fun state(i: Int) = "perm:state:$i"
+}
+
 /** 无状态内容层，主 Screen 与 Preview 复用 */
 @Composable
-private fun PermissionScreenContent(
+internal fun PermissionScreenContent(
+    /** 当前工作模式（引导中所选），权限清单随之变化，页头明示 */
+    modeName: String,
     perms: List<PermItem>,
     expandedIndex: Int,
     onExpandedChange: (Int) -> Unit,
@@ -135,18 +147,31 @@ private fun PermissionScreenContent(
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(24.dp)
     ) {
+        val d = AnkioTheme.design
         ThemeText(
             text = stringResource(R.string.auth_title),
-            style = AnkioTheme.textStyles.title1,
-            color = AnkioTheme.colorScheme.onBackground
+            style = d.type.pageTitle,
+            color = d.colors.text
         )
+        Spacer(Modifier.height(8.dp))
+        // 设计稿：按所选模式说明需要的权限，并显示完成进度
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            StatusTag(
+                stringResource(R.string.auth_mode_tag, modeName.uppercase()), d.colors.accent, d.colors.accentSoft,
+                Modifier.testTag(PermissionTags.MODE),
+            )
+            Spacer(Modifier.width(8.dp))
+            val done = perms.count { it.state.value }
+            ThemeText(stringResource(R.string.auth_progress, done, perms.size), d.type.rowSub, d.colors.muted,
+                modifier = Modifier.testTag(PermissionTags.PROGRESS))
+        }
         Spacer(Modifier.height(8.dp))
         ThemeText(
             text = stringResource(R.string.auth_subtitle),
-            style = AnkioTheme.textStyles.body1,
-            color = AnkioTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+            style = d.type.body,
+            color = d.colors.muted
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(20.dp))
 
         Column(
             modifier = Modifier
@@ -180,12 +205,13 @@ private fun PermissionScreenContent(
                     position = cardPosition(i, perms.size),
                     onClick = { onCardClick(i) },
                     headerTrailing = {
-                        ThemeIcon(
-                            imageVector = stateIcon,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp),
-                            tint = stateTint
-                        )
+                        // 设计稿状态胶囊：已授权（绿）/ 必需（橙）/ 可选（中性）
+                        val d = AnkioTheme.design
+                        when (state) {
+                            PermState.GRANTED -> StatusTag(stringResource(R.string.perm_state_granted), d.colors.success, d.colors.successSoft, Modifier.testTag(PermissionTags.state(i)))
+                            PermState.MISSING_REQUIRED -> StatusTag(stringResource(R.string.perm_state_required), d.colors.warning, d.colors.warningSoft, Modifier.testTag(PermissionTags.state(i)))
+                            PermState.MISSING_OPTIONAL -> StatusTag(stringResource(R.string.perm_optional), d.colors.muted, d.colors.bg, Modifier.testTag(PermissionTags.state(i)))
+                        }
                     }
                 ) {
                     ThemeText(
@@ -270,6 +296,7 @@ private fun PermissionScreenPreview(
 
     PreviewAllThemes(config) {
         PermissionScreenContent(
+            modeName = "Xposed",
             perms = samplePerms,
             expandedIndex = expandedIndex,
             onExpandedChange = { expandedIndex = it },

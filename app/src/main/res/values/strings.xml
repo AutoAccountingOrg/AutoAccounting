@@ -1187,4 +1187,8 @@
     <string name="setting_group_app">App</string>
     <string name="title_mapping">Mapping</string>
     <string name="recognition_desc_mapping">Category mapping, asset mapping and category rules</string>
+    <string name="auth_mode_tag">%1$s mode</string>
+    <string name="auth_progress">%1$d / %2$d done</string>
+    <string name="perm_state_granted">Granted</string>
+    <string name="perm_state_required">Required</string>
 </resources>
