@@ -19,4 +19,12 @@ class ModuleScopeTest {
             .toSet()
         assertEquals(hooked, ModuleScope.HOOKED_APPS)
     }
+
+    /** LSPosed 推荐作用域须覆盖所有注册的 Hook 包 */
+    @Test fun xposedScopeArrayCoversAllHookedApps() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val scope = ctx.resources.getStringArray(net.ankio.auto.hook.R.array.xposed_scope).toSet()
+        val missing = XposedModule.get().map { it.packageName }.filter { it !in scope }
+        assertEquals(emptyList<String>(), missing)
+    }
 }
