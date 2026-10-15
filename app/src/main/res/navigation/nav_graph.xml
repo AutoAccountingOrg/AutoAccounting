@@ -104,8 +104,7 @@
     <fragment
         android:id="@+id/logFragment"
         android:name="net.ankio.auto.ui.fragment.LogFragment"
-        android:label="@string/title_log"
-        tools:layout="@layout/fragment_log">
+        android:label="@string/title_log">
 
     </fragment>
 
