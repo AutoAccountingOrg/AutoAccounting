@@ -22,7 +22,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.gson.Gson
 import net.ankio.auto.http.api.CategoryRuleAPI
 import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.dialog.BookSelectorDialog
 import net.ankio.auto.ui.dialog.CategorySelectorDialog
 import net.ankio.auto.ui.screen.rule.CategoryRuleEditScreen
@@ -33,7 +33,7 @@ import net.ankio.auto.utils.BillTool
 import org.ezbook.server.db.model.CategoryRuleModel
 
 /** 分类规则编辑 —— nav_graph 宿主；账本/分类选择沿用旧对话框 */
-class CategoryRuleEditFragment : ComposeFragment() {
+class CategoryRuleEditFragment : ComposePage() {
 
     @Composable
     override fun Content() {
@@ -43,7 +43,7 @@ class CategoryRuleEditFragment : ComposeFragment() {
                     ?.let { runCatching { Gson().fromJson(it, CategoryRuleModel::class.java) }.getOrNull() }
                 CategoryRuleEditViewModel(model, { CategoryRuleAPI.put(it) },
                     { res, args -> if (args.isEmpty()) getString(res) else getString(res, *args.toTypedArray()) },
-                    { ToastUtils.info(it) }, { view?.post { navigateUp() } })
+                    { ToastUtils.info(it) }, { post { navigateUp() } })
             }
         })
         CategoryRuleEditScreen(vm, onBack = ::navigateUp,

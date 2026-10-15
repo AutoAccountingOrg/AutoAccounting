@@ -45,7 +45,6 @@ import org.ezbook.server.tools.DataConvert
 
 /** 规则编辑（V3，WebView 表单）—— nav_graph 宿主 */
 class RuleEditV3Fragment : ComposePage() {
-    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var webView: WebView? = null
 
     private object Repo : RuleEditRepository {
@@ -82,7 +81,7 @@ class RuleEditV3Fragment : ComposePage() {
         val rule = remember { initialRule() }
         if (rule == null) { androidx.compose.runtime.LaunchedEffect(Unit) { navigateUp() }; return }
         val vm = viewModel<RuleEditV3ViewModel>(factory = viewModelFactory {
-            initializer { RuleEditV3ViewModel(rule, Repo) { e -> mainHandler.post { if (activity != null) handle(e) } } }
+            initializer { RuleEditV3ViewModel(rule, Repo) { e -> post { handle(e) } } }
         })
         RuleEditV3Screen(vm, onBack = ::navigateUp, onAction = { action ->
             webView?.evaluateJavascript("getFormData()") { raw ->
@@ -110,5 +109,5 @@ class RuleEditV3Fragment : ComposePage() {
         })
     }
 
-    override fun onDestroy() { webView = null; mainHandler.removeCallbacksAndMessages(null) }
+    override fun onDestroy() { webView = null }
 }

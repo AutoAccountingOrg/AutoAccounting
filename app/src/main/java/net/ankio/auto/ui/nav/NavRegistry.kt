@@ -60,7 +60,7 @@ object NavRegistry {
         R.id.aiSummaryFragment to NavDest.Page(::AiSummaryFragment),
         R.id.analysisDetailFragment to NavDest.FragmentDest(AnalysisDetailFragment::class.java),
         R.id.statisticFragment to NavDest.FragmentDest(SummaryWebViewFragment::class.java),
-        R.id.categoryRuleEditFragment to NavDest.FragmentDest(CategoryRuleEditFragment::class.java),
+        R.id.categoryRuleEditFragment to NavDest.Page(::CategoryRuleEditFragment),
         R.id.uiSettingsFragment to NavDest.FragmentDest(UiSettingsFragment::class.java),
     )
 

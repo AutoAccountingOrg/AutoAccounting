@@ -71,6 +71,11 @@ abstract class ComposePage {
     val viewLifecycleOwner: LifecycleOwner get() = owner ?: error("$this is not attached")
     val lifecycleScope: LifecycleCoroutineScope get() = viewLifecycleOwner.lifecycleScope
 
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** 在主线程执行；页面已离开组合时丢弃（替代 Fragment 的 view?.post） */
+    fun post(block: () -> Unit) { main.post { if (host != null) block() } }
+
     fun appNav(): AppNavigator = navigator ?: error("$this has no navigator")
     protected fun navigateUp() = appNav().back()
 
