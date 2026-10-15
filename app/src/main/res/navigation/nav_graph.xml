@@ -330,8 +330,7 @@
     <fragment
         android:id="@+id/appWhiteListFragment"
         android:name="net.ankio.auto.ui.fragment.AppWhiteListFragment"
-        android:label="@string/title_app_whitelist"
-        tools:layout="@layout/fragment_notice" />
+        android:label="@string/title_app_whitelist" />
 
     <fragment
         android:id="@+id/aiSummaryFragment"
