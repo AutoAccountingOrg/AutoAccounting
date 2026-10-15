@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import net.ankio.auto.ui.screen.common.Chevron
+import net.ankio.auto.ui.screen.common.Segmented
 import net.ankio.auto.ui.screen.common.RowDivider
 import net.ankio.auto.ui.screen.common.AssetIconByName
 import net.ankio.auto.ui.screen.common.CategoryIconByName
@@ -256,31 +257,6 @@ private fun AmountInput(value: String, onChange: (String) -> Unit, modifier: Mod
     }
 }
 
-/** 分段控件：底色轨道 + 卡片色选中段（设计稿） */
-@Composable
-internal fun <T> Segmented(
-    items: List<T>,
-    selected: T,
-    onSelect: (T) -> Unit,
-    label: @Composable (T) -> String,
-    tag: (T) -> String,
-    modifier: Modifier = Modifier,
-) {
-    val d = AnkioTheme.design
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(d.colors.bg).padding(3.dp)) {
-        items.forEach { item ->
-            val on = item == selected
-            Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (on) d.colors.card else Color.Transparent)
-                    .testTag(tag(item)).semantics { this.selected = on }.clickable { onSelect(item) }.padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                ThemeText(label(item), d.type.rowSub.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal),
-                    if (on) d.colors.text else d.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
 
 @Composable
 private fun AccountChip(name: String, tag: String, onClick: () -> Unit, modifier: Modifier = Modifier) {

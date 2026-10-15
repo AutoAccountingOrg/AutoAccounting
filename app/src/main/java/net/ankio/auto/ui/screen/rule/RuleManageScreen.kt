@@ -48,6 +48,12 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.ankio.auto.R
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import net.ankio.auto.ui.screen.common.Segmented
+import net.ankio.auto.ui.screen.common.RowDivider
+import net.ankio.auto.ui.screen.common.DesignChip
+import net.ankio.auto.ui.screen.common.DesignCard
 import net.ankio.auto.ui.screen.common.ConfirmSheet
 import net.ankio.auto.ui.screen.common.FilterDropdown
 import net.ankio.auto.ui.screen.common.ListPage
@@ -83,6 +89,7 @@ object RuleTags {
     fun catDelete(id: Long) = "rule:cat:delete:$id"
     fun catUp(id: Long) = "rule:cat:up:$id"
     fun catDown(id: Long) = "rule:cat:down:$id"
+    fun chip(key: String) = "rule:chip:$key"
 }
 
 @Composable
@@ -101,9 +108,13 @@ fun RuleManageScreen(
             else ThemeIcon(R.drawable.menu_icon_search, stringResource(R.string.search_rules), tint = c.onSurface)
         }
     }) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TagChip(stringResource(R.string.tab_data_rules), Modifier.testTag(RuleTags.TAB_DATA), selected = tab == 0, onClick = { tab = 0 })
-            TagChip(stringResource(R.string.tab_category_rules), Modifier.testTag(RuleTags.TAB_CATEGORY), selected = tab == 1, onClick = { tab = 1 })
+        // 设计稿：分段控件切换 识别规则 / 分类规则
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Segmented(
+                listOf(0, 1), tab, { tab = it },
+                label = { stringResource(if (it == 0) R.string.tab_data_rules else R.string.tab_category_rules) },
+                tag = { if (it == 0) RuleTags.TAB_DATA else RuleTags.TAB_CATEGORY },
+            )
         }
         if (tab == 0) DataRulesTab(data, onEditRule) else CategoryRulesTab(category, onEditCategoryRule)
     }
@@ -116,13 +127,19 @@ private fun DataRulesTab(vm: DataRulesViewModel, onEdit: (RuleModel) -> Unit) {
     if (vm.searching) SearchField(vm.search, vm::onSearch)
     val typeLabels = stringArrayResource(R.array.rule_type_options)
     val creatorLabels = stringArrayResource(R.array.creator_options)
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 设计稿：胶囊筛选（来源类型 + 创建者），应用为末尾下拉
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val types = listOf("", "NOTICE", "DATA", "OCR")
+        types.forEachIndexed { i, v -> DesignChip(typeLabels[i], vm.type == v, RuleTags.chip("type$v")) { vm.filterType(v) } }
+        val creators = listOf("user", "system")
+        creators.forEach { v ->
+            DesignChip(creatorLabels[creators.indexOf(v) + 1], vm.creator == v, RuleTags.chip("creator$v")) { vm.filterCreator(if (vm.creator == v) "" else v) }
+        }
         if (vm.apps.isNotEmpty()) FilterDropdown(vm.apps.firstOrNull { it.first == vm.app }?.second ?: vm.app,
             vm.apps.map { it.second to it.first }, { _, v -> vm.selectApp(v) })
-        val types = listOf("", "NOTICE", "DATA", "OCR")
-        FilterDropdown(typeLabels[types.indexOf(vm.type).coerceAtLeast(0)], types.mapIndexed { i, v -> typeLabels[i] to v }, { _, v -> vm.filterType(v) })
-        val creators = listOf("", "user", "system")
-        FilterDropdown(creatorLabels[creators.indexOf(vm.creator).coerceAtLeast(0)], creators.mapIndexed { i, v -> creatorLabels[i] to v }, { _, v -> vm.filterCreator(v) })
     }
     @Suppress("UNUSED_VARIABLE") val v = vm.version
     PagedLazyColumn(vm.list, empty = {
@@ -131,22 +148,25 @@ private fun DataRulesTab(vm: DataRulesViewModel, onEdit: (RuleModel) -> Unit) {
     }) { rows ->
         items(rows, key = { it.id }) { r ->
             val system = r.creator == "system"
-            ThemeCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val d = AnkioTheme.design
+            // 设计稿：规则名 + 来源说明，右侧启用开关；下方为自动记录与编辑操作
+            DesignCard {
+                Column(Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        ThemeText(r.name, t.body1, c.onSurface, Modifier.weight(1f))
-                        ThemeText(stringResource(when (r.type.lowercase()) {
-                            "data" -> R.string.data_type_app; "ocr" -> R.string.data_type_ocr; else -> R.string.data_type_notice
-                        }), t.body2, c.primary)
-                        Spacer(Modifier.width(8.dp))
-                        ThemeText(stringResource(if (system) R.string.rule_type_cloud else R.string.rule_type_local), t.body2, c.onSurfaceVariant)
-                    }
-                    ruleDescriptionRes(r)?.let { ThemeText(stringResource(it, r.name), t.body2, c.onSurfaceVariant) }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            ThemeText(r.name, d.type.rowTitle, d.colors.text, maxLines = 2)
+                            val type = stringResource(when (r.type.lowercase()) {
+                                "data" -> R.string.data_type_app; "ocr" -> R.string.data_type_ocr; else -> R.string.data_type_notice
+                            })
+                            ThemeText("$type · " + stringResource(if (system) R.string.rule_type_cloud else R.string.rule_type_local), d.type.rowSub, d.colors.muted)
+                        }
                         ThemeSwitch(r.enabled, { vm.setEnabled(r, it) }, Modifier.testTag(RuleTags.enable(r.id)))
-                        Spacer(Modifier.width(12.dp))
-                        ThemeText(stringResource(R.string.auto_record_label), t.body2, c.onSurface)
-                        Spacer(Modifier.width(4.dp))
+                    }
+                    ruleDescriptionRes(r)?.let { ThemeText(stringResource(it, r.name), d.type.rowSub, d.colors.muted) }
+                    RowDivider(0.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ThemeText(stringResource(R.string.auto_record_label), d.type.rowSub, d.colors.text)
+                        Spacer(Modifier.width(6.dp))
                         ThemeSwitch(r.autoRecord, { vm.setAutoRecord(r, it) }, Modifier.testTag(RuleTags.auto(r.id)))
                         Spacer(Modifier.weight(1f))
                         if (!system) {
@@ -215,8 +235,8 @@ private fun CategoryRulesTab(vm: CategoryRulesViewModel, onEdit: (CategoryRuleMo
             }) { rows ->
                 itemsIndexed(rows, key = { _, r -> r.id }) { i, r ->
                     val spec = CategoryRuleSpec.parse(r.element)
-                    ThemeCard(Modifier.fillMaxWidth().testTag(RuleTags.catRow(r.id))) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
+                    DesignCard(Modifier.testTag(RuleTags.catRow(r.id))) {
+                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
                             if (vm.selecting) ThemeCheckbox(r.id in vm.selected, { vm.toggle(r.id) })
                             Column(Modifier.weight(1f)) {
                                 if (r.creator != "user") ThemeText(stringResource(R.string.auto_create), t.body2, c.primary)

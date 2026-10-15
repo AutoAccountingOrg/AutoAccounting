@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -237,4 +238,30 @@ fun DesignChip(label: String, selected: Boolean, tag: String, onClick: () -> Uni
             .testTag(tag).semantics { this.selected = selected }.clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp),
         maxLines = 1,
     )
+}
+
+/** 分段控件：底色轨道 + 卡片色选中段（设计稿） */
+@Composable
+fun <T> Segmented(
+    items: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: @Composable (T) -> String,
+    tag: (T) -> String,
+    modifier: Modifier = Modifier,
+) {
+    val d = AnkioTheme.design
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(d.colors.bg).padding(3.dp)) {
+        items.forEach { item ->
+            val on = item == selected
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (on) d.colors.card else Color.Transparent)
+                    .testTag(tag(item)).semantics { this.selected = on }.clickable { onSelect(item) }.padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                ThemeText(label(item), d.type.rowSub.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal),
+                    if (on) d.colors.text else d.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
 }

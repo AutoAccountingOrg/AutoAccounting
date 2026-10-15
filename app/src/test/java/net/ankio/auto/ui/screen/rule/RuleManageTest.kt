@@ -127,6 +127,11 @@ class RuleManageScreenTest {
         compose.onNodeWithTag(RuleTags.delete(1)).performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(1, d.pendingDelete?.id)
         d.cancelDelete()
+        // 设计稿胶囊筛选：创建者可切换 / 取消
+        compose.onNodeWithTag(RuleTags.chip("creatoruser")).performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals("user", d.creator)
+        compose.onNodeWithTag(RuleTags.chip("creatoruser")).performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals("", d.creator)
         compose.onNodeWithTag(RuleTags.TAB_CATEGORY).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(RuleTags.catEdit(11)).performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag(RuleTags.ADD).performSemanticsAction(SemanticsActions.OnClick)
