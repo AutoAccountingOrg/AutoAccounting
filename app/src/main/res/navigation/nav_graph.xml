@@ -367,14 +367,6 @@
 
     <!--
     <fragment
-        android:id="@+id/dataRuleFragment"
-        android:name="net.ankio.auto.ui.fragment.DataRuleFragment"
-        android:label="@string/title_data_rule"
-        tools:layout="@layout/fragment_plugin_rule_list">
-
-    </fragment>
-
-    <fragment
         android:id="@+id/settingDetailFragment"
         android:name="net.ankio.auto.ui.fragment.SettingDetailFragment"
         android:label="@string/title_setting_detail"
