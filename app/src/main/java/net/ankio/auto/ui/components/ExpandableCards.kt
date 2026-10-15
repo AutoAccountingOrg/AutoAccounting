@@ -56,7 +56,7 @@ import net.ankio.theme.ThemePreviewParameterProvider
 /**
  * 卡片在分组中的位置，决定圆角方向。
  *
- * 与原版 View 体系的 [ExpandableCardGroup] 对齐：
+ * 与原版 View 体系的 ExpandableCardGroup 对齐：
  * 首张卡片顶部圆角、末张底部圆角、中间无圆角、独立卡片四角全圆。
  */
 enum class CardPosition { FIRST, MIDDLE, LAST, ONLY }
@@ -82,7 +82,7 @@ fun groupedShape(position: CardPosition): RoundedCornerShape {
 }
 
 /**
- * Compose 版可展开手风琴卡片，还原原版 [ExpandableCardView] 交互。
+ * Compose 版可展开手风琴卡片，还原原版 ExpandableCardView 交互。
  *
  * 布局：左侧图标(24dp, primary tint) → 右侧 header + detail。
  * - 收起：仅显示 header（标题 + headerTrailing），背景 SurfaceContainer

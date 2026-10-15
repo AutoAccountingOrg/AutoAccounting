@@ -16,11 +16,9 @@
 package net.ankio.auto.utils
 
 import android.content.Context
-import android.view.View
 import net.ankio.auto.R
 import net.ankio.auto.ui.api.BaseSheetDialog
 import net.ankio.auto.ui.dialog.DateTimePickerDialog
-import net.ankio.auto.ui.utils.ListPopupUtilsGeneric
 import net.ankio.auto.ui.utils.ToastUtils
 import java.text.SimpleDateFormat
 import java.util.*
@@ -51,39 +49,6 @@ object PeriodSelector {
         val endTime: Long,
         val displayName: String
     )
-
-    /**
-     * 显示周期选择弹窗
-     */
-    fun show(
-        context: Context,
-        anchorView: View,
-        currentStart: Long = 0L,
-        currentEnd: Long = 0L,
-        onSelected: (startTime: Long, endTime: Long, label: String) -> Unit
-    ) {
-        val periodMap = mapOf(
-            context.getString(R.string.period_last_week) to Period.LAST_WEEK,
-            context.getString(R.string.period_last_30_days) to Period.LAST_30_DAYS,
-            context.getString(R.string.period_this_month) to Period.THIS_MONTH,
-            context.getString(R.string.period_last_year) to Period.LAST_YEAR,
-            context.getString(R.string.period_this_year) to Period.THIS_YEAR,
-            context.getString(R.string.period_custom_range) to Period.CUSTOM
-        )
-
-        ListPopupUtilsGeneric.create<Period>(context)
-            .setAnchor(anchorView)
-            .setList(periodMap)
-            .setOnItemClick { _, _, period ->
-                if (period == Period.CUSTOM) {
-                    showCustomRangePicker(context, currentStart, currentEnd, onSelected)
-                    return@setOnItemClick
-                }
-                val periodData = calculatePeriodData(context, period)
-                onSelected(periodData.startTime, periodData.endTime, periodData.displayName)
-            }
-            .show()
-    }
 
     /**
      * 计算周期的时间范围

@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- These layouts are inflated through generic ViewBinding reflection or referenced by generated bindings. -->
-<resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@layout/fragment_intro_page_ai,@layout/fragment_intro_page_app,@layout/fragment_intro_page_feature,@layout/fragment_intro_page_home,@layout/fragment_intro_page_keep,@layout/fragment_intro_page_mode,@layout/fragment_intro_page_permission,@layout/fragment_intro_page_success,@layout/fragment_intro_page_sync" />

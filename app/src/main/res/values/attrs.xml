@@ -14,13 +14,6 @@
   -->
 
 <resources>
-    <declare-styleable name="WaveTextView">
-        <attr name="waveColor" format="color" />
-        <attr name="waveAmplitude" format="dimension" />
-        <attr name="waveFrequency" format="float" />
-        <!-- 保留自定义属性，避免与依赖库重复定义冲突：移除 waveSpeed -->
-        <attr name="waveBottomPadding" format="float" />
-    </declare-styleable>
     <declare-styleable name="IconView">
         <attr name="iconSrc" format="reference" />
         <attr name="iconTintEnabled" format="boolean" />
@@ -30,38 +23,7 @@
         <attr name="maxLines" format="integer" />
         <attr name="iconSpacing" format="dimension" />
     </declare-styleable>
-    <declare-styleable name="StatusPage">
-        <attr name="innerHeight" format="string" />
-    </declare-styleable>
-    <declare-styleable name="GradientImageView">
-        <attr name="cornerRadiusTopLeft" format="dimension" />
-        <attr name="cornerRadiusTopRight" format="dimension" />
-        <attr name="cornerRadiusBottomLeft" format="dimension" />
-        <attr name="cornerRadiusBottomRight" format="dimension" />
-        <attr name="cornerRadius" format="dimension" />
-    </declare-styleable>
-    <declare-styleable name="ExpandableCardView">
-        <!-- icon drawable -->
-        <attr name="ecv_icon" format="reference" />
-        <!-- 标题文字 -->
-        <attr name="ecv_titleText" format="string" />
-        <!-- 描述文字 -->
-        <attr name="ecv_descriptionText" format="string" />
-        <!-- 是否默认展开 -->
-        <attr name="ecv_expanded" format="boolean" />
-        <attr name="ecv_switch" format="boolean" />
-    </declare-styleable>
 
     <!-- 分类图标 + 右下角 more 组件属性 -->
-    <declare-styleable name="CategoryIconMoreView">
-        <!-- 主图标资源（默认 @drawable/default_cate） -->
-        <attr name="cim_icon" format="reference" />
-        <!-- 右下角 more 图标资源（默认 @drawable/ic_more2） -->
-        <attr name="cim_moreIcon" format="reference" />
-        <!-- 主背景色：未设置时使用主题 colorPrimary -->
-        <attr name="cim_primaryColor" format="color" />
-        <!-- 副背景色：未设置时使用主题 colorSecondary -->
-        <attr name="cim_secondaryColor" format="color" />
-    </declare-styleable>
 
 </resources>
