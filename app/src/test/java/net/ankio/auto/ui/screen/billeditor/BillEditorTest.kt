@@ -22,6 +22,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
+import androidx.compose.foundation.layout.Box
 import net.ankio.auto.testing.TestTheme
 import net.ankio.auto.testing.field
 import org.ezbook.server.constant.BillType
@@ -124,5 +131,15 @@ class BillEditorScreenTest {
         compose.onNodeWithTag(BillEditorTags.SWAP).performSemanticsAction(SemanticsActions.OnClick)
         assertEquals("李四", b.accountNameFrom)
         assertEquals(listOf("book", "category", "time", "assettrue", "disable", "confirm"), host.calls)
+    }
+
+    /** 窄屏下“转账（信用卡还款）”等类型芯片保持单行，不被挤压换行 */
+    @Test fun mainTypeChipsStaySingleLineOnNarrowWidth() {
+        val s = BillEditorState(bill(), BillEditorFeatures(), false, false)
+        compose.setContent { TestTheme { Box(Modifier.width(300.dp)) { BillEditor(s, FakeHost(), emptyList()) } } }
+        val ref = compose.onNodeWithTag(BillEditorTags.main(BillType.Expend)).getUnclippedBoundsInRoot()
+        val tr = compose.onNodeWithTag(BillEditorTags.main(BillType.Transfer)).getUnclippedBoundsInRoot()
+        assertEquals(ref.height.value, tr.height.value, 0.5f)
+        assertTrue(tr.width > ref.width)
     }
 }

@@ -56,7 +56,7 @@ import org.ezbook.server.constant.BillType
 import org.ezbook.server.db.model.BillInfoModel
 
 object BillEditorTags {
-    const val BOOK = "be:book"; const val AMOUNT = "be:amount"; const val FEE = "be:fee"
+    const val BOOK = "be:book"; const val MAIN_TYPES = "be:mainTypes"; const val AMOUNT = "be:amount"; const val FEE = "be:fee"
     const val NOT_COUNT = "be:notCount"; const val NOT_BUDGET = "be:notBudget"
     const val RULE_CLOSE = "be:ruleClose"; const val CATEGORY = "be:category"; const val TIME = "be:time"
     const val CURRENCY = "be:currency"; const val TAGS = "be:tags"; const val REMARK = "be:remark"
@@ -120,9 +120,14 @@ fun BillEditor(
             Row(Modifier.testTag(BillEditorTags.BOOK).clickable(onClick = host::pickBook), verticalAlignment = Alignment.CenterVertically) {
                 bookIcon(); Spacer(Modifier.width(6.dp)); ThemeText(b.bookName, t.body1, c.onSurface)
             }
-            Spacer(Modifier.weight(1f))
-            BillEditorLogic.mainTypes(f).forEach { mt ->
-                TagChip(stringResource(billTypeLabel(mt)), Modifier.testTag(BillEditorTags.main(mt)), selected = main == mt, onClick = { s.setMainType(mt) })
+            // 类型芯片单行横向滚动，避免长文案（如“转账（信用卡还款）”）被挤压换行
+            Row(
+                Modifier.weight(1f).testTag(BillEditorTags.MAIN_TYPES).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                BillEditorLogic.mainTypes(f).forEach { mt ->
+                    TagChip(stringResource(billTypeLabel(mt)), Modifier.testTag(BillEditorTags.main(mt)), selected = main == mt, onClick = { s.setMainType(mt) })
+                }
             }
         }
         // 金额
@@ -170,11 +175,17 @@ fun BillEditor(
         }
         ThemeTextField(b.remark, { r -> s.edit { remark = r } }, Modifier.fillMaxWidth().testTag(BillEditorTags.REMARK), label = stringResource(R.string.float_remark))
         // 记住 + 按钮
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ThemeCheckbox(s.rememberCategory, { s.rememberCategory = it }, Modifier.testTag(BillEditorTags.REMEMBER_CATEGORY))
-            ThemeText(stringResource(R.string.setting_auto_create_category), t.body2, c.onSurface, Modifier.weight(1f))
-            ThemeCheckbox(s.rememberAsset, { s.rememberAsset = it }, Modifier.testTag(BillEditorTags.REMEMBER_ASSET))
-            ThemeText(stringResource(R.string.setting_auto_asset_mapping), t.body2, c.onSurface, Modifier.weight(1f))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ThemeCheckbox(s.rememberCategory, { s.rememberCategory = it }, Modifier.testTag(BillEditorTags.REMEMBER_CATEGORY))
+                Spacer(Modifier.width(6.dp))
+                ThemeText(stringResource(R.string.setting_auto_create_category), t.body2, c.onSurface)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ThemeCheckbox(s.rememberAsset, { s.rememberAsset = it }, Modifier.testTag(BillEditorTags.REMEMBER_ASSET))
+                Spacer(Modifier.width(6.dp))
+                ThemeText(stringResource(R.string.setting_auto_asset_mapping), t.body2, c.onSurface)
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ThemeSecondaryButton(host::cancel, stringResource(R.string.btn_cancel), Modifier.weight(1f).testTag(BillEditorTags.CANCEL))
