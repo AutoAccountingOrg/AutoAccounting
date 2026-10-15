@@ -184,5 +184,6 @@ object Logger : BaseLogger() {
         file
     }
 
-    override fun isDebugMode(): Boolean = PrefManager.debugMode
+    // 日志绝不能拖垮调用方：配置存储未就绪（MMKV 未初始化，如进程早期/JVM 测试）时按非调试处理
+    override fun isDebugMode(): Boolean = runCatching { PrefManager.debugMode }.getOrDefault(false)
 }

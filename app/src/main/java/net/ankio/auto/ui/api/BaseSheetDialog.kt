@@ -25,6 +25,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.annotation.CallSuper
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.ViewCompat
@@ -45,6 +46,7 @@ import kotlinx.coroutines.launch
 import net.ankio.auto.R
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.screen.sheet.SheetChrome
+import net.ankio.auto.ui.theme.DynamicColors
 import net.ankio.auto.ui.utils.DisplayUtils
 import net.ankio.auto.utils.PrefManager
 import net.ankio.auto.utils.SystemUtils.findLifecycleOwner
@@ -116,6 +118,11 @@ abstract class BaseSheetDialog(context: Context) :
     open fun onDialogDestroy() {
     }
 
+    /** 外观参数（圆角卡片样式 + 背景色）；默认取用户设置与当前主题 */
+    data class ChromeStyle(val round: Boolean, val background: Color)
+
+    protected open fun chromeStyle() = ChromeStyle(PrefManager.uiRoundStyle, Color(DynamicColors.SurfaceColor3))
+
     open fun show(cancel: Boolean = false) {
         if (hostLifecycleOwner.lifecycle.currentState == Lifecycle.State.DESTROYED) {
             Logger.w("无法显示对话框：宿主生命周期已销毁")
@@ -131,12 +138,12 @@ abstract class BaseSheetDialog(context: Context) :
         // 仅在显示期间观察宿主（dismiss 时移除），避免已关闭的弹窗被 Activity 生命周期长期持有
         hostObservation.attach()
 
-        val round = PrefManager.uiRoundStyle
+        val style = chromeStyle()
         val navBar = DisplayUtils.getNavigationBarHeight(ctx)
-        val sheetColor = androidx.compose.ui.graphics.Color(net.ankio.auto.ui.theme.DynamicColors.SurfaceColor3)
         val view = ComposeView(ctx).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-            setContent { AutoTheme { SheetChrome(round, navBar, sheetColor) { Content() } } }
+            // 必须显式限定接收者：在 ComposeView.apply 内裸调 Content() 会解析为 ComposeView.Content()，无限递归
+            setContent { AutoTheme { SheetChrome(style.round, navBar, style.background) { this@BaseSheetDialog.Content() } } }
         }
         composeView = view
         setContentView(view)
