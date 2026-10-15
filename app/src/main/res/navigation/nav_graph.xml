@@ -229,8 +229,7 @@
     <fragment
         android:id="@+id/categoryFragment"
         android:name="net.ankio.auto.ui.fragment.CategoryFragment"
-        android:label="@string/title_category_map"
-        tools:layout="@layout/fragment_category">
+        android:label="@string/title_category_map">
 
         <action
             android:id="@+id/action_categoryFragment_to_categoryEditFragment"
