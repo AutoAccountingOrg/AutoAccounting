@@ -52,7 +52,7 @@ fun DataFilterScreen(
 ) {
     Column(Modifier.fillMaxSize()) {
         ThemeTopAppBar(
-            title = stringResource(R.string.title_sms_edit),
+            title = stringResource(R.string.title_data_filter),
             navigationIcon = {
                 ThemeIconButton(onClick = onBack) {
                     ThemeIcon(

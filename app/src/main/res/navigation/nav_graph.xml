@@ -206,8 +206,7 @@
     <fragment
         android:id="@+id/remarkFormatFragment"
         android:name="net.ankio.auto.ui.fragment.settings.RemarkFormatFragment"
-        android:label="@string/setting_bill_remark"
-        tools:layout="@layout/fragment_remark_format" />
+        android:label="@string/setting_bill_remark" />
 
     <fragment
         android:id="@+id/bookFragment"
@@ -331,8 +330,7 @@
     <fragment
         android:id="@+id/dataFilterFragment"
         android:name="net.ankio.auto.ui.fragment.DataFilterFragment"
-        android:label="@string/title_data_filter"
-        tools:layout="@layout/fragment_data_filter" />
+        android:label="@string/title_data_filter" />
 
     <fragment
         android:id="@+id/appWhiteListFragment"
