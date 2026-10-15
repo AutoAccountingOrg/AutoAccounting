@@ -1,0 +1,124 @@
+/*
+ * Copyright (C) 2026 ankio(ankio@ankio.net)
+ * Licensed under the Apache License, Version 3.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-3.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *   limitations under the License.
+ */
+package net.ankio.auto.ui.screen.categoryselect
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import net.ankio.auto.R
+import net.ankio.auto.ui.screen.common.EmptyHint
+import net.ankio.auto.ui.screen.common.TagChip
+import net.ankio.auto.ui.screen.common.UrlIcon
+import net.ankio.theme.AnkioTheme
+import net.ankio.theme.compat.ThemeLinearProgressIndicator
+import net.ankio.theme.compat.ThemePrimaryButton
+import net.ankio.theme.compat.ThemeText
+import org.ezbook.server.db.model.CategoryModel
+
+object CategorySelectorTags {
+    const val OK = "catsel_ok"
+    fun parent(id: Long) = "catsel_p:$id"
+    fun child(id: Long) = "catsel_c:$id"
+}
+
+/** 分类选择状态；[load] 参数为父分类 remoteId（"-1" 为一级分类） */
+class CategorySelectorState(private val load: suspend (String) -> List<CategoryModel>) {
+    var loading by mutableStateOf(true); private set
+    var parents by mutableStateOf<List<CategoryModel>>(emptyList()); private set
+    var children by mutableStateOf<List<CategoryModel>>(emptyList()); private set
+    var parent by mutableStateOf<CategoryModel?>(null); private set
+    var child by mutableStateOf<CategoryModel?>(null); private set
+
+    private suspend fun safe(id: String) = runCatching { load(id) }.getOrDefault(emptyList())
+        .filter { !it.isPanel() && !it.isAddBtn() }
+
+    suspend fun refresh() {
+        loading = true
+        parents = safe("-1")
+        loading = false
+    }
+
+    /** 选择一级分类：重置二级分类并加载其子分类 */
+    suspend fun selectParent(p: CategoryModel) {
+        if (parent?.id == p.id) return
+        parent = p; child = null; children = emptyList()
+        children = safe(p.remoteId)
+    }
+
+    /** 再次点击已选二级分类则取消 */
+    fun toggleChild(c: CategoryModel) { child = if (child?.id == c.id) null else c }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CategorySelector(state: CategorySelectorState, onConfirm: (CategoryModel?, CategoryModel?) -> Unit) {
+    val c = AnkioTheme.colorScheme
+    val t = AnkioTheme.textStyles
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        when {
+            state.loading -> ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            state.parents.isEmpty() -> EmptyHint()
+            else -> LazyVerticalGrid(GridCells.Fixed(5), Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+                items(state.parents, key = { it.id }) { p ->
+                    val sel = state.parent?.id == p.id
+                    Column(
+                        Modifier.padding(4.dp).clip(RoundedCornerShape(8.dp))
+                            .background(if (sel) c.primaryContainer else c.surface)
+                            .testTag(CategorySelectorTags.parent(p.id))
+                            .clickable { scope.launch { state.selectParent(p) } }.padding(6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        UrlIcon(p.icon, R.drawable.default_cate, Modifier.size(32.dp))
+                        ThemeText(p.name.orEmpty(), t.footnote1, if (sel) c.onPrimaryContainer else c.onSurface)
+                    }
+                }
+            }
+        }
+        if (state.children.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.children.forEach { ch ->
+                    TagChip(ch.name.orEmpty(), Modifier.testTag(CategorySelectorTags.child(ch.id)),
+                        selected = state.child?.id == ch.id, onClick = { state.toggleChild(ch) })
+                }
+            }
+        }
+        ThemePrimaryButton({ onConfirm(state.parent, state.child) }, stringResource(R.string.btn_confirm),
+            Modifier.fillMaxWidth().testTag(CategorySelectorTags.OK))
+    }
+}
