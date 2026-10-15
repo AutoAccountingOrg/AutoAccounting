@@ -15,7 +15,6 @@
 <resources>
 
     <style name="AppTheme" parent="Theme.Material3.DynamicColors.Dark.Rikka">
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Rikka.Material3</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>

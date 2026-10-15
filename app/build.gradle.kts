@@ -222,7 +222,6 @@ dependencies {
 
     // toast
     implementation(libs.toaster)
-    implementation(libs.preferenceKtx)
     implementation(libs.androidx.lifecycle.service)
 
     // xp依赖
@@ -256,7 +255,6 @@ dependencies {
 
 
     implementation(libs.rikkaMaterial)
-    implementation(libs.rikkaMaterialPreference)
     implementation(libs.about)
 
     implementation(libs.glide)
