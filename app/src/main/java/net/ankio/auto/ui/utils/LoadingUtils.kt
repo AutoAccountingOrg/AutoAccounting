@@ -16,17 +16,26 @@
 package net.ankio.auto.ui.utils
 
 import android.app.Activity
-import android.app.Dialog
 import android.content.Context
-import net.ankio.auto.utils.CoroutineUtils
-import android.view.LayoutInflater
-import android.view.View
+import android.view.ViewGroup
+import androidx.activity.ComponentDialog
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import net.ankio.auto.R
-import net.ankio.auto.databinding.DialogLoadingBinding
+import net.ankio.auto.ui.api.attachComposeOwners
+import net.ankio.auto.ui.screen.loading.LoadingContent
+import net.ankio.auto.utils.CoroutineUtils
 import net.ankio.auto.utils.SystemUtils.findLifecycleOwner
+import net.ankio.theme.AutoTheme
 
 /**
  * 加载对话框工具类
@@ -48,94 +57,56 @@ import net.ankio.auto.utils.SystemUtils.findLifecycleOwner
  * loading.show("加载中...")
  * ```
  */
-class LoadingUtils : DefaultLifecycleObserver {
+class LoadingUtils(private val context: Context) : DefaultLifecycleObserver {
 
-    private val context: Context
-    private val lifecycleOwner: LifecycleOwner?
+    private val lifecycleOwner: LifecycleOwner = context.findLifecycleOwner()
+    private var dialog: ComponentDialog? = null
+    private var message by mutableStateOf<String?>(null)
 
-
-    private var dialog: Dialog? = null
-    private var binding: DialogLoadingBinding? = null
-
-    /**
-     * 推荐构造函数：使用Context，自动推断生命周期
-     * @param context 上下文，可以是Activity、Fragment等
-     */
-    constructor(context: Context) {
-        this.context = context
-        this.lifecycleOwner = context.findLifecycleOwner()
-
-        // 注册生命周期观察者，自动清理资源
+    init {
+        // 宿主销毁时自动关闭，避免窗口泄漏
         lifecycleOwner.lifecycle.addObserver(this)
     }
 
-    /**
-     * 兼容构造函数：保持向后兼容性
-     * @param activity Activity实例
-     */
+    /** 兼容旧调用 */
     constructor(activity: Activity) : this(activity as Context)
 
-    fun show(@StringRes text: Int) {
-        show(context.getString(text))
-    }
+    fun show(@StringRes text: Int) = show(context.getString(text))
 
     fun show(text: String? = null) {
         CoroutineUtils.runOnUiThread {
-            // 如果生命周期已结束，不显示对话框
-            if (lifecycleOwner?.lifecycle?.currentState?.isAtLeast(androidx.lifecycle.Lifecycle.State.INITIALIZED) == false) {
-                return@runOnUiThread
-            }
-
-            if (dialog?.isShowing == true) {
-                return@runOnUiThread
-            }
-
-            dialog = Dialog(context, R.style.CustomDialogTheme).apply {
+            if (!lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED)) return@runOnUiThread
+            if (dialog?.isShowing == true) return@runOnUiThread
+            message = text
+            dialog = ComponentDialog(context, R.style.CustomDialogTheme).apply {
                 setCancelable(false)
-            }
-
-            binding = DialogLoadingBinding.inflate(LayoutInflater.from(context)).apply {
-                if (text.isNullOrEmpty()) {
-                    loadingText.visibility = View.GONE
-                } else {
-                    loadingText.text = text
+                val content = ComposeView(context).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+                    setContent { AutoTheme { LoadingContent(this@LoadingUtils.message) } }
                 }
+                setContentView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                val store = object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() }
+                attachComposeOwners(listOfNotNull(window?.decorView, content), this, this, store)
+                show()
             }
-
-            dialog?.setContentView(binding!!.root)
-            dialog?.show()
         }
     }
 
-    fun setText(@StringRes text: Int) {
-        setText(context.getString(text))
-    }
+    fun setText(@StringRes text: Int) = setText(context.getString(text))
 
     fun setText(text: String?) {
-        CoroutineUtils.runOnUiThread {
-            if (dialog?.isShowing == true && binding != null) {
-                binding!!.loadingText.text = text
-                binding!!.loadingText.visibility = View.VISIBLE
-            }
-        }
+        CoroutineUtils.runOnUiThread { if (dialog?.isShowing == true) message = text }
     }
 
     fun close() {
         CoroutineUtils.runOnUiThread {
             dialog?.takeIf { it.isShowing }?.dismiss()
             dialog = null
-            binding = null
         }
     }
 
-    /**
-     * 生命周期回调：Activity/Fragment销毁时自动清理
-     */
     override fun onDestroy(owner: LifecycleOwner) {
-        super.onDestroy(owner)
         close()
-        lifecycleOwner?.lifecycle?.removeObserver(this)
+        lifecycleOwner.lifecycle.removeObserver(this)
     }
-    
-
 }
