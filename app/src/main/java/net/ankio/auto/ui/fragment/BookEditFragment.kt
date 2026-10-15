@@ -25,7 +25,7 @@ import com.google.gson.Gson
 import kotlinx.coroutines.launch
 import net.ankio.auto.R
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.bookedit.BookEditRepository
 import net.ankio.auto.ui.screen.bookedit.BookEditScreen
 import net.ankio.auto.ui.screen.bookedit.BookEditViewModel
@@ -34,7 +34,7 @@ import net.ankio.auto.ui.utils.ToastUtils
 import org.ezbook.server.db.model.BookNameModel
 
 /** 账本编辑 —— nav_graph 宿主；参数 bookModel 为 BookNameModel 的 JSON，缺省为新建 */
-class BookEditFragment : ComposeFragment() {
+class BookEditFragment : ComposePage() {
     private var vm: BookEditViewModel? = null
 
     private val picker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->

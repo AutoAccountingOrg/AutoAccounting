@@ -46,7 +46,7 @@ object NavRegistry {
         R.id.aiConfigFragment to NavDest.Page(::AiConfigFragment),
         R.id.remarkFormatFragment to NavDest.Page(::RemarkFormatFragment),
         R.id.bookFragment to NavDest.Page(::BookFragment),
-        R.id.bookEditFragment to NavDest.FragmentDest(BookEditFragment::class.java),
+        R.id.bookEditFragment to NavDest.Page(::BookEditFragment),
         R.id.categoryFragment to NavDest.FragmentDest(CategoryFragment::class.java),
         R.id.categoryEditFragment to NavDest.Page(::CategoryEditFragment),
         R.id.categoryMapFragment to NavDest.Page(::CategoryMapFragment),
