@@ -63,6 +63,8 @@ android {
     // 单元测试中 android.* 桩方法返回默认值
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric + Compose UI 测试需要合并后的资源
+        unitTests.isIncludeAndroidResources = true
     }
     namespace = "net.ankio.auto"
     compileSdk = 36
@@ -266,10 +268,23 @@ dependencies {
     implementation(libs.coil.compose)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     implementation(kotlin("reflect"))
 
 
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar", "*.aar"))))
 
 
+}
+
+
+// Compose UI（Robolectric）测试依赖 debug 变体的 ui-test-manifest，release 单测跳过它们
+tasks.withType<Test>().matching { it.name == "testReleaseUnitTest" }.configureEach {
+    filter {
+        excludeTestsMatching("*ScreenTest")
+        isFailOnNoMatchingTests = false
+    }
 }
