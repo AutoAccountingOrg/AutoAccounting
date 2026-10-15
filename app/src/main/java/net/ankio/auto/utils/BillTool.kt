@@ -212,12 +212,20 @@ object BillTool {
      * - 关闭手续费/优惠：不传 fee
      * - 关闭资产管理：不传账户，且 Transfer 降级为 Expend
      */
-    fun prepareBillForSync(bill: BillInfoModel): BillInfoModel {
+    fun prepareBillForSync(bill: BillInfoModel): BillInfoModel =
+        prepareBillForSync(bill, PrefManager.featureFee, PrefManager.featureAssetManage)
+
+    /** [prepareBillForSync] 的纯函数版本，开关由调用方传入（便于单元测试） */
+    fun prepareBillForSync(
+        bill: BillInfoModel,
+        featureFee: Boolean,
+        featureAssetManage: Boolean
+    ): BillInfoModel {
         val syncBill = bill.copy()
-        if (!PrefManager.featureFee) {
+        if (!featureFee) {
             syncBill.fee = 0.0
         }
-        if (!PrefManager.featureAssetManage) {
+        if (!featureAssetManage) {
             if (syncBill.type == BillType.Transfer) {
                 syncBill.type = BillType.Expend
             }

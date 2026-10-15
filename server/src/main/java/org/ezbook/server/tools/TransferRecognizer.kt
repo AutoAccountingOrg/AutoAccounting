@@ -164,7 +164,7 @@ object TransferRecognizer {
      *
      * 为了正确合并，需要把 Income 的 accountNameFrom 移到 accountNameTo
      */
-    private fun normalizeAccountPosition(bill: BillInfoModel) {
+    internal fun normalizeAccountPosition(bill: BillInfoModel) {
         if (bill.type == BillType.Income && bill.accountNameTo.isEmpty() && bill.accountNameFrom.isNotEmpty()) {
             ServerLog.d("规范化账户位置：Income 账单 ${bill.id}，将 accountNameFrom='${bill.accountNameFrom}' 移到 accountNameTo")
             bill.accountNameTo = bill.accountNameFrom

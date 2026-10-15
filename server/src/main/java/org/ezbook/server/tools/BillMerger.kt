@@ -58,7 +58,15 @@ object BillMerger {
      * 5. 非转账账单：如果 accountNameFrom 为空但 accountNameTo 有值，移到 accountNameFrom
      */
     suspend fun mergeAccountInfo(source: BillInfoModel, target: BillInfoModel) {
-        val knownAssets = getKnownAssets()
+        mergeAccountInfo(source, target, getKnownAssets())
+    }
+
+    /** [mergeAccountInfo] 的纯函数版本，已知资产由调用方提供（便于单元测试） */
+    internal fun mergeAccountInfo(
+        source: BillInfoModel,
+        target: BillInfoModel,
+        knownAssets: List<AssetsModel>
+    ) {
         // 检查父账单或子账单任一是转账类型
         val isTransfer = source.type == BillType.Transfer || target.type == BillType.Transfer
 
@@ -107,7 +115,7 @@ object BillMerger {
      * 2. 名字长的（更具体）> 名字短的（更模糊）
      * 3. 原值（target）> 新值（source）
      */
-    private fun selectBetterAccount(
+    internal fun selectBetterAccount(
         source: String,
         target: String,
         knownAssets: List<AssetsModel>

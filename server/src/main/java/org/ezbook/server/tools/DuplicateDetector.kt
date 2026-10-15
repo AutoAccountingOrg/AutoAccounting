@@ -86,7 +86,7 @@ object DuplicateDetector {
      * @param bill2 账单2
      * @return true 表示是重复账单，false 表示不是重复账单
      */
-    private fun isDuplicate(bill1: BillInfoModel, bill2: BillInfoModel): Boolean {
+    internal fun isDuplicate(bill1: BillInfoModel, bill2: BillInfoModel): Boolean {
         ServerLog.d("重复判断开始：b1(${bill1}), b2(${bill2})")
 
         // 规则1：时间完全相同 → 一定是重复

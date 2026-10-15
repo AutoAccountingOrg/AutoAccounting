@@ -247,16 +247,8 @@ class BackupFileManager(private val context: Context) {
      */
     private fun backupDataDirectory(backupDir: File) {
         try {
-            val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-            if (!prefsDir.exists()) {
-                Logger.w("shared_prefs 不存在，跳过配置备份")
-                return
-            }
-
-            // 保留 data_dir/shared_prefs 结构，兼容旧备份的恢复路径
-            val targetPrefsDir = File(backupDir, "data_dir/shared_prefs")
-            prefsDir.copyRecursively(targetPrefsDir, overwrite = true)
-            Logger.d("配置备份完成: ${targetPrefsDir.absolutePath}")
+            val copied = PreferencesSnapshot.backup(File(context.applicationInfo.dataDir), backupDir)
+            if (copied) Logger.d("配置备份完成") else Logger.w("shared_prefs 不存在，跳过配置备份")
         } catch (e: Exception) {
             Logger.w("配置备份失败: ${e.message}")
         }
@@ -270,77 +262,10 @@ class BackupFileManager(private val context: Context) {
      */
     private fun restoreDataDirectory(backupDir: File) {
         try {
-            val snapshotPrefsDir = File(backupDir, "data_dir/shared_prefs")
-            if (!snapshotPrefsDir.exists()) {
-                Logger.w("备份中没有 shared_prefs，尝试兼容恢复旧版配置文件")
-                restoreLegacyPreferences(backupDir)
-                return
-            }
-
-            val targetPrefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-            targetPrefsDir.mkdirs()
-            snapshotPrefsDir.copyRecursively(targetPrefsDir, overwrite = true)
-            Logger.d("配置恢复完成")
+            val result = PreferencesSnapshot.restore(backupDir, File(context.applicationInfo.dataDir))
+            Logger.d("配置恢复结果: $result")
         } catch (e: Exception) {
             Logger.w("配置恢复失败: ${e.message}")
         }
-    }
-
-    /**
-     * 兼容旧备份：仅恢复 settings.xml
-     */
-    private fun restoreLegacyPreferences(backupDir: File) {
-        try {
-            val backupPrefsFile = File(backupDir, "settings.xml")
-
-            if (backupPrefsFile.exists()) {
-                val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-                if (!prefsDir.exists()) {
-                    prefsDir.mkdirs()
-                }
-
-                val settingsFile = File(prefsDir, "settings.xml")
-                backupPrefsFile.copyTo(settingsFile, overwrite = true)
-
-                // 清理备份文件
-                backupPrefsFile.delete()
-
-                Logger.d("配置文件恢复完成")
-            } else {
-                Logger.w("备份中无配置文件，跳过恢复")
-            }
-        } catch (e: Exception) {
-            Logger.w("配置文件恢复失败: ${e.message}")
-        }
-    }
-
-    /**
-     * 递归复制目录，并排除指定根目录（用于避免把备份工作目录复制进快照）
-     */
-    private fun copyDirectoryWithExcludes(
-        sourceDir: File,
-        targetDir: File,
-        excludedRoots: Set<File>,
-    ) {
-        val excludedPaths = excludedRoots.map { it.canonicalPath }
-
-        sourceDir.walkTopDown()
-            .onEnter { dir ->
-                val dirPath = dir.canonicalPath
-                excludedPaths.none { excluded ->
-                    dirPath == excluded || dirPath.startsWith(excluded + File.separator)
-                }
-            }
-            .forEach { source ->
-                val relativePath = source.relativeTo(sourceDir).path
-                val target =
-                    if (relativePath.isEmpty()) targetDir else File(targetDir, relativePath)
-                if (source.isDirectory) {
-                    target.mkdirs()
-                } else {
-                    target.parentFile?.mkdirs()
-                    source.copyTo(target, overwrite = true)
-                }
-            }
     }
 }

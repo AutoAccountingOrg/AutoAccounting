@@ -130,7 +130,7 @@ class AssetsMap {
      * @param type 账单类型
      * @param isTo true=目标账户, false=来源账户
      */
-    private fun shouldMap(rawName: String, type: BillType, isTo: Boolean): Boolean {
+    internal fun shouldMap(rawName: String, type: BillType, isTo: Boolean): Boolean {
         if (rawName.isEmpty()) return false
         val skipTypes = if (isTo) {
             listOf(BillType.ExpendLending, BillType.ExpendRepayment)

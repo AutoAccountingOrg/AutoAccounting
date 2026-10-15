@@ -23,9 +23,10 @@ import org.ezbook.server.db.model.LogModel
 import org.ezbook.server.tools.SettingUtils
 
 object ServerLog : BaseLogger() {
-    override fun isDebugMode(): Boolean = runBlocking {
-        SettingUtils.debugMode()
-    }
+    /** 数据库未初始化（如 JVM 单元测试、启动早期）时按非调试模式处理，避免日志本身抛异常 */
+    override fun isDebugMode(): Boolean = runCatching {
+        runBlocking { SettingUtils.debugMode() }
+    }.getOrDefault(false)
     override fun logcatFormater(
         priority: LogLevel, file: String, line: Int, msg: String, tr: Throwable?
     ): String {
