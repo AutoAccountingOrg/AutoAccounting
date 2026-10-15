@@ -17,36 +17,12 @@ package net.ankio.auto.ui.api
 
 import android.content.Context
 import android.view.View
-import androidx.compose.runtime.Composable
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import androidx.compose.ui.platform.ViewCompositionStrategy
-import net.ankio.auto.databinding.DialogComposeHostBinding
-import net.ankio.theme.AutoTheme
 
-/**
- * 内容用 Compose 编写的底部弹窗。沿用 BaseSheetDialog 的外壳（圆角/悬浮窗/生命周期），
- * ComponentDialog 在 setContentView 时会挂好 ViewTree 的 Lifecycle/SavedState 所有者。
- */
-abstract class ComposeSheetDialog(context: Context) : BaseSheetDialog<DialogComposeHostBinding>(context) {
-
-    private val composeViewModelStore = object : androidx.lifecycle.ViewModelStoreOwner {
-        override val viewModelStore = androidx.lifecycle.ViewModelStore()
-    }
-
-    @Composable
-    protected abstract fun Content()
-
-    override fun onViewCreated(view: View?) {
-        super.onViewCreated(view)
-        // 悬浮窗模式下宿主是 Service，ComposeView 找不到 ViewTree owner；显式挂到 Dialog 自身
-        // Compose 从 ComposeView 的 window 根内容视图向上查找，所以挂在 decorView 上
-        attachComposeOwners(listOfNotNull(window?.decorView, binding.composeView), this, this, composeViewModelStore)
-        binding.composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-        binding.composeView.setContent { AutoTheme { Content() } }
-    }
-}
+/** Compose 底部弹窗（与 [BaseSheetDialog] 等价，保留名称以减少调用方改动） */
+abstract class ComposeSheetDialog(context: Context) : BaseSheetDialog(context)
 
 /**
  * 给视图挂上 Compose 所需的 ViewTree 所有者。悬浮窗（Service 宿主）下 Dialog 的 decorView

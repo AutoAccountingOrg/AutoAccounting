@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Compose 对话框宿主：BaseSheetDialog 需要 ViewBinding，这里只放一个 ComposeView -->
-<androidx.compose.ui.platform.ComposeView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/composeView"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content" />
