@@ -73,6 +73,12 @@ class PagedList<T>(
         items = items.map { if (predicate(it)) item else it }
     }
 
+    /** 本地移动一项（拖拽/上下移排序） */
+    fun move(from: Int, to: Int) {
+        if (from !in items.indices || to !in items.indices || from == to) return
+        items = items.toMutableList().apply { add(to, removeAt(from)) }
+    }
+
     fun removeWhere(predicate: (T) -> Boolean) {
         items = items.filterNot(predicate)
     }

@@ -297,8 +297,7 @@
     <fragment
         android:id="@+id/assetMapFragment"
         android:name="net.ankio.auto.ui.fragment.AssetMapFragment"
-        android:label="@string/title_map"
-        tools:layout="@layout/fragment_map">
+        android:label="@string/title_map">
 
     </fragment>
 
