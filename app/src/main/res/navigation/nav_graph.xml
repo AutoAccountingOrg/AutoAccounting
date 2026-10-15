@@ -209,8 +209,7 @@
     <fragment
         android:id="@+id/bookFragment"
         android:name="net.ankio.auto.ui.fragment.BookFragment"
-        android:label="@string/title_books"
-        tools:layout="@layout/fragment_book">
+        android:label="@string/title_books">
 
         <action
             android:id="@+id/action_bookFragment_to_bookEditFragment"
