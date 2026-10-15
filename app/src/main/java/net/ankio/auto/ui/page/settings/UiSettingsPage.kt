@@ -53,13 +53,16 @@ class UiSettingsPage : ComposePage() {
                     .map { (k, v) -> k to v },
             )
         }
-        UiSettingsScreen(
-            options = options,
-            modifier = Modifier.fillMaxSize(),
-            onThemeChanged = {
-                NightMode.apply(requireContext())
-                activity?.recreate()
-            },
-        )
+        // 与其它设置子页一致：带标题栏与返回
+        net.ankio.auto.ui.screen.common.ListPage(getString(R.string.setting_title_appearance), ::navigateUp) {
+            UiSettingsScreen(
+                options = options,
+                modifier = Modifier.fillMaxSize(),
+                onThemeChanged = {
+                    NightMode.apply(requireContext())
+                    activity?.recreate()
+                },
+            )
+        }
     }
 }
