@@ -68,6 +68,7 @@ class NavRegistryTest {
         R.id.pageSignaturesFragment,
         R.id.remarkFormatFragment,
         R.id.aiConfigFragment,
+        R.id.statisticFragment,
         // MIGRATED_PAGES
     )
 

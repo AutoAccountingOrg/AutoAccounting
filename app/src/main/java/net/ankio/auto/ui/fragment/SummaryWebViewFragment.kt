@@ -19,13 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.summary.SummaryScreen
 import net.ankio.auto.ui.screen.summary.SummaryViewModel
 import net.ankio.auto.utils.PeriodSelector
 
 /** 消费分析报告 —— nav_graph 宿主 */
-class SummaryWebViewFragment : ComposeFragment() {
+class SummaryWebViewFragment : ComposePage() {
     @Composable
     override fun Content() {
         val vm = viewModel<SummaryViewModel>(factory = viewModelFactory {
