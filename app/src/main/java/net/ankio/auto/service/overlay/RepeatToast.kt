@@ -20,15 +20,9 @@ import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
-import android.view.LayoutInflater
-import android.view.View
 import android.view.WindowManager
-import android.widget.FrameLayout
-import android.widget.TextView
-import net.ankio.auto.R
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.utils.ToastUtils
-import net.ankio.auto.utils.toThemeCtx
 
 /**
  * RepeatToast：重复账单提示用的轻量级悬浮 Toast。
@@ -47,8 +41,8 @@ import net.ankio.auto.utils.toThemeCtx
 class RepeatToast(
     private val context: Context
 ) {
-    /** 悬浮视图 */
-    private var rootView: View? = null
+    /** 悬浮视图（Compose） */
+    private var host: OverlayComposeView? = null
 
     /** 窗口管理器 */
     private var windowManager: WindowManager? = null
@@ -78,27 +72,15 @@ class RepeatToast(
         val wm = appCtx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         windowManager = wm
 
-        // 视图使用主题化的 Context 进行膨胀，保证主题属性可用
-        val themedCtx = context.toThemeCtx()
-        val inflationParent = FrameLayout(themedCtx)
-        val view = LayoutInflater.from(themedCtx).inflate(R.layout.repeat_toast, inflationParent, false)
-        rootView = view
-
-        val msgView = view.findViewById<TextView>(R.id.message)
-        val actionView = view.findViewById<TextView>(R.id.action)
-
-        msgView.text = message
-        if (action.isNotEmpty()) {
-            actionView.visibility = View.VISIBLE
-            actionView.text = action
-            actionView.setOnClickListener {
+        val created = OverlayComposeView(context) {
+            RepeatToastContent(message, action) {
                 Logger.d("RepeatToast action clicked")
                 runCatching { onAction.invoke() }
                 dismissInternal()
             }
-        } else {
-            actionView.visibility = View.GONE
         }
+        host = created
+        val view = created.view
 
         // 布局参数：贴近 Toast 行为，底部居中，略上移
         val params = WindowManager.LayoutParams(
@@ -141,9 +123,10 @@ class RepeatToast(
      */
     private fun dismissInternal() {
         mainHandler.removeCallbacks(autoDismissRunnable)
-        val view = rootView
+        val created = host
+        val view = created?.view
         val wm = windowManager
-        rootView = null
+        host = null
         windowManager = null
         isShown = false
 
@@ -156,5 +139,6 @@ class RepeatToast(
                 }
             }.onFailure { Logger.w("RepeatToast removeView failed: ${it.message}") }
         }
+        created?.destroy()
     }
 }
