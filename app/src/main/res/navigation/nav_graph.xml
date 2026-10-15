@@ -270,8 +270,7 @@
     <fragment
         android:id="@+id/assetFragment"
         android:name="net.ankio.auto.ui.fragment.AssetFragment"
-        android:label="@string/title_assets"
-        tools:layout="@layout/fragment_asset">
+        android:label="@string/title_assets">
 
         <action
             android:id="@+id/action_assetFragment_to_assetEditFragment"
