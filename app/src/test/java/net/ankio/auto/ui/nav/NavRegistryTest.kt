@@ -63,6 +63,7 @@ class NavRegistryTest {
         R.id.orderFragment,
         R.id.categoryEditFragment,
         R.id.categoryMapFragment,
+        R.id.bookFragment,
         // MIGRATED_PAGES
     )
 

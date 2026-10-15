@@ -20,17 +20,16 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import net.ankio.auto.R
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.book.BookRepository
 import net.ankio.auto.ui.screen.book.BookScreen
 import net.ankio.auto.ui.screen.book.BookViewModel
 import net.ankio.auto.ui.utils.ToastUtils
 
 /** 账本管理 —— nav_graph 宿主 */
-class BookFragment : ComposeFragment() {
+class BookFragment : ComposePage() {
     private var vm: BookViewModel? = null
 
     override fun onResume() {
