@@ -34,6 +34,9 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
+import net.ankio.auto.ui.api.LocalAppNavigator
+import net.ankio.auto.ui.nav.NavDest
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -90,12 +93,12 @@ fun HomeScreen(navController: NavHostController) {
             val args = remember(entry) {
                 entry.savedStateHandle.get<Bundle>(NavRegistry.ARGS_KEY) ?: Bundle()
             }
-            AndroidFragment(
-                clazz = NavRegistry.fragmentOf(dest),
-                modifier = Modifier
+            NavDestination(
+                NavRegistry.destOf(dest),
+                Modifier
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Bottom)),
-                arguments = args,
+                args,
             )
         }
     }
@@ -106,10 +109,7 @@ private fun TabsPage() {
     var currentTab by rememberSaveable { mutableStateOf(HomeTabs.HOME) }
     Column(Modifier.fillMaxSize()) {
         key(currentTab) {
-            AndroidFragment(
-                clazz = NavRegistry.fragmentOf(currentTab.dest),
-                modifier = Modifier.weight(1f),
-            )
+            NavDestination(NavRegistry.destOf(currentTab.dest), Modifier.weight(1f), Bundle())
         }
         ThemeNavigationBar {
             HomeTabs.entries.forEach { tab ->
@@ -122,5 +122,18 @@ private fun TabsPage() {
                 )
             }
         }
+    }
+}
+
+/** 渲染一个目的地：Compose 页面直接组合；未迁移的 Fragment 仍经 AndroidFragment 承载 */
+@Composable
+private fun NavDestination(dest: NavDest, modifier: Modifier, args: Bundle) {
+    when (dest) {
+        is NavDest.Page -> {
+            val navigator = LocalAppNavigator.current
+            val page = remember(dest) { dest.create().also { it.arguments = args } }
+            Box(modifier) { page.Render(navigator) }
+        }
+        is NavDest.FragmentDest -> AndroidFragment(clazz = dest.clazz, modifier = modifier, arguments = args)
     }
 }

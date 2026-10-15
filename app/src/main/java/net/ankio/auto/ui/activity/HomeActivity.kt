@@ -18,6 +18,8 @@ package net.ankio.auto.ui.activity
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import net.ankio.auto.ui.api.LocalAppNavigator
 import androidx.compose.runtime.DisposableEffect
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
@@ -99,6 +101,6 @@ class HomeActivity : BaseComposeActivity(), AppNavigatorOwner {
 
         val controller = rememberNavController()
         navController = controller
-        HomeScreen(controller)
+        CompositionLocalProvider(LocalAppNavigator provides navigator) { HomeScreen(controller) }
     }
 }

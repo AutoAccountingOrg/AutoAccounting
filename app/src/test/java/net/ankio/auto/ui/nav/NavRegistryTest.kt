@@ -37,10 +37,14 @@ class NavRegistryTest {
     }
 
     @Test
-    fun allDestinationsAreFragments() {
+    fun allDestinationsRegistered() {
         assertEquals(33, NavRegistry.destinations.size)
-        NavRegistry.destinations.values.forEach {
-            assertTrue(androidx.fragment.app.Fragment::class.java.isAssignableFrom(it))
+    }
+
+    @Test
+    fun pageDestinationsCreateFreshInstances() {
+        NavRegistry.destinations.values.filterIsInstance<NavDest.Page>().forEach {
+            assertTrue(it.create() !== it.create())
         }
     }
 }
