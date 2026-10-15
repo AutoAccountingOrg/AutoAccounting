@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.core.net.toUri
 import net.ankio.auto.R
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.about.AboutController
 import net.ankio.auto.ui.screen.about.AboutEffects
 import net.ankio.auto.ui.screen.about.AboutScreen
@@ -30,7 +30,7 @@ import net.ankio.auto.utils.PrefManager
 import net.ankio.auto.utils.SystemUtils
 
 /** 关于应用 —— nav_graph 宿主 */
-class AboutPreferenceFragment : ComposeFragment() {
+class AboutPreferenceFragment : ComposePage() {
 
     private val effects = object : AboutEffects {
         override fun openUrl(url: String) = CustomTabsHelper.launchUrlOrCopy(url)
