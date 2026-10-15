@@ -95,8 +95,7 @@
     <fragment
         android:id="@+id/RuleEditV3Fragment"
         android:name="net.ankio.auto.ui.fragment.RuleEditV3Fragment"
-        android:label="@string/title_rule_edit"
-        tools:layout="@layout/fragment_rule_v3_edit" />
+        android:label="@string/title_rule_edit" />
 
 
     <fragment

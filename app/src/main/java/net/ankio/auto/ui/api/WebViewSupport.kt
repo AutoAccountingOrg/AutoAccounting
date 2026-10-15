@@ -28,7 +28,7 @@ import net.ankio.auto.ui.utils.resToColor
 import net.ankio.auto.utils.PrefManager
 
 /**
- * WebView 通用初始化与主题色注入，供 BaseWebViewFragment 与 Compose 的 ThemedWebView 共用。
+ * WebView 通用初始化与主题色注入，供 Compose 的 ThemedWebView 使用。
  */
 object WebViewSupport {
 
