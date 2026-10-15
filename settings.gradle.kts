@@ -24,6 +24,9 @@ include(":xposedlib")
 project(":xposedlib").projectDir = file("XposedLib/lib")
 project(":xposedlib").buildFileName = "../../gradle/submodules/xposedlib.gradle.kts"
 include(":shell")
+// shell 为 Git 子模块（AnkioTomas/shell），库代码在 shell/lib，构建脚本由宿主提供
+project(":shell").projectDir = file("shell/lib")
+project(":shell").buildFileName = "../../gradle/submodules/shell.gradle.kts"
 include(":ocr")
 include(":test")
 include(":theme")
