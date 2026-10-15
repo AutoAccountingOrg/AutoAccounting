@@ -71,6 +71,7 @@ class NavRegistryTest {
         R.id.statisticFragment,
         R.id.analysisDetailFragment,
         R.id.bookEditFragment,
+        R.id.logFragment,
         // MIGRATED_PAGES
     )
 

@@ -23,7 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import net.ankio.auto.R
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.log.LogScreen
 import net.ankio.auto.ui.screen.log.LogViewModel
 import net.ankio.auto.ui.utils.LoadingUtils
@@ -32,7 +32,7 @@ import net.ankio.auto.utils.SystemUtils
 import net.ankio.auto.utils.getAppInfoFromPackageName
 
 /** 日志 —— nav_graph 宿主 */
-class LogFragment : ComposeFragment() {
+class LogFragment : ComposePage() {
 
     @Composable
     override fun Content() {
