@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">基于本地规则的自动记账模块。</string>
+    <string name="hook_menu_title">自动记账</string>
+</resources>

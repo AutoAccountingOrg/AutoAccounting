@@ -1,4 +1,3 @@
-import java.util.Calendar
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -52,8 +51,9 @@ materialThemeBuilder {
     generatePalette = true
 }
 
-val appVersionCode = calculateVersionCode()
-val appVersionName = "4.0.2"
+val appVersionCode: Int by rootProject.extra
+val appVersionName: String by rootProject.extra
+val appApplicationId: String by rootProject.extra
 
 base {
     archivesName.set("app-$appVersionName($appVersionCode)")
@@ -71,7 +71,7 @@ android {
 
 
     defaultConfig {
-        applicationId = "net.ankio.auto"
+        applicationId = appApplicationId
         minSdk = 29
         targetSdk = 36
         versionCode = appVersionCode
@@ -168,13 +168,6 @@ android {
     }
 
 }
-fun calculateVersionCode(): Int {
-    val calendar = Calendar.getInstance()
-    val year = calendar.get(Calendar.YEAR)
-    val month = calendar.get(Calendar.MONTH) + 1
-    val day = calendar.get(Calendar.DAY_OF_MONTH)
-    return year * 10000 + month * 100 + day
-}
 
 configurations.configureEach {
     exclude("androidx.appcompat", "appcompat")
@@ -222,9 +215,6 @@ dependencies {
     implementation(libs.toaster)
     implementation(libs.androidx.lifecycle.service)
 
-    // xp依赖
-    compileOnly(libs.xposed)
-
     // flexbox
     implementation(libs.flexbox)
 
@@ -235,14 +225,9 @@ dependencies {
     // okhttp
     implementation(libs.okhttp)
 
-    // Dex工具
-    implementation(project(":xposedlib"))
-
-    // xml2json
-    implementation(libs.xmltojson)
-
     implementation(project(":server"))
     implementation(project(":client"))
+    implementation(project(":hook"))
     implementation(project(":theme"))
     implementation(project(":shell"))
     implementation(project(":ocr"))

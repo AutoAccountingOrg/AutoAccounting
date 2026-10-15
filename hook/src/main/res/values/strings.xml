@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">Local rule-based automatic accounting module.</string>
+    <string name="hook_menu_title">Auto Accounting</string>
+</resources>
