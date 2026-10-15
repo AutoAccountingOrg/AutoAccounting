@@ -46,16 +46,23 @@ class SwitchPref(
     override val enabled: () -> Boolean = { true },
 ) : Pref
 
+/** 单选；[options] 返回 (显示文本, 值) 列表 */
 class ChoicePref(
     override val key: String,
     override val icon: Int,
     override val title: Int,
-    @ArrayRes val entries: Int,
-    @ArrayRes val values: Int,
+    val options: (Context) -> List<Pair<String, String>>,
     val get: () -> String,
     val set: (String) -> Unit,
     override val enabled: () -> Boolean = { true },
-) : Pref
+) : Pref {
+    constructor(
+        key: String, icon: Int, title: Int, @ArrayRes entries: Int, @ArrayRes values: Int,
+        get: () -> String, set: (String) -> Unit, enabled: () -> Boolean = { true },
+    ) : this(key, icon, title, { ctx ->
+        ctx.resources.getStringArray(entries).zip(ctx.resources.getStringArray(values))
+    }, get, set, enabled)
+}
 
 class ClickPref(
     override val key: String,

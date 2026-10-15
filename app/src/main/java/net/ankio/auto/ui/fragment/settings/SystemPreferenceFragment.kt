@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 ankio(ankio@ankio.net)
+ * Copyright (C) 2026 ankio(ankio@ankio.net)
  * Licensed under the Apache License, Version 3.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,206 +15,62 @@
 
 package net.ankio.auto.ui.fragment.settings
 
-import android.text.TextUtils
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.preference.Preference
-import androidx.preference.PreferenceDataStore
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import net.ankio.auto.R
 import net.ankio.auto.autoApp
 import net.ankio.auto.http.api.DatabaseAPI
 import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.api.BasePreferenceFragment
-import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.dialog.BottomSheetDialogBuilder
+import net.ankio.auto.ui.api.PrefsFragment
+import net.ankio.auto.ui.screen.common.ConfirmSheet
+import net.ankio.auto.ui.screen.prefs.SystemPrefs
 import net.ankio.auto.ui.utils.LoadingUtils
 import net.ankio.auto.ui.utils.ToastUtils
-import net.ankio.auto.util.LangList
-import net.ankio.auto.utils.PrefManager
 import net.ankio.auto.utils.SystemUtils
-import rikka.core.util.ResourceUtils
-import rikka.html.text.HtmlCompat
 import rikka.material.app.LocaleDelegate
-import rikka.material.preference.MaterialSwitchPreference
-import rikka.preference.SimpleMenuPreference
-import java.util.Locale
 
-/**
- * 系统设置页面
- * 包含：外观设置（语言、主题）、更新设置、高级功能
- */
-class SystemPreferenceFragment : BasePreferenceFragment() {
+/** 系统设置 */
+class SystemPreferenceFragment : PrefsFragment() {
+    override val titleRes = R.string.setting_title_system
 
-    override fun getTitleRes(): Int = R.string.setting_title_system
+    private var confirmClear by mutableStateOf(false)
 
-    override fun getPreferencesRes(): Int = R.xml.settings_system
+    private val effects = object : SystemPrefs.Effects {
+        override fun applyLocale(tag: String) {
+            val locale = autoApp.getLocale(tag)
+            val config = resources.configuration
+            config.setLocale(locale)
+            LocaleDelegate.defaultLocale = locale
+            requireContext().createConfigurationContext(config)
+            requireActivity().recreate()
+        }
+        override fun applyNightMode(mode: Int) = AppCompatDelegate.setDefaultNightMode(mode)
+        override fun recreate() { activity?.recreate() }
+        override fun clearDatabase() { confirmClear = true }
+    }
 
-    override fun createDataStore(): PreferenceDataStore = SystemDataStore()
+    override fun createController() = SystemPrefs.controller(SystemPrefs.store(), effects)
 
-    /**
-     * 设置自定义偏好行为
-     */
-    override fun setupPreferences() {
-        super.setupPreferences()
-
-        // 设置语言偏好
-        setupLanguagePreference()
-
-        // 设置主题偏好
-        setupThemePreferences()
-
-        // 设置更新渠道偏好
-        setupAppChannelPreference()
-
-        // 清除数据库
-        findPreference<Preference>("clearDatabase")?.setOnPreferenceClickListener {
-            showClearDatabaseDialog()
-            true
+    @Composable
+    override fun Content() {
+        super.Content()
+        if (confirmClear) {
+            ConfirmSheet(
+                stringResource(R.string.setting_clear_database), stringResource(R.string.clear_db_msg),
+                onConfirm = { confirmClear = false; performClear() }, onDismiss = { confirmClear = false },
+                confirmText = stringResource(R.string.btn_confirm), cancelText = stringResource(R.string.btn_cancel),
+            )
         }
     }
 
-    /**
-     * 设置语言选择偏好
-     */
-    private fun setupLanguagePreference() {
-        findPreference<SimpleMenuPreference>("language")?.let {
-            val userLocale = autoApp.getLocale(PrefManager.language)
-            val entries = buildList {
-                for (lang in LangList.LOCALES) {
-                    if (lang == "SYSTEM") {
-                        add(getString(rikka.core.R.string.follow_system))
-                    } else {
-                        val locale = Locale.forLanguageTag(lang)
-                        add(
-                            HtmlCompat.fromHtml(
-                                locale.getDisplayName(locale),
-                                HtmlCompat.FROM_HTML_MODE_LEGACY
-                            )
-                        )
-                    }
-                }
-            }
-            it.entries = entries.toTypedArray()
-            it.entryValues = LangList.LOCALES
-            setLanguageSummary(it, userLocale)
-
-            it.setOnPreferenceChangeListener { _, newValue ->
-                val locale = autoApp.getLocale(newValue as String)
-                updateLocale(locale)
-                true
-            }
-        }
-    }
-
-    /**
-     * 设置语言偏好的摘要显示
-     */
-    private fun setLanguageSummary(preference: SimpleMenuPreference, userLocale: Locale) {
-        if (preference.value == "SYSTEM") {
-            preference.summary = getString(rikka.core.R.string.follow_system)
-        } else {
-            val locale = Locale.forLanguageTag(preference.value)
-            preference.summary =
-                if (!TextUtils.isEmpty(locale.script)) {
-                    locale.getDisplayScript(userLocale)
-                } else {
-                    locale.getDisplayName(userLocale)
-                }
-        }
-    }
-
-    /**
-     * 更新应用语言设置
-     */
-    private fun updateLocale(locale: Locale) {
-        val config = resources.configuration
-        config.setLocale(locale)
-        LocaleDelegate.defaultLocale = locale
-        requireContext().createConfigurationContext(config)
-        requireActivity().recreate()
-    }
-
-    /**
-     * 设置主题相关偏好
-     */
-    private fun setupThemePreferences() {
-        // 深色主题模式设置
-        findPreference<SimpleMenuPreference>("darkTheme")?.setOnPreferenceChangeListener { _, newValue ->
-            val newMode = (newValue as String).toInt()
-            if (PrefManager.darkTheme != newMode) {
-                AppCompatDelegate.setDefaultNightMode(newMode)
-            }
-            true
-        }
-
-        // 纯黑深色主题设置
-        findPreference<MaterialSwitchPreference>("blackDarkTheme")?.setOnPreferenceChangeListener { _, _ ->
-            if (ResourceUtils.isNightMode(requireContext().resources.configuration)) {
-                activity?.recreate()
-            }
-            true
-        }
-
-        // 跟随系统主题色设置
-        findPreference<MaterialSwitchPreference>("followSystemAccent")?.setOnPreferenceChangeListener { _, _ ->
-            activity?.recreate()
-            true
-        }
-
-        // 主题颜色设置
-        findPreference<SimpleMenuPreference>("themeColor")?.setOnPreferenceChangeListener { _, _ ->
-            activity?.recreate()
-            true
-        }
-    }
-
-    /**
-     * 设置更新渠道偏好显示
-     */
-    private fun setupAppChannelPreference() {
-        findPreference<SimpleMenuPreference>("appChannel")?.let { preference ->
-            // 获取当前值对应的显示文本
-            val currentValue = PrefManager.appChannel
-            val entryValues = preference.entryValues
-            val entries = preference.entries
-
-            // 找到当前值对应的显示文本
-            val index = entryValues?.indexOf(currentValue) ?: -1
-            if (index >= 0 && index < (entries?.size ?: 0)) {
-                preference.summary = entries[index]
-            } else {
-                preference.summary = currentValue // 如果找不到对应文本，直接显示值
-            }
-
-            // 设置值变化监听器，更新显示
-            preference.setOnPreferenceChangeListener { _, newValue ->
-                val newIndex = entryValues?.indexOf(newValue) ?: -1
-                if (newIndex >= 0 && newIndex < (entries?.size ?: 0)) {
-                    preference.summary = entries[newIndex]
-                }
-                true
-            }
-        }
-    }
-
-    /**
-     * 显示清除数据库确认对话框
-     */
-    private fun showClearDatabaseDialog() {
-        BaseSheetDialog.create<BottomSheetDialogBuilder>(requireContext())
-            .setTitleInt(R.string.setting_clear_database)
-            .setMessage(R.string.clear_db_msg)
-            .setPositiveButton(R.string.btn_confirm) { _, _ ->
-                performClearDatabase()
-            }
-            .setNegativeButton(R.string.btn_cancel) { _, _ -> }
-            .show()
-    }
-
-    /**
-     * 执行清除数据库操作
-     */
-    private fun performClearDatabase() {
-        launch {
+    private fun performClear() {
+        viewLifecycleOwner.lifecycleScope.launch {
             val loading = LoadingUtils(requireContext())
             loading.show(R.string.clearing)
             try {
@@ -229,63 +85,4 @@ class SystemPreferenceFragment : BasePreferenceFragment() {
             }
         }
     }
-
-    /**
-     * 系统设置数据存储类
-     */
-    class SystemDataStore : PreferenceDataStore() {
-        override fun getBoolean(key: String?, defValue: Boolean): Boolean {
-            return when (key) {
-                // 外观设置
-                "followSystemAccent" -> PrefManager.followSystemAccent
-                "blackDarkTheme" -> PrefManager.blackDarkTheme
-                // 更新
-                "autoCheckAppUpdate" -> PrefManager.autoCheckAppUpdate
-                "autoCheckRuleUpdate" -> PrefManager.autoCheckRuleUpdate
-                // 高级功能
-                "debugMode" -> PrefManager.debugMode
-                "sendErrorReport" -> PrefManager.sendErrorReport
-                else -> defValue
-            }
-        }
-
-        override fun putBoolean(key: String?, value: Boolean) {
-            when (key) {
-                // 外观设置
-                "followSystemAccent" -> PrefManager.followSystemAccent = value
-                "blackDarkTheme" -> PrefManager.blackDarkTheme = value
-                // 更新
-                "autoCheckAppUpdate" -> PrefManager.autoCheckAppUpdate = value
-                "autoCheckRuleUpdate" -> PrefManager.autoCheckRuleUpdate = value
-                // 高级功能
-                "debugMode" -> PrefManager.debugMode = value
-                "sendErrorReport" -> PrefManager.sendErrorReport = value
-            }
-        }
-
-        override fun getString(key: String?, defValue: String?): String? {
-            return when (key) {
-                // 外观设置
-                "language" -> PrefManager.language
-                "themeColor" -> PrefManager.themeColor
-                "darkTheme" -> PrefManager.darkTheme.toString()
-                // 更新
-                "appChannel" -> PrefManager.appChannel
-                else -> defValue
-            }
-        }
-
-        override fun putString(key: String?, value: String?) {
-            val safeValue = value ?: ""
-            when (key) {
-                // 外观设置
-                "language" -> PrefManager.language = safeValue
-                "themeColor" -> PrefManager.themeColor = safeValue
-                "darkTheme" -> PrefManager.darkTheme = safeValue.toIntOrNull() ?: -1
-                // 更新
-                "appChannel" -> PrefManager.appChannel = safeValue
-            }
-        }
-    }
 }
-

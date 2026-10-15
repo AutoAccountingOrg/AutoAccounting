@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -86,8 +85,9 @@ private fun PrefItem(p: Pref, c: PrefsController, pos: SettingCardPosition) {
             startAction = icon, modifier = m, summary = p.summary?.let { stringResource(it) }, position = pos,
         )
         is ChoicePref -> {
-            val entries = stringArrayResource(p.entries).toList()
-            val values = stringArrayResource(p.values).toList()
+            val opts = remember(p.key) { p.options(ctx) }
+            val entries = opts.map { it.first }
+            val values = opts.map { it.second }
             ThemeSettingDropdown(
                 items = entries, selectedIndex = values.indexOf(p.get()).coerceAtLeast(0),
                 onSelectedIndexChange = { c.choose(p, values[it]) }, title = stringResource(p.title),
