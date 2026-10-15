@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 ankio(ankio@ankio.net)
+ * Copyright (C) 2026 ankio(ankio@ankio.net)
  * Licensed under the Apache License, Version 3.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,121 +12,42 @@
  *  See the License for the specific language governing permissions and
  *   limitations under the License.
  */
-
 package net.ankio.auto.ui.dialog
 
-import android.view.View
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import net.ankio.auto.R
-import net.ankio.auto.databinding.DialogBillMoreBinding
-import net.ankio.auto.ui.adapter.BillItemAdapter
-import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.components.WrapContentLinearLayoutManager
 import net.ankio.auto.http.api.BillAPI
+import net.ankio.auto.ui.api.BaseSheetDialog
+import net.ankio.auto.ui.api.ComposeSheetDialog
+import net.ankio.auto.ui.screen.billmore.BillMoreList
+import net.ankio.auto.ui.screen.billmore.BillMoreState
+import net.ankio.auto.ui.screen.common.BillRowPrefs
 import org.ezbook.server.db.model.BillInfoModel
 
-/**
- * 账单组详情对话框
- *
- * 用于显示账单组内的所有账单项，支持编辑和解除分组操作
- *
- * 使用方式：
- * ```kotlin
- * BaseSheetDialog.create<BillMoreDialog>(context)
- *     .setBillInfo(billInfoModel)
- *     .setOnReload { dialog -> refreshData() }
- *     .show()
- * ```
- */
-class BillMoreDialog internal constructor(
-    context: android.content.Context
-) : BaseSheetDialog<DialogBillMoreBinding>(context) {
-
+/** 合并账单详情弹窗（Compose 内容）：点击编辑子账单，长按取消合并；API 与旧版一致 */
+class BillMoreDialog internal constructor(context: Context) : ComposeSheetDialog(context) {
     private var billInfoModel: BillInfoModel? = null
     private var onReload: ((BillMoreDialog) -> Unit)? = null
-    private val adapter = BillItemAdapter(false)
 
-    /**
-     * 设置账单信息
-     * @param billInfo 账单信息模型
-     * @return 当前对话框实例，支持链式调用
-     */
-    fun setBillInfo(billInfo: BillInfoModel) = apply {
-        this.billInfoModel = billInfo
+    fun setBillInfo(billInfo: BillInfoModel) = apply { billInfoModel = billInfo }
+    fun setOnReload(callback: (BillMoreDialog) -> Unit) = apply { onReload = callback }
+
+    @Composable
+    override fun Content() {
+        val id = billInfoModel?.id ?: return
+        val state = remember { BillMoreState { BillAPI.getBillByGroup(id) } }
+        val prefs = remember { BillRowPrefs() }
+        LaunchedEffect(state) { state.refresh() }
+        BillMoreList(state, prefs,
+            onEdit = { b -> BaseSheetDialog.create<BillEditorDialog>(ctx).setBillInfo(b).setOnConfirm { state.replace(it) }.show() },
+            onUngroup = { b ->
+                BaseSheetDialog.create<BottomSheetDialogBuilder>(ctx)
+                    .setTitleInt(R.string.un_group_title).setMessage(R.string.un_group_message)
+                    .setPositiveButton(R.string.sure_msg) { _, _ -> launch { BillAPI.unGroup(b.id); onReload?.invoke(this@BillMoreDialog) } }
+                    .setNegativeButton(R.string.cancel_msg) { _, _ -> }.show()
+            })
     }
-
-    /**
-     * 设置重新加载回调
-     * @param callback 重新加载回调函数
-     * @return 当前对话框实例，支持链式调用
-     */
-    fun setOnReload(callback: (BillMoreDialog) -> Unit) = apply {
-        this.onReload = callback
-    }
-
-    override fun onViewCreated(view: View?) {
-        super.onViewCreated(view)
-
-        val statusPage = binding.statusPage
-        val recyclerView = statusPage.contentView!!
-        val layoutManager = WrapContentLinearLayoutManager(context)
-        recyclerView.layoutManager = layoutManager
-
-        // 设置点击事件 - 编辑账单
-        adapter.setOnItemClickListener { item, position ->
-            create<BillEditorDialog>(context)
-                .setBillInfo(item)
-                .setOnConfirm { updatedBill ->
-                    adapter.updateItem(position, updatedBill)
-                }
-                .show()
-        }
-
-        // 设置长按事件 - 解除分组
-        adapter.setOnItemLongClickListener { item, position ->
-            create<BottomSheetDialogBuilder>(context)
-                .setTitleInt(R.string.un_group_title)
-                .setMessage(R.string.un_group_message)
-                .setPositiveButton(R.string.sure_msg) { _, _ ->
-                    launch {
-                        BillAPI.unGroup(item.id)
-                        onReload?.invoke(this@BillMoreDialog)
-                    }
-                }
-                .setNegativeButton(R.string.cancel_msg) { _, _ -> }
-                .show()
-        }
-
-        recyclerView.adapter = adapter
-        loadBillData()
-    }
-
-    /**
-     * 加载账单数据
-     */
-    private fun loadBillData() {
-        val billInfo = billInfoModel ?: return
-
-        binding.statusPage.showLoading()
-        launch {
-            try {
-                val bills = BillAPI.getBillByGroup(billInfo.id)
-                withContext(Dispatchers.Main) {
-                    if (bills.isEmpty()) {
-                        binding.statusPage.showEmpty()
-                    } else {
-                        adapter.updateItems(bills)
-                        binding.statusPage.showContent()
-                    }
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    binding.statusPage.showError()
-                }
-            }
-        }
-    }
-
-
 }
