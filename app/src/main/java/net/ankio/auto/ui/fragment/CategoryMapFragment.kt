@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 ankio(ankio@ankio.net)
+ * Copyright (C) 2026 ankio(ankio@ankio.net)
  * Licensed under the Apache License, Version 3.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,86 +15,34 @@
 
 package net.ankio.auto.ui.fragment
 
-import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.appcompat.widget.SearchView
-import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.RecyclerView
-import net.ankio.auto.R
-import net.ankio.auto.databinding.FragmentCategoryMapBinding
-import net.ankio.auto.http.api.CategoryMapAPI
-import net.ankio.auto.ui.adapter.CategoryMapAdapter
-import net.ankio.auto.ui.api.BasePageFragment
-import net.ankio.auto.ui.components.MaterialSearchView
-import net.ankio.auto.ui.components.WrapContentLinearLayoutManager
-import org.ezbook.server.db.model.CategoryMapModel
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import net.ankio.auto.ui.api.BaseSheetDialog
+import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.dialog.BookSelectorDialog
+import net.ankio.auto.ui.dialog.CategorySelectorDialog
+import net.ankio.auto.ui.screen.categorymap.CategoryMapScreen
+import net.ankio.auto.ui.screen.categorymap.CategoryMapViewModel
+import net.ankio.auto.utils.BillTool
 
-/**
- * 分类映射Fragment
- *
- * 该Fragment负责显示和管理分类映射列表，提供以下功能：
- * - 显示所有分类映射列表
- * - 搜索分类映射
- * - 编辑分类映射
- * - 分页加载更多数据
- *
- * 继承自BasePageFragment提供分页功能
- */
-class CategoryMapFragment : BasePageFragment<CategoryMapModel, FragmentCategoryMapBinding>() {
-
-    /** 搜索关键词 */
-    private var searchData: String = ""
-
-    /**
-     * 加载分类映射数据
-     * @return 当前页的分类映射列表
-     */
-    override suspend fun loadData(): List<CategoryMapModel> {
-        return CategoryMapAPI.list(page, pageSize, searchData)
-    }
-
-    /**
-     * 创建RecyclerView适配器
-     * @return CategoryMapAdapter实例
-     */
-    override fun onCreateAdapter(): RecyclerView.Adapter<*> {
-        // 设置RecyclerView布局管理器
-        statusPage.contentView?.layoutManager = WrapContentLinearLayoutManager(context)
-        return CategoryMapAdapter(requireActivity())
-    }
-
-
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-
-        binding.topAppBar.setNavigationOnClickListener { findNavController().popBackStack() }
-        // 设置工具栏搜索功能
-        setupSearchView()
-    }
-
-    /**
-     * 设置搜索视图
-     */
-    private fun setupSearchView() {
-        val searchItem = binding.topAppBar.menu.findItem(R.id.action_search)
-
-        if (searchItem != null) {
-            val searchView = searchItem.actionView as MaterialSearchView
-            searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-                override fun onQueryTextSubmit(query: String?): Boolean {
-                    return true
+/** 分类映射 —— nav_graph 宿主；选择器暂沿用旧 View 弹窗 */
+class CategoryMapFragment : ComposeFragment() {
+    @Composable
+    override fun Content() {
+        val vm = viewModel<CategoryMapViewModel>()
+        CategoryMapScreen(vm, onBack = ::navigateUp, onEdit = { item ->
+            BaseSheetDialog.create<BookSelectorDialog>(requireActivity())
+                .setShowSelect(true)
+                .setCallback { book, type ->
+                    BaseSheetDialog.create<CategorySelectorDialog>(requireActivity())
+                        .setBook(book.remoteId)
+                        .setType(type)
+                        .setCallback { c1, c2 ->
+                            vm.updateMapping(item, BillTool.getCateName(c1?.name ?: "", c2?.name))
+                        }
+                        .show()
                 }
-
-                override fun onQueryTextChange(newText: String?): Boolean {
-                    searchData = newText ?: ""
-                    reload() // 重新加载数据
-                    return true
-                }
-            })
-        }
+                .show()
+        })
     }
 }

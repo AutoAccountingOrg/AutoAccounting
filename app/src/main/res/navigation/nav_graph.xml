@@ -267,8 +267,7 @@
     <fragment
         android:id="@+id/categoryMapFragment"
         android:name="net.ankio.auto.ui.fragment.CategoryMapFragment"
-        android:label="@string/title_category_map"
-        tools:layout="@layout/fragment_category_map">
+        android:label="@string/title_category_map">
 
     </fragment>
 
