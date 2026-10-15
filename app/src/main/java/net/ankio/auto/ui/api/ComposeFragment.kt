@@ -43,7 +43,7 @@ abstract class ComposeFragment : Fragment() {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
             AutoTheme {
-                ThemeSurface { Content() }
+                ThemeSurface { this@ComposeFragment.Content() }
             }
         }
     }
