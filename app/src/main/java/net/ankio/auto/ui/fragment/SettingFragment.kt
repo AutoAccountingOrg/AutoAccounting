@@ -20,10 +20,9 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.nav.appNav
 import net.ankio.auto.R
 import net.ankio.auto.http.LicenseNetwork
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.setting.ActivationRepository
 import net.ankio.auto.ui.screen.setting.SettingEntry
 import net.ankio.auto.ui.screen.setting.SettingMessage
@@ -33,7 +32,7 @@ import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.utils.CustomTabsHelper
 
 /** 设置首页 —— nav_graph 宿主 */
-class SettingFragment : ComposeFragment() {
+class SettingFragment : ComposePage() {
     private var vm: SettingViewModel? = null
 
     override fun onResume() {

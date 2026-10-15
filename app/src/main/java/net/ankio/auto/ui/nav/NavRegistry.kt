@@ -35,7 +35,7 @@ object NavRegistry {
         R.id.RuleEditV3Fragment to NavDest.Page(::RuleEditV3Fragment),
         R.id.logFragment to NavDest.Page(::LogFragment),
         R.id.orderFragment to NavDest.Page(::BillFragment),
-        R.id.settingFragment to NavDest.FragmentDest(SettingFragment::class.java),
+        R.id.settingFragment to NavDest.Page(::SettingFragment),
         R.id.recordingPreferenceFragment to NavDest.FragmentDest(RecordingPreferenceFragment::class.java),
         R.id.interactionPreferenceFragment to NavDest.FragmentDest(InteractionPreferenceFragment::class.java),
         R.id.pageSignaturesFragment to NavDest.Page(::PageSignaturesFragment),
