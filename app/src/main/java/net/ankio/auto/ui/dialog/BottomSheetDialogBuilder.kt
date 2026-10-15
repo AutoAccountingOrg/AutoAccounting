@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 ankio(ankio@ankio.net)
+ * Copyright (C) 2026 ankio(ankio@ankio.net)
  * Licensed under the Apache License, Version 3.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,199 +12,64 @@
  *  See the License for the specific language governing permissions and
  *   limitations under the License.
  */
-
 package net.ankio.auto.ui.dialog
 
+import android.content.Context
 import android.view.View
-import android.widget.TextView
-import net.ankio.auto.databinding.DialogBottomSheetBinding
-import net.ankio.auto.storage.Logger
-import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.theme.DynamicColors
+import android.view.ViewGroup
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.AndroidView
+import net.ankio.auto.ui.api.ComposeSheetDialog
+import net.ankio.auto.ui.screen.sheet.SheetBuilderContent
+import net.ankio.auto.ui.screen.sheet.SheetButton
+
+/** 按钮回调：dialog + which（0=确认，1=取消） */
+typealias SheetListener = (dialog: BottomSheetDialogBuilder, which: Int) -> Unit
 
 /**
- * 底部弹窗构建器
- *
- * 提供链式调用的API来构建和配置底部弹窗对话框。
- * 支持设置标题、消息、按钮和自定义视图。
- *
- * 使用示例：
- * ```
- * BaseSheetDialog.create<BottomSheetDialogBuilder>(context)
- *     .setTitle("确认操作")
- *     .setMessage("是否确认执行此操作？")
- *     .setPositiveButton("确认") { dialog, which ->
- *         // 处理确认逻辑
- *     }
- *     .setNegativeButton("取消") { dialog, which ->
- *         // 处理取消逻辑
- *     }
- *     .show()
- * ```
+ * 通用确认弹窗（Compose 内容）；链式 API 与旧版一致。
+ * 子类可重写 [Body] 在消息与按钮之间放置自定义内容。
  */
-open class BottomSheetDialogBuilder internal constructor(
-    context: android.content.Context
-) : BaseSheetDialog<DialogBottomSheetBinding>(context) {
+open class BottomSheetDialogBuilder internal constructor(context: Context) : ComposeSheetDialog(context) {
+    private var title by mutableStateOf<String?>(null)
+    private val messages = mutableStateListOf<String>()
+    private val customViews = mutableStateListOf<View>()
+    protected var positive by mutableStateOf<SheetButton?>(null)
+    private var negative by mutableStateOf<SheetButton?>(null)
 
-    init {
-        // 默认隐藏所有UI元素，等待后续配置
-        binding.title.visibility = View.GONE
-        binding.positiveButton.visibility = View.GONE
-        binding.negativeButton.visibility = View.GONE
-    }
+    override fun setTitle(titleId: Int) { setTitleInt(titleId) }
+    open fun setTitle(title: String): BottomSheetDialogBuilder = apply { this.title = title }
+    open fun setTitleInt(title: Int): BottomSheetDialogBuilder = setTitle(ctx.getString(title))
+    open fun setMessage(message: String): BottomSheetDialogBuilder = apply { messages += message }
+    open fun setMessage(messageId: Int): BottomSheetDialogBuilder = setMessage(ctx.getString(messageId))
 
-    override fun setTitle(titleId: Int) {
-        setTitleInt(titleId)
-    }
+    open fun setPositiveButton(text: String, listener: SheetListener?): BottomSheetDialogBuilder =
+        apply { positive = SheetButton(text) { listener?.invoke(this, 0); dismiss() } }
+    open fun setPositiveButton(textId: Int, listener: SheetListener?): BottomSheetDialogBuilder =
+        setPositiveButton(ctx.getString(textId), listener)
+    open fun setNegativeButton(text: String, listener: SheetListener?): BottomSheetDialogBuilder =
+        apply { negative = SheetButton(text) { listener?.invoke(this, 1); dismiss() } }
+    open fun setNegativeButton(textId: Int, listener: SheetListener?): BottomSheetDialogBuilder =
+        setNegativeButton(ctx.getString(textId), listener)
 
-    /**
-     * 设置弹窗标题
-     * @param title 标题文本
-     * @return 当前构建器实例，支持链式调用
-     */
-    open fun setTitle(title: String): BottomSheetDialogBuilder {
-        binding.title.text = title
-        binding.title.visibility = View.VISIBLE
-        return this
-    }
+    /** 兼容旧调用：以 AndroidView 嵌入任意 View */
+    open fun addCustomView(view: View): BottomSheetDialogBuilder = apply { customViews += view }
 
-    /**
-     * 设置弹窗标题（使用字符串资源ID）
-     * @param title 字符串资源ID
-     * @return 当前构建器实例，支持链式调用
-     */
-    open fun setTitleInt(title: Int): BottomSheetDialogBuilder {
-        val titleText = ctx.getString(title)
-        binding.title.text = titleText
-        binding.title.visibility = View.VISIBLE
-        return this
-    }
-
-    /**
-     * 设置消息内容
-     * @param message 消息文本
-     * @return 当前构建器实例，支持链式调用
-     */
-    open fun setMessage(message: String): BottomSheetDialogBuilder {
-        Logger.d("Setting message: '$message'")
-        // 确保消息容器存在
-        ensureMessageContainer()
-        val messageView = createMessageTextView(message)
-        binding.container.addView(messageView)
-        return this
-    }
-
-    /**
-     * 设置消息内容（使用字符串资源ID）
-     * @param messageId 字符串资源ID
-     * @return 当前构建器实例，支持链式调用
-     */
-    open fun setMessage(messageId: Int): BottomSheetDialogBuilder {
-        val message = ctx.getString(messageId)
-        return setMessage(message)
-    }
-
-    /**
-     * 设置正面按钮（确认按钮）
-     * @param text 按钮文本
-     * @param listener 点击监听器
-     * @return 当前构建器实例，支持链式调用
-     */
-    open fun setPositiveButton(
-        text: String,
-        listener: ((dialog: BaseSheetDialog<DialogBottomSheetBinding>, which: Int) -> Unit)?
-    ): BottomSheetDialogBuilder {
-        Logger.d("Setting positive button: '$text'")
-        binding.positiveButton.text = text
-        binding.positiveButton.visibility = View.VISIBLE
-        binding.positiveButton.setOnClickListener {
-            listener?.invoke(this, 0)
-            dismiss()
-        }
-        return this
-    }
-
-    /**
-     * 设置正面按钮（使用字符串资源ID）
-     * @param textId 按钮文本资源ID
-     * @param listener 点击监听器
-     * @return 当前构建器实例，支持链式调用
-     */
-    open fun setPositiveButton(
-        textId: Int,
-        listener: ((dialog: BaseSheetDialog<DialogBottomSheetBinding>, which: Int) -> Unit)?
-    ): BottomSheetDialogBuilder {
-        val text = ctx.getString(textId)
-        return setPositiveButton(text, listener)
-    }
-
-    /**
-     * 设置负面按钮（取消按钮）
-     * @param text 按钮文本
-     * @param listener 点击监听器
-     * @return 当前构建器实例，支持链式调用
-     */
-    open fun setNegativeButton(
-        text: String,
-        listener: ((dialog: BaseSheetDialog<DialogBottomSheetBinding>, which: Int) -> Unit)?
-    ): BottomSheetDialogBuilder {
-        Logger.d("Setting negative button: '$text'")
-        binding.negativeButton.text = text
-        binding.negativeButton.visibility = View.VISIBLE
-        binding.negativeButton.setOnClickListener {
-            listener?.invoke(this, 1)
-            dismiss()
-        }
-        return this
-    }
-
-    /**
-     * 设置负面按钮（使用字符串资源ID）
-     * @param textId 按钮文本资源ID
-     * @param listener 点击监听器
-     * @return 当前构建器实例，支持链式调用
-     */
-    open fun setNegativeButton(
-        textId: Int,
-        listener: ((dialog: BaseSheetDialog<DialogBottomSheetBinding>, which: Int) -> Unit)?
-    ): BottomSheetDialogBuilder {
-        val text = ctx.getString(textId)
-        return setNegativeButton(text, listener)
-    }
-
-    /**
-     * 添加自定义视图到消息容器
-     * @param view 要添加的自定义视图
-     * @return 当前构建器实例，支持链式调用
-     */
-    open fun addCustomView(view: View): BottomSheetDialogBuilder {
-        Logger.d("Adding custom view: ${view.javaClass.simpleName}")
-        ensureMessageContainer()
-        binding.container.addView(view)
-        return this
-    }
-
-    /**
-     * 确保消息容器存在并可见
-     */
-    private fun ensureMessageContainer() {
-        binding.container.visibility = View.VISIBLE
-    }
-
-    /**
-     * 创建消息文本视图
-     * @param message 消息内容
-     * @return 配置好的TextView
-     */
-    private fun createMessageTextView(message: String): TextView {
-        return TextView(ctx).apply {
-            text = message
-            textSize = 16f
-            setPadding(0, 16, 0, 16)
-            // 设置文本样式
-            setTextColor(DynamicColors.OnBackground)
+    @Composable
+    protected open fun Body() {
+        customViews.forEach { v ->
+            AndroidView(factory = { (v.parent as? ViewGroup)?.removeView(v); v }, modifier = Modifier.fillMaxWidth())
         }
     }
 
-
+    @Composable
+    override fun Content() {
+        SheetBuilderContent(title, messages, positive, negative) { Body() }
+    }
 }
