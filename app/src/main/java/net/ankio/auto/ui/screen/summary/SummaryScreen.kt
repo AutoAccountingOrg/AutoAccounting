@@ -47,7 +47,7 @@ fun SummaryScreen(viewModel: SummaryViewModel, onBack: () -> Unit, showWeb: Bool
                 ThemeIcon(if (viewModel.privacy) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
                     stringResource(R.string.setting_privacy), tint = colors.onSurface)
             }
-            PeriodMenuButton(viewModel.start, viewModel.end) { s, e, l -> viewModel.setRange(s, e, l) }
+            PeriodMenuButton(viewModel.start, viewModel.end, onSelected = { s, e, l -> viewModel.setRange(s, e, l) })
         }
         ThemeText(viewModel.label, AnkioTheme.textStyles.body2, colors.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp).testTag(SummaryTags.LABEL))

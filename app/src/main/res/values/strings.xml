@@ -1143,4 +1143,6 @@
     <string name="perm_optional_missing_hint">%1$d optional permission(s) not granted; some features may be limited</string>
     <string name="success_view_doc">View Documentation</string>
     <string name="success_doc_url" translatable="false">https://ez-book.org/</string>
+    <string name="analysis_task_created">Analysis task created, processing in background...</string>
+    <string name="analysis_task_create_failed">Failed to create task; a task for the same time range may already exist</string>
 </resources>

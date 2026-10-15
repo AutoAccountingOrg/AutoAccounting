@@ -337,8 +337,7 @@
     <fragment
         android:id="@+id/aiSummaryFragment"
         android:name="net.ankio.auto.ui.fragment.AiSummaryFragment"
-        android:label="@string/ai_summary_title"
-        tools:layout="@layout/fragment_ai_summary">
+        android:label="@string/ai_summary_title">
 
         <action
             android:id="@+id/action_aiSummaryFragment_to_analysisDetailFragment"

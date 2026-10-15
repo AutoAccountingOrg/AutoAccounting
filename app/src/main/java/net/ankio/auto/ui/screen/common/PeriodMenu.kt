@@ -36,7 +36,12 @@ import net.ankio.theme.compat.ThemeSuperListPopup
 
 /** 周期选择（替代 PeriodSelector.show 的 View 锚点弹窗）；自定义区间仍走旧日期弹窗 */
 @Composable
-fun PeriodMenuButton(start: Long, end: Long, onSelected: (Long, Long, String) -> Unit) {
+fun PeriodMenuButton(
+    start: Long,
+    end: Long,
+    onSelected: (Long, Long, String) -> Unit,
+    anchor: (@Composable (open: () -> Unit) -> Unit)? = null,
+) {
     val ctx = LocalContext.current
     var open by remember { mutableStateOf(false) }
     val options = listOf(
@@ -48,7 +53,8 @@ fun PeriodMenuButton(start: Long, end: Long, onSelected: (Long, Long, String) ->
         R.string.period_custom_range to PeriodSelector.Period.CUSTOM,
     )
     Box {
-        ThemeIconButton(onClick = { open = true }, modifier = Modifier.testTag("period_menu")) {
+        if (anchor != null) anchor { open = true }
+        else ThemeIconButton(onClick = { open = true }, modifier = Modifier.testTag("period_menu")) {
             ThemeIcon(R.drawable.ic_date_range, stringResource(R.string.period_custom_range), tint = AnkioTheme.colorScheme.onSurface)
         }
         ThemeSuperListPopup(show = open, onDismissRequest = { open = false }) {

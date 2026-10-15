@@ -1106,4 +1106,6 @@
     <string name="ai_provider_empty">暂无可用的提供商</string>
     <string name="perm_optional_missing_hint">还有 %1$d 项可选权限未授予，部分功能可能受限</string>
     <string name="success_view_doc">查看文档</string>
+    <string name="analysis_task_created">分析任务创建成功，正在后台处理...</string>
+    <string name="analysis_task_create_failed">创建任务失败，可能已存在相同时间范围的任务</string>
 </resources>
