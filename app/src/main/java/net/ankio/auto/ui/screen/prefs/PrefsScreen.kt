@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonSkippableComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,6 +76,8 @@ fun PrefsScreen(title: String, controller: PrefsController, onBack: () -> Unit, 
     controller.editing?.let { EditSheet(it, controller) }
 }
 
+// 摘要/可用性来自外部可变状态（PrefManager），参数不变也必须重算，否则 invalidate() 后摘要不刷新
+@NonSkippableComposable
 @Composable
 private fun PrefItem(p: Pref, c: PrefsController, pos: SettingCardPosition) {
     val ctx = LocalContext.current

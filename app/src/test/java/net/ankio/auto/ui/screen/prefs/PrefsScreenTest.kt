@@ -18,6 +18,7 @@ package net.ankio.auto.ui.screen.prefs
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -55,5 +56,18 @@ class PrefsScreenTest {
         compose.onNodeWithTag(PrefsTags.EDIT_OK).performClick()
         compose.waitForIdle()
         assertEquals("15", store.str("t"))
+    }
+
+    @Test fun clickSummaryRefreshesOnInvalidate() {
+        var app = "old.pkg"
+        val c = PrefsController(listOf(PrefSection(R.string.setting_ai, listOf(
+            ClickPref("app", R.drawable.ic_ai, R.string.setting_ai_feature_available, { app }, {}),
+        ))))
+        compose.setContent { TestTheme { PrefsScreen("t", c, {}) } }
+        compose.onNodeWithText("old.pkg").assertExists()
+        app = "new.pkg"
+        compose.runOnIdle { c.invalidate() }
+        compose.waitForIdle()
+        compose.onNodeWithText("new.pkg").assertExists()
     }
 }
