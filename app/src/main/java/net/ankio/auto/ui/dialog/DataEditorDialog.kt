@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 ankio(ankio@ankio.net)
+ * Copyright (C) 2026 ankio(ankio@ankio.net)
  * Licensed under the Apache License, Version 3.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,75 +13,27 @@
  *   limitations under the License.
  */
 
-
 package net.ankio.auto.ui.dialog
 
-import android.view.View
-import net.ankio.auto.R
-import net.ankio.auto.databinding.DialogDataEditorBinding
-import net.ankio.auto.ui.api.BaseSheetDialog
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import net.ankio.auto.ui.api.ComposeSheetDialog
+import net.ankio.auto.ui.screen.dataeditor.DataEditor
+import net.ankio.auto.ui.screen.dataeditor.DataEditorState
 import net.ankio.auto.ui.utils.ToastUtils
 
-class DataEditorDialog internal constructor(
-    context: android.content.Context
-) : BaseSheetDialog<DialogDataEditorBinding>(context) {
-
+/** 数据编辑（上传前替换敏感内容）；API 与旧版一致 */
+class DataEditorDialog internal constructor(context: Context) : ComposeSheetDialog(context) {
     private var data: String = ""
-    private var callback: ((result: String) -> Unit)? = null
+    private var callback: ((String) -> Unit)? = null
 
-    /**
-     * 设置初始数据
-     * @param data 要编辑的数据
-     * @return 当前对话框实例，支持链式调用
-     */
-    fun setData(data: String) = apply {
-        this.data = data
-        // 如果view已创建，立即更新UI
-        binding.etContent.setText(data)
+    fun setData(data: String) = apply { this.data = data }
+    fun setOnConfirm(callback: (result: String) -> Unit) = apply { this.callback = callback }
+
+    @Composable
+    override fun Content() {
+        val state = remember { DataEditorState(data) }
+        DataEditor(state, onError = { ToastUtils.error(it) }, onConfirm = { callback?.invoke(it); dismiss() }, onCancel = ::dismiss)
     }
-
-    /**
-     * 设置回调函数
-     * @param callback 数据编辑完成后的回调
-     * @return 当前对话框实例，支持链式调用
-     */
-    fun setOnConfirm(callback: (result: String) -> Unit) = apply {
-        this.callback = callback
-    }
-
-    override fun onViewCreated(view: View?) {
-        super.onViewCreated(view)
-        binding.btnConfirm.setOnClickListener {
-            callback?.invoke(binding.etContent.text.toString())
-            dismiss()
-        }
-
-        binding.btnCancel.setOnClickListener {
-            dismiss()
-        }
-
-        // 设置初始数据
-        binding.etContent.setText(data)
-
-        binding.btnReplace.setOnClickListener {
-            val keyword = binding.etRaw.text.toString()
-            val replaceData = binding.etTarget.text.toString()
-            val editorData = binding.etContent.text.toString()
-
-            if (keyword.isEmpty() || replaceData.isEmpty()) {
-                ToastUtils.error(R.string.no_empty)
-                return@setOnClickListener
-            }
-
-            if (!editorData.contains(keyword)) {
-                ToastUtils.error(R.string.no_replace)
-                return@setOnClickListener
-            }
-            binding.etContent.setText(editorData.replace(keyword, replaceData))
-        }
-
-    }
-
-
 }
-
