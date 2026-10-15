@@ -20,7 +20,6 @@ import net.ankio.auto.http.ClientLogger
 import android.app.Application
 import android.content.Context
 import android.os.Build
-import androidx.appcompat.app.AppCompatDelegate
 import com.tencent.bugly.crashreport.CrashReport
 import com.tencent.mmkv.MMKV
 import kotlinx.coroutines.CoroutineScope
@@ -36,7 +35,7 @@ import net.ankio.auto.utils.PrefManager
 import net.ankio.theme.ThemeSettings
 import net.ankio.auto.utils.SystemUtils
 import org.ezbook.server.tools.BillExportSignal
-import rikka.material.app.LocaleDelegate
+import net.ankio.auto.utils.NightMode
 import java.util.Locale
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -131,7 +130,7 @@ open class App : Application() {
      * 初始化主题
      */
     private fun initTheme() {
-        AppCompatDelegate.setDefaultNightMode(ThemeSettings.colorModeToNightMode())
+        NightMode.apply(this)
     }
 
     /**
@@ -145,7 +144,7 @@ open class App : Application() {
      * 获取语言环境
      */
     fun getLocale(tag: String): Locale {
-        return if (tag == "SYSTEM") LocaleDelegate.systemLocale
+        return if (tag == "SYSTEM") android.content.res.Resources.getSystem().configuration.locales[0]
         else Locale.forLanguageTag(tag)
     }
 
@@ -153,9 +152,10 @@ open class App : Application() {
      * 应用语言设置
      */
     private fun applyLocale(languageTag: String) {
-        LocaleDelegate.defaultLocale = getLocale(languageTag)
+        val locale = getLocale(languageTag)
+        Locale.setDefault(locale)
         val config = resources.configuration
-        config.setLocale(LocaleDelegate.defaultLocale)
+        config.setLocale(locale)
         createConfigurationContext(config)
     }
 

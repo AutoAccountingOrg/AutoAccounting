@@ -18,7 +18,6 @@ package net.ankio.auto.utils
 import android.content.ComponentName
 import android.content.Context.MODE_PRIVATE
 import android.content.pm.PackageManager
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 import com.tencent.mmkv.MMKV
 import kotlinx.coroutines.Dispatchers

@@ -18,7 +18,7 @@ package net.ankio.auto.ui.page.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import net.ankio.auto.ui.api.ComposePage
-import androidx.appcompat.app.AppCompatDelegate
+import net.ankio.auto.utils.NightMode
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import net.ankio.auto.R
@@ -57,7 +57,7 @@ class UiSettingsPage : ComposePage() {
             options = options,
             modifier = Modifier.fillMaxSize(),
             onThemeChanged = {
-                AppCompatDelegate.setDefaultNightMode(ThemeSettings.colorModeToNightMode())
+                NightMode.apply(requireContext())
                 activity?.recreate()
             },
         )

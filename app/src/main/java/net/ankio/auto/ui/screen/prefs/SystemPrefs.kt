@@ -19,7 +19,7 @@ import android.content.Context
 import net.ankio.auto.R
 import net.ankio.auto.util.LangList
 import net.ankio.auto.utils.PrefManager
-import rikka.html.text.HtmlCompat
+import androidx.core.text.HtmlCompat
 import java.util.Locale
 
 /** 系统设置 */
@@ -45,7 +45,7 @@ object SystemPrefs {
     )
 
     fun languageOptions(ctx: Context): List<Pair<String, String>> = LangList.LOCALES.map { tag ->
-        if (tag == "SYSTEM") ctx.getString(rikka.core.R.string.follow_system) to tag
+        if (tag == "SYSTEM") ctx.getString(R.string.lang_follow_system) to tag
         else {
             val l = Locale.forLanguageTag(tag)
             HtmlCompat.fromHtml(l.getDisplayName(l), HtmlCompat.FROM_HTML_MODE_LEGACY).toString() to tag

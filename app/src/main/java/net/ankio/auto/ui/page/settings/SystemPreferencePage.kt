@@ -15,7 +15,6 @@
 
 package net.ankio.auto.ui.page.settings
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +32,6 @@ import net.ankio.auto.ui.screen.prefs.SystemPrefs
 import net.ankio.auto.ui.utils.LoadingUtils
 import net.ankio.auto.ui.utils.ToastUtils
 import net.ankio.auto.utils.SystemUtils
-import rikka.material.app.LocaleDelegate
 
 /** 系统设置 */
 class SystemPreferencePage : PrefsPage() {
@@ -46,7 +44,7 @@ class SystemPreferencePage : PrefsPage() {
             val locale = autoApp.getLocale(tag)
             val config = resources.configuration
             config.setLocale(locale)
-            LocaleDelegate.defaultLocale = locale
+            java.util.Locale.setDefault(locale)
             requireContext().createConfigurationContext(config)
             requireActivity().recreate()
         }

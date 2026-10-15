@@ -4,7 +4,6 @@ plugins {
     alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.materialThemeBuilder)
     alias(libs.plugins.autoresconfig)
 }
 
@@ -13,42 +12,6 @@ autoResConfig {
     generateRes.set(false)
     generatedClassFullName.set("net.ankio.auto.util.LangList")
     generatedArrayFirstItem.set("SYSTEM")
-}
-
-materialThemeBuilder {
-    themes {
-        for ((name, color) in listOf(
-            "Default" to "6750A4",
-            "Red" to "F44336",
-            "Pink" to "E91E63",
-            "Purple" to "9C27B0",
-            "DeepPurple" to "673AB7",
-            "Indigo" to "3F51B5",
-            "Blue" to "2196F3",
-            "LightBlue" to "03A9F4",
-            "Cyan" to "00BCD4",
-            "Teal" to "009688",
-            "Green" to "4FAF50",
-            "LightGreen" to "8BC3A4",
-            "Lime" to "CDDC39",
-            "Yellow" to "FFEB3B",
-            "Amber" to "FFC107",
-            "Orange" to "FF9800",
-            "DeepOrange" to "FF5722",
-            "Brown" to "795548",
-            "BlueGrey" to "607D8F",
-            "Sakura" to "FF9CA8"
-        )) {
-            create("Material$name") {
-                lightThemeFormat = "ThemeOverlay.Light.%s"
-                darkThemeFormat = "ThemeOverlay.Dark.%s"
-                primaryColor = "#$color"
-            }
-        }
-    }
-    // Add Material Design 3 color tokens (such as palettePrimary100) in generated theme
-    // rikka.material >= 2.0.0 provides such attributes
-    generatePalette = true
 }
 
 val appVersionCode: Int by rootProject.extra
@@ -169,10 +132,6 @@ android {
 
 }
 
-configurations.configureEach {
-    exclude("androidx.appcompat", "appcompat")
-}
-
 dependencies {
     // Compose BOM 与依赖（版本由 BOM 统一管理）
     implementation(platform(libs.androidx.compose.bom))
@@ -189,24 +148,17 @@ dependencies {
     // Miuix UI
     implementation(libs.miuix)
 
-    implementation(libs.androidx.swiperefreshlayout)
 
 
     // 打包依赖
     implementation(libs.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.appcompat)
-    implementation(libs.material)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.fragment.ktx)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.activity)
-    implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.work.runtime.ktx)
 
-    // Html转换
-    implementation(libs.html.ktx)
 
     // gson
     implementation(libs.gson)
@@ -215,11 +167,7 @@ dependencies {
     implementation(libs.toaster)
     implementation(libs.androidx.lifecycle.service)
 
-    // flexbox
-    implementation(libs.flexbox)
 
-    // 圆角
-    implementation(libs.round)
 
 
     // okhttp
@@ -238,7 +186,6 @@ dependencies {
 
 
 
-    implementation(libs.rikkaMaterial)
     implementation(libs.about)
 
     // Miuix 已通过 libs.miuix (0.8.7) 引入，勿重复声明

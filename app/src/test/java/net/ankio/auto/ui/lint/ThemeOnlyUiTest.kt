@@ -30,4 +30,10 @@ class ThemeOnlyUiTest {
         val bad = offenders(Regex("""^import net\.ankio\.auto\.xposed\.""")).filterNot { it.startsWith("net/ankio/auto/xposed/") }
         assertTrue("app must not depend on xposed code: $bad", bad.isEmpty())
     }
+
+    @Test
+    fun noMaterialAppCompatOrRikkaImports() {
+        val bad = offenders(Regex("""^import (com\.google\.android\.material|androidx\.appcompat|rikka)\."""))
+        assertTrue("View-based UI libraries are gone from app: $bad", bad.isEmpty())
+    }
 }
