@@ -25,7 +25,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import net.ankio.auto.ui.nav.appNav
 import com.google.gson.Gson
 import kotlinx.coroutines.launch
 import net.ankio.auto.BuildConfig
@@ -35,7 +34,7 @@ import net.ankio.auto.http.api.AppDataAPI
 import net.ankio.auto.http.api.JsAPI
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.api.BaseSheetDialog
-import net.ankio.auto.ui.api.ComposeFragment
+import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.dialog.BillEditorDialog
 import net.ankio.auto.ui.dialog.BottomSheetDialogBuilder
 import net.ankio.auto.ui.dialog.DataEditorDialog
@@ -57,7 +56,7 @@ import net.ankio.auto.utils.getAppInfoFromPackageName
 import org.ezbook.server.db.model.AppDataModel
 
 /** 数据页 —— nav_graph 宿主；对话框沿用旧实现，待对话框迁移 */
-class DataFragment : ComposeFragment(), DataActions {
+class DataFragment : ComposePage(), DataActions {
     companion object {
         private const val GITHUB_ISSUE_URL = "https://github.com/AutoAccountingOrg/AutoRuleSubmit/issues"
     }

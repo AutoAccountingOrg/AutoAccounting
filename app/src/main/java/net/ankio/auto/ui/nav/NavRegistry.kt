@@ -30,7 +30,7 @@ sealed interface NavDest {
 object NavRegistry {
     val destinations: Map<Int, NavDest> = mapOf(
         R.id.homeFragment to NavDest.FragmentDest(HomeFragment::class.java),
-        R.id.dataFragment to NavDest.FragmentDest(DataFragment::class.java),
+        R.id.dataFragment to NavDest.Page(::DataFragment),
         R.id.ruleFragment to NavDest.Page(::RuleManageFragment),
         R.id.RuleEditV3Fragment to NavDest.Page(::RuleEditV3Fragment),
         R.id.logFragment to NavDest.Page(::LogFragment),
