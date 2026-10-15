@@ -337,8 +337,7 @@
     <fragment
         android:id="@+id/analysisDetailFragment"
         android:name="net.ankio.auto.ui.fragment.AnalysisDetailFragment"
-        android:label="@string/analysis_detail_title"
-        tools:layout="@layout/fragment_analysis_detail">
+        android:label="@string/analysis_detail_title">
 
         <argument
             android:name="task_id"
