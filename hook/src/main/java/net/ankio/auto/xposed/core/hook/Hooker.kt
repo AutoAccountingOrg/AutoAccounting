@@ -371,8 +371,10 @@ object Hooker {
             method,
             *parameterTypes,
             object : XC_MethodReplacement() {
-                override fun replaceHookedMethod(param: MethodHookParam) {
+                // 以回调设置的 param.result 作为替换结果；直接返回 hook() 会把 kotlin.Unit 当作宿主方法返回值
+                override fun replaceHookedMethod(param: MethodHookParam): Any? {
                     hook(param)
+                    return param.result
                 }
             }
         )
