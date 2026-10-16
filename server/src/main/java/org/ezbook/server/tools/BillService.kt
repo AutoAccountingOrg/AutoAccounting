@@ -258,7 +258,10 @@ class BillService(
                     billInfo
                 }
                 // 未合并到父账单时，账单已在入库前分类过，避免重复调用（含 AI 分类请求）
-                if (needsRecategorize(finalBill, billInfo)) categorize(finalBill, dataType)
+                // 父账单已被用户编辑/同步时不再重新分类，避免覆盖用户选择的分类/账本/备注
+                if (needsRecategorize(finalBill, billInfo) && !BillMerger.isUserLocked(finalBill)) {
+                    categorize(finalBill, dataType)
+                }
                 if (finalBill.remark.isEmpty()) {
                     finalBill.remark = BillManager.getRemark(finalBill, context)
                 }

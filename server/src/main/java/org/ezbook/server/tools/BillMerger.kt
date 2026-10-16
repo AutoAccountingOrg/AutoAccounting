@@ -17,6 +17,7 @@ package org.ezbook.server.tools
 
 import android.content.Context
 import org.ezbook.server.constant.BillType
+import org.ezbook.server.constant.BillState
 import org.ezbook.server.db.Db
 import org.ezbook.server.db.model.AssetsModel
 import org.ezbook.server.db.model.BillInfoModel
@@ -41,10 +42,34 @@ object BillMerger {
      * 职责：仅合并账户、商户等基础数据
      * 不负责：分类决策、备注生成（这些由 BillService 统一处理）
      */
-    suspend fun mergeBillData(sourceBill: BillInfoModel, targetBill: BillInfoModel) {
-        mergeAccountInfo(sourceBill, targetBill)
-        mergeShopInfo(sourceBill, targetBill)
+    suspend fun mergeBillData(sourceBill: BillInfoModel, targetBill: BillInfoModel) =
+        mergeBillData(sourceBill, targetBill, getKnownAssets())
+
+    internal fun mergeBillData(
+        sourceBill: BillInfoModel,
+        targetBill: BillInfoModel,
+        knownAssets: List<AssetsModel>
+    ) {
+        if (isUserLocked(targetBill)) {
+            // 父账单已被用户保存/已同步：不覆盖用户字段，仅补全空字段，渠道等元数据照常合并
+            fillEmptyFields(sourceBill, targetBill)
+        } else {
+            mergeAccountInfo(sourceBill, targetBill, knownAssets)
+            mergeShopInfo(sourceBill, targetBill)
+        }
         mergeChannelInfo(sourceBill, targetBill)
+    }
+
+    /** 用户已编辑（Edited）或已同步（Synced）的账单视为锁定，合并不得覆盖其字段 */
+    fun isUserLocked(bill: BillInfoModel) = bill.state != BillState.Wait2Edit
+
+    internal fun fillEmptyFields(source: BillInfoModel, target: BillInfoModel) {
+        if (target.accountNameFrom.isEmpty()) target.accountNameFrom = source.accountNameFrom
+        if (target.accountNameTo.isEmpty()) target.accountNameTo = source.accountNameTo
+        if (target.shopName.isEmpty()) target.shopName = source.shopName
+        if (target.shopItem.isEmpty()) target.shopItem = source.shopItem
+        if (!target.hasValidCategory() && source.hasValidCategory()) target.cateName = source.cateName
+        if (target.remark.isEmpty()) target.remark = source.remark
     }
 
     /**
