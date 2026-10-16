@@ -15,6 +15,7 @@
 
 package net.ankio.auto.ui.screen.intro
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -65,6 +66,9 @@ fun IntroScreen(
         },
         label = "IntroPageTransition"
     ) { page ->
+      androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
+        IntroStepCounter(page)
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) {
         when (page) {
             IntroPage.HOME -> HomeScreen(
                 onStart = { vm.navigateTo(IntroPage.MODE) }
@@ -108,9 +112,26 @@ fun IntroScreen(
                 onNext = { vm.navigateTo(IntroPage.SUCCESS) }
             )
             IntroPage.SUCCESS -> SuccessScreen(
-                onCompleted = { vm.completeIntro() }
+                onCompleted = { vm.completeIntro() },
+                summary = introSummaryText(),
             )
         }
+        }
+      }
     }
 }
 
+
+@androidx.compose.runtime.Composable
+private fun introSummaryText(): String {
+    val mode = androidx.compose.ui.res.stringResource(when (net.ankio.auto.utils.PrefManager.workMode) {
+        net.ankio.auto.constant.WorkMode.Xposed -> net.ankio.auto.R.string.xposed_mode_title
+        net.ankio.auto.constant.WorkMode.LSPatch -> net.ankio.auto.R.string.lspatch_mode_title
+        else -> net.ankio.auto.R.string.ocr_mode_title
+    })
+    val app = net.ankio.auto.adapter.AppAdapterManager.adapterList()
+        .firstOrNull { it.pkg == net.ankio.auto.utils.PrefManager.bookApp }?.name
+    val ai = androidx.compose.ui.res.stringResource(
+        if (net.ankio.auto.utils.PrefManager.featureAiAvailable) net.ankio.auto.R.string.intro_ai_on else net.ankio.auto.R.string.intro_ai_off)
+    return IntroProgress.summary(mode, app, ai)
+}

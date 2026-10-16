@@ -1160,6 +1160,9 @@
     <string name="empty_data_hint">Raw content captured after a payment shows up here</string>
     <string name="empty_log_title">No logs yet</string>
     <string name="empty_log_hint">Enable debug mode to record more details</string>
+    <string name="intro_step">Step %1$d of %2$d</string>
+    <string name="intro_ai_on">AI on</string>
+    <string name="intro_ai_off">AI off</string>
     <string name="empty_rule_title">No rules</string>
     <string name="empty_rule_hint">Create a rule from an item on the Data page, or update cloud rules</string>
     <string name="empty_bill_title">No bills yet</string>

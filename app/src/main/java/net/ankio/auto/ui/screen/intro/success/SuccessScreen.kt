@@ -15,6 +15,7 @@
 
 package net.ankio.auto.ui.screen.intro.success
 
+import androidx.compose.ui.platform.testTag
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,7 +76,7 @@ import net.ankio.theme.compat.ThemeText
  * @param onCompleted 标记引导完成的回调（由 IntroViewModel.completeIntro 驱动）
  */
 @Composable
-fun SuccessScreen(onCompleted: () -> Unit) {
+fun SuccessScreen(onCompleted: () -> Unit, summary: String? = null) {
     val context = LocalContext.current
 
     val transition = rememberInfiniteTransition(label = "breathing")
@@ -146,6 +147,15 @@ fun SuccessScreen(onCompleted: () -> Unit) {
                 style = AnkioTheme.textStyles.body1,
                 color = colors.onBackground.copy(alpha = 0.7f)
             )
+            if (!summary.isNullOrBlank()) {
+                Spacer(Modifier.height(8.dp))
+                ThemeText(
+                    text = summary,
+                    style = AnkioTheme.textStyles.body2,
+                    color = colors.primary,
+                    modifier = Modifier.testTag(net.ankio.auto.ui.screen.intro.IntroProgress.SUMMARY_TAG),
+                )
+            }
         }
 
         Column(
