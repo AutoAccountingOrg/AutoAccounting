@@ -82,6 +82,12 @@ object Db {
         }
     }
 
+    /** 测试注入：使用内存数据库 */
+    @androidx.annotation.VisibleForTesting
+    fun useForTest(database: AppDatabase) {
+        db = database
+    }
+
     /**
      * 获取数据库实例
      * 注意：在并发环境下，调用者应该尽快完成数据库操作

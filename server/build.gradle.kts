@@ -39,6 +39,7 @@ android {
     /* 单元测试中 android.* 桩方法返回默认值，避免日志等调用抛 "not mocked" */
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
     }
 
     /* AGP 8.x 新写法：packaging → resources.excludes / jniLibs.excludes */
@@ -73,4 +74,7 @@ dependencies {
     implementation(kotlin("reflect"))
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.ktor.server.test.host)
 }
