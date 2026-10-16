@@ -16,6 +16,16 @@
 package net.ankio.auto.ui.screen.intro.ai
 
 import androidx.compose.animation.AnimatedVisibility
+import net.ankio.theme.compat.ThemeSecondaryButton
+import net.ankio.auto.ui.screen.common.RowDivider
+import net.ankio.auto.ui.screen.common.DesignCard
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -117,288 +127,152 @@ internal fun AiSettingsFormContent(
     onTestVisionAi: () -> Unit,
     onOpenGetTokenUrl: () -> Unit,
 ) {
-    val colors = AnkioTheme.colorScheme
-    // 不在此处使用 verticalScroll，由父级 AiScreen 的 Column 统一处理滚动
-    Column(modifier = Modifier.fillMaxWidth()) {
-        ProviderListPopupField(
-            value = provider,
-            options = providerList,
-            onValueChange = onProviderChange,
-            onExpandRequest = onProviderDropdownOpen,
-            label = stringResource(R.string.ai_provider_hint),
-        )
-        Spacer(Modifier.height(16.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ThemeTextField(
-                value = token,
-                onValueChange = onTokenChange,
-                label = stringResource(R.string.ai_token_hint),
-                modifier = Modifier.weight(1f),
-                isError = tokenErrorResId != null,
-                supportingText = tokenErrorResId?.let { { ThemeText(stringResource(it), AnkioTheme.textStyles.footnote1, AnkioTheme.colorScheme.error) } },
-                visualTransformation = if (BuildConfig.DEBUG) VisualTransformation.None else PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            )
-            ThemeIconButton(onClick = onOpenGetTokenUrl) {
-                ThemeIcon(
-                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                    contentDescription = stringResource(R.string.ai_get_token),
-                    tint = colors.primary
-                )
+    val d = AnkioTheme.design
+    // 设计稿：标签/取值分组行（一张卡片），下方测试按钮与结果块；不在此处滚动，由父级处理
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        DesignCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(horizontal = d.dimens.cardPadding)) {
+                FormRow(stringResource(R.string.ai_provider_hint), AiFormTags.PROVIDER) {
+                    PopupValue(provider, providerList, onProviderChange, onProviderDropdownOpen,
+                        emptyText = stringResource(R.string.ai_provider_empty))
+                }
+                RowDivider(0.dp)
+                FormRow(stringResource(R.string.setting_bill_one_api_uri), AiFormTags.URI) {
+                    InlineField(apiUri, onApiUriChange, "https://", keyboard = KeyboardType.Uri)
+                }
+                RowDivider(0.dp)
+                FormRow(stringResource(R.string.ai_token_hint), AiFormTags.TOKEN) {
+                    InlineField(token, onTokenChange, "sk-…", keyboard = KeyboardType.Password,
+                        password = !BuildConfig.DEBUG, modifier = Modifier.weight(1f))
+                    ThemeIconButton(onClick = onOpenGetTokenUrl, modifier = Modifier.size(32.dp)) {
+                        ThemeIcon(Icons.AutoMirrored.Filled.OpenInNew, stringResource(R.string.ai_get_token),
+                            Modifier.size(18.dp), tint = d.colors.accent)
+                    }
+                }
+                if (tokenErrorResId != null) {
+                    ThemeText(stringResource(tokenErrorResId), d.type.caption, d.colors.danger,
+                        Modifier.fillMaxWidth().padding(bottom = 6.dp))
+                }
+                RowDivider(0.dp)
+                FormRow(stringResource(R.string.ai_model_hint), AiFormTags.MODEL) {
+                    InlineField(model, onModelChange, "model", modifier = Modifier.weight(1f))
+                    PopupValue(null, models, onModelChange, {}, emptyText = "")
+                    ThemeIconButton(onClick = onFetchModels, modifier = Modifier.size(32.dp)) {
+                        ThemeIcon(Icons.Filled.Refresh, null, Modifier.size(18.dp), tint = d.colors.accent)
+                    }
+                }
             }
         }
-        Spacer(Modifier.height(16.dp))
 
-        ThemeTextField(
-            value = apiUri,
-            onValueChange = onApiUriChange,
-            label = stringResource(R.string.setting_bill_one_api_uri),
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-        )
-        Spacer(Modifier.height(16.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ModelListPopupField(
-                value = model,
-                options = models,
-                onValueChange = onModelChange,
-                label = stringResource(R.string.ai_model_hint),
-                modifier = Modifier.weight(1f),
-            )
-            ThemeIconButton(onClick = onFetchModels) {
-                ThemeIcon(
-                    imageVector = Icons.Filled.Refresh,
-                    contentDescription = null,
-                    tint = colors.primary
-                )
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ThemePrimaryButton(
-                onClick = onTestTextAi,
-                modifier = Modifier.weight(1f)
-            ) {
-                ThemeIcon(
-                    imageVector = Icons.Filled.SmartToy,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = colors.onPrimary
-                )
-                Spacer(Modifier.width(8.dp))
-                ThemeText(
-                    text = stringResource(R.string.ai_test_text),
-                    style = AnkioTheme.textStyles.button,
-                    color = colors.onPrimary
-                )
-            }
-            ThemePrimaryButton(
-                onClick = onTestVisionAi,
-                modifier = Modifier.weight(1f)
-            ) {
-                ThemeIcon(
-                    imageVector = Icons.Filled.SmartToy,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = colors.onPrimary
-                )
-                Spacer(Modifier.width(8.dp))
-                ThemeText(
-                    text = stringResource(R.string.ai_test_vision),
-                    style = AnkioTheme.textStyles.button,
-                    color = colors.onPrimary
-                )
-            }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ThemeSecondaryButton(onClick = onTestTextAi, text = stringResource(R.string.ai_test_text), modifier = Modifier.weight(1f))
+            ThemePrimaryButton(onClick = onTestVisionAi, text = stringResource(R.string.ai_test_vision), modifier = Modifier.weight(1f))
         }
 
         AnimatedVisibility(visible = testResult != null) {
-            Column(modifier = Modifier.padding(top = 16.dp)) {
-                ThemeSurface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp)),
-                    shape = RoundedCornerShape(12.dp),
-                    color = colors.surfaceContainerHigh
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        ThemeText(
-                            text = stringResource(R.string.ai_test_result),
-                            style = AnkioTheme.textStyles.body1,
-                            color = when (testResult) {
-                                is AiTestResult.Success -> colors.primary
-                                is AiTestResult.Failed, is AiTestResult.NoConfig -> colors.error
-                                null -> colors.onSurface
-                            }
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        ThemeText(
-                            text = when (val r = testResult) {
-                                is AiTestResult.NoConfig -> stringResource(R.string.ai_test_no_config)
-                                is AiTestResult.Success -> stringResource(R.string.ai_test_success_message) + "\n\n" + r.response
-                                is AiTestResult.Failed -> stringResource(
-                                    R.string.ai_test_failed_message,
-                                    r.error
-                                )
-
-                                null -> ""
-                            },
-                            style = AnkioTheme.textStyles.body1,
-                            color = colors.onSurface.copy(alpha = 0.72f)
-                        )
-                    }
-                }
+            val ok = testResult is AiTestResult.Success
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    .background(if (ok) d.colors.successSoft else d.colors.dangerSoft).padding(14.dp)
+                    .testTag(AiFormTags.RESULT),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ThemeText(stringResource(R.string.ai_test_result), d.type.rowTitle, if (ok) d.colors.success else d.colors.danger)
+                ThemeText(
+                    text = when (val r = testResult) {
+                        is AiTestResult.NoConfig -> stringResource(R.string.ai_test_no_config)
+                        is AiTestResult.Success -> stringResource(R.string.ai_test_success_message) + "\n\n" + r.response
+                        is AiTestResult.Failed -> stringResource(R.string.ai_test_failed_message, r.error)
+                        null -> ""
+                    },
+                    style = d.type.rowSub, color = d.colors.text,
+                )
             }
         }
     }
 }
 
-/**
- * Provider 下拉：只读，点击打开 ThemeSuperListPopup 选择。
- * ThemeSuperListPopup 与 ThemeIconButton 放在同一 Box 内作为兄弟，弹窗自然锚定到按钮下方。
- */
+object AiFormTags {
+    const val PROVIDER = "ai_form_provider"
+    const val URI = "ai_form_uri"
+    const val TOKEN = "ai_form_token"
+    const val MODEL = "ai_form_model"
+    const val RESULT = "ai_form_result"
+}
+
+/** 标签在左（固定宽）、取值在右的表单行 */
 @Composable
-private fun ProviderListPopupField(
-    value: String,
-    options: List<String>,
-    onValueChange: (String) -> Unit,
-    onExpandRequest: () -> Unit,
-    label: String,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    var anchorHeightPx by remember { mutableStateOf(0) }
-    val interactionSource = remember { MutableInteractionSource() }
-
-    val openPopup = {
-        onExpandRequest()
-        expanded = true
+private fun FormRow(label: String, tag: String, content: @Composable RowScope.() -> Unit) {
+    val d = AnkioTheme.design
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
+        ThemeText(label, d.type.body, d.colors.muted, Modifier.width(84.dp), maxLines = 1)
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically, content = content)
     }
+}
 
-    ThemeTextField(
-        value = value,
-        onValueChange = {},
-        readOnly = true,
-        label = label,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                indication = null,
-                interactionSource = interactionSource
-            ) { openPopup() },
-        trailingIcon = {
-            Box {
-                ThemeIconButton(
-                    onClick = openPopup,
-                    modifier = Modifier.onGloballyPositioned {
-                        anchorHeightPx = it.size.height
-                    }
-                ) {
-                    ThemeIcon(
-                        imageVector = Icons.Filled.ExpandMore,
-                        contentDescription = null,
-                        tint = AnkioTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                ThemeSuperListPopup(
-                    show = expanded,
-                    onDismissRequest = { expanded = false },
-                    offset = IntOffset(0, anchorHeightPx),
-                    maxHeight = 300.dp,
-                    minWidth = 200.dp,
-                    content = {
-                        ThemeListPopupColumn {
-                            if (options.isEmpty()) {
-                                ThemeListPopupItem(
-                                    text = stringResource(R.string.ai_provider_empty),
-                                    onClick = {}
-                                )
-                            } else {
-                                options.forEach { opt ->
-                                    ThemeListPopupItem(
-                                        text = opt,
-                                        onClick = {
-                                            onValueChange(opt)
-                                            expanded = false
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                )
+/** 无边框、右对齐的行内输入框 */
+@Composable
+private fun InlineField(
+    value: String,
+    onChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    keyboard: KeyboardType = KeyboardType.Text,
+    password: Boolean = false,
+) {
+    val d = AnkioTheme.design
+    val style = d.type.body.copy(color = d.colors.text, textAlign = TextAlign.End)
+    BasicTextField(
+        value = value, onValueChange = onChange, singleLine = true, textStyle = style,
+        cursorBrush = SolidColor(d.colors.accent),
+        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        modifier = modifier.padding(vertical = 12.dp),
+        decorationBox = { inner ->
+            Box(contentAlignment = Alignment.CenterEnd) {
+                if (value.isEmpty()) ThemeText(placeholder, style, d.colors.muted)
+                inner()
             }
         },
     )
 }
 
-/**
- * Model 下拉：可编辑，支持手动输入，同时可点击展开 ThemeSuperListPopup 选择。
- * ThemeSuperListPopup 与 ThemeIconButton 放在同一 Box 内作为兄弟，弹窗自然锚定到按钮下方。
- */
+/** 取值 + 下拉箭头，点击弹出列表；value 为 null 时只显示箭头 */
 @Composable
-private fun ModelListPopupField(
-    value: String,
+private fun PopupValue(
+    value: String?,
     options: List<String>,
     onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
+    onExpandRequest: () -> Unit,
+    emptyText: String,
 ) {
+    val d = AnkioTheme.design
     var expanded by remember { mutableStateOf(false) }
     var anchorHeightPx by remember { mutableStateOf(0) }
-
-    ThemeTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = label,
-        modifier = modifier.fillMaxWidth(),
-        trailingIcon = {
-            Box {
-                ThemeIconButton(
-                    onClick = { expanded = true },
-                    modifier = Modifier.onGloballyPositioned {
-                        anchorHeightPx = it.size.height
+    Box {
+        Row(
+            Modifier.clip(RoundedCornerShape(8.dp)).clickable { onExpandRequest(); expanded = true }
+                .padding(vertical = 10.dp, horizontal = 4.dp)
+                .onGloballyPositioned { anchorHeightPx = it.size.height },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (value != null) ThemeText(value, d.type.body, d.colors.text, maxLines = 1)
+            ThemeIcon(Icons.Filled.ExpandMore, null, Modifier.size(20.dp), tint = d.colors.muted)
+        }
+        ThemeSuperListPopup(
+            show = expanded,
+            onDismissRequest = { expanded = false },
+            offset = IntOffset(0, anchorHeightPx),
+            maxHeight = 300.dp,
+            minWidth = 200.dp,
+            content = {
+                ThemeListPopupColumn {
+                    if (options.isEmpty() && emptyText.isNotEmpty()) ThemeListPopupItem(text = emptyText, onClick = {})
+                    options.forEach { opt ->
+                        ThemeListPopupItem(text = opt, onClick = { onValueChange(opt); expanded = false })
                     }
-                ) {
-                    ThemeIcon(
-                        imageVector = Icons.Filled.ExpandMore,
-                        contentDescription = null,
-                        tint = AnkioTheme.colorScheme.onSurfaceVariant
-                    )
                 }
-                ThemeSuperListPopup(
-                    show = expanded,
-                    onDismissRequest = { expanded = false },
-                    offset = IntOffset(0, anchorHeightPx),
-                    maxHeight = 300.dp,
-                    minWidth = 200.dp,
-                    content = {
-                        ThemeListPopupColumn {
-                            options.forEach { opt ->
-                                ThemeListPopupItem(
-                                    text = opt,
-                                    onClick = {
-                                        onValueChange(opt)
-                                        expanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-                )
-            }
-        },
-    )
+            },
+        )
+    }
 }

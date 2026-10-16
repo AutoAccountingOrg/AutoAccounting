@@ -17,6 +17,8 @@ package net.ankio.auto.ui.screen.intro.ai
 
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -68,5 +70,29 @@ class AiSettingsFormScreenTest {
     fun noConfigResultIsShown() {
         render(AiTestResult.NoConfig)
         compose.onNodeWithText(ctx.getString(R.string.ai_test_no_config), substring = true).assertExists()
+    }
+
+    @Test
+    fun groupedRowsAndInlineEdit() {
+        var uri = ""
+        compose.setContent {
+            TestTheme {
+                AiSettingsFormContent(
+                    provider = "DeepSeek", token = "", apiUri = "", model = "",
+                    providerList = listOf("DeepSeek"), models = emptyList(),
+                    tokenErrorResId = null, testResult = null,
+                    onProviderChange = {}, onTokenChange = {}, onApiUriChange = { uri = it }, onModelChange = {},
+                    onProviderDropdownOpen = {}, onFetchModels = {},
+                    onTestTextAi = {}, onTestVisionAi = {}, onOpenGetTokenUrl = {},
+                )
+            }
+        }
+        listOf(AiFormTags.PROVIDER, AiFormTags.URI, AiFormTags.TOKEN, AiFormTags.MODEL).forEach {
+            compose.onNodeWithTag(it, useUnmergedTree = true).assertExists()
+        }
+        compose.onNodeWithText("DeepSeek", useUnmergedTree = true).assertExists()
+        compose.onNode(androidx.compose.ui.test.hasSetTextAction() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(AiFormTags.URI)), useUnmergedTree = true)
+            .performTextInput("https://x")
+        assertEquals("https://x", uri)
     }
 }
