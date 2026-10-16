@@ -257,7 +257,8 @@ class BillService(
                 } else {
                     billInfo
                 }
-                categorize(finalBill, dataType)
+                // 未合并到父账单时，账单已在入库前分类过，避免重复调用（含 AI 分类请求）
+                if (needsRecategorize(finalBill, billInfo)) categorize(finalBill, dataType)
                 if (finalBill.remark.isEmpty()) {
                     finalBill.remark = BillManager.getRemark(finalBill, context)
                 }
@@ -695,3 +696,7 @@ class BillService(
         }
     }
 }
+
+/** 仅当最终账单不是已分类过的原账单（即合并到了父账单）时才需要再次分类 */
+internal fun needsRecategorize(finalBill: BillInfoModel, categorized: BillInfoModel): Boolean =
+    finalBill !== categorized
