@@ -45,7 +45,8 @@ fun Route.settingRoutes() {
             }
 
             val data = Db.get().settingDao().query(key)
-            call.respond(ResultModel.ok(data?.value ?: ""))
+            // 未设置时返回 null（而非空串），客户端据此使用调用方默认值；显式保存的空串仍原样返回
+            call.respond(ResultModel.ok(data?.value))
         }
 
         /**
