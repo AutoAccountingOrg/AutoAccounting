@@ -34,7 +34,7 @@ object DatabaseAPI {
      */
     suspend fun export(targetFile: File): Boolean = withContext(Dispatchers.IO) {
         val requestUtils = net.ankio.auto.http.RequestsUtils()
-        val result = requestUtils.download("http://127.0.0.1:52045/db/export", targetFile)
+        val result = requestUtils.download("${LocalNetwork.baseUrl}/db/export", targetFile)
         true
     }
 
@@ -45,7 +45,7 @@ object DatabaseAPI {
      */
     suspend fun import(sourceFile: File) = withContext(Dispatchers.IO) {
         val requestUtils = net.ankio.auto.http.RequestsUtils()
-        val result = requestUtils.put("http://127.0.0.1:52045/db/import", sourceFile)
+        val result = requestUtils.put("${LocalNetwork.baseUrl}/db/import", sourceFile)
         Logger.i(result.toString())
     }
 

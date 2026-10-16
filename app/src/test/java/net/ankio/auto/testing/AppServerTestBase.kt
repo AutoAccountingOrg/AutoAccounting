@@ -16,6 +16,7 @@ import org.ezbook.server.Server
 import org.ezbook.server.db.AppDatabase
 import org.ezbook.server.db.Db
 import org.ezbook.server.server.module
+import kotlinx.coroutines.async
 import org.junit.After
 import org.junit.Before
 import java.net.ServerSocket
@@ -36,6 +37,7 @@ abstract class AppServerTestBase {
         CacheManager.clear()
         net.ankio.theme.ThemeSettings.init(app)
         Server.application = app
+        net.ankio.auto.utils.SystemUtils.init(app)
         db = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).allowMainThreadQueries().build()
         Db.useForTest(db)
         val port = ServerSocket(0).use { it.localPort }
@@ -52,5 +54,20 @@ abstract class AppServerTestBase {
         LocalNetwork.baseUrl = defaultLocal
         LicenseNetwork.url = defaultLicense
         db.close()
+    }
+
+    /** 在 IO 线程执行挂起逻辑，同时推进 Robolectric 主线程（被测代码会切到 Main），避免死锁 */
+    protected fun <T> drive(block: suspend () -> T): T {
+        @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+        val job = kotlinx.coroutines.GlobalScope.async(kotlinx.coroutines.Dispatchers.IO) { block() }
+        val end = System.currentTimeMillis() + 60_000
+        while (!job.isCompleted) {
+            check(System.currentTimeMillis() < end) { "drive timed out" }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(); Thread.sleep(10)
+        }
+        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        job.getCompletionExceptionOrNull()?.let { throw it }
+        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        return job.getCompleted()
     }
 }

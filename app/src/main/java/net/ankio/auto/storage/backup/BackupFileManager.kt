@@ -25,6 +25,7 @@ import net.ankio.auto.BuildConfig
 import net.ankio.auto.R
 import net.ankio.auto.exceptions.RestoreBackupException
 import kotlinx.coroutines.delay
+import net.ankio.auto.http.LocalNetwork
 import net.ankio.auto.http.RequestsUtils
 import net.ankio.auto.storage.CacheManager
 import net.ankio.auto.storage.Logger
@@ -143,7 +144,7 @@ class BackupFileManager(private val context: Context) {
     private suspend fun downloadDatabase(backupDir: File) {
         val requestUtils = RequestsUtils()
         val dbFile = File(backupDir, "auto.db")
-        val result = requestUtils.download("http://127.0.0.1:52045/db/export", dbFile)
+        val result = requestUtils.download("${LocalNetwork.baseUrl}/db/export", dbFile)
 
         if (result.isFailure) {
             val exception = result.exceptionOrNull()
@@ -208,7 +209,7 @@ class BackupFileManager(private val context: Context) {
         // 旧备份的 auto.db 可能高达数百 MB（几乎全是日志），直接经 HTTP 上传会撑爆 server 端内存导致 OOM。
         shrinkDatabaseForImport(dbFile)
         val requestUtils = RequestsUtils()
-        val result = requestUtils.put("http://127.0.0.1:52045/db/import", dbFile)
+        val result = requestUtils.put("${LocalNetwork.baseUrl}/db/import", dbFile)
         Logger.d("数据库导入结果: $result")
     }
 
