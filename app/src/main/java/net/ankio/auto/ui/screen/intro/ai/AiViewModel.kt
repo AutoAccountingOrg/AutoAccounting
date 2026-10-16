@@ -84,10 +84,11 @@ class AiViewModel : ViewModel() {
 
     private suspend fun loadProviderInfo(providerName: String) {
         runCatching { AiAPI.getInfo(providerName) }.onSuccess { info ->
-            apiUri = info["apiUri"].orEmpty()
-            model = info["apiModel"].orEmpty()
+            val r = resolveFormValues(savedConfig(), providerName, info)
+            apiUri = r.apiUri
+            model = r.model
+            token = r.apiKey
             createKeyUri = info["createKeyUri"].orEmpty()
-            token = ""
         }
     }
 
@@ -183,13 +184,9 @@ class AiViewModel : ViewModel() {
                 val response = result.getOrNull().orEmpty()
                 testResult =
                     AiTestResult.Success(response.take(100) + if (response.length > 100) "..." else "")
-                PrefManager.apply {
-                    apiProvider = provider
-                    apiKey = token
-                    this.apiUri = apiUri
-                    apiModel = model
-                    featureAiAvailable = true
-                }
+                // 注意：不能在 PrefManager.apply 内赋值，apiUri/token 会被解析为 PrefManager 自身字段
+                persist(AiSavedConfig(provider, token, apiUri, model))
+                PrefManager.featureAiAvailable = true
             } else {
                 PrefManager.featureAiAvailable = false
                 val errMsg = result.exceptionOrNull()?.message ?: "Empty response"
@@ -200,6 +197,34 @@ class AiViewModel : ViewModel() {
 
     fun clearTestResult() {
         testResult = null
+    }
+}
+
+private fun savedConfig() =
+    AiSavedConfig(PrefManager.apiProvider, PrefManager.apiKey, PrefManager.apiUri, PrefManager.apiModel)
+
+private fun persist(c: AiSavedConfig) {
+    PrefManager.apiProvider = c.provider
+    PrefManager.apiKey = c.apiKey
+    PrefManager.apiUri = c.apiUri
+    PrefManager.apiModel = c.model
+}
+
+/** 已保存的 AI 配置 */
+internal data class AiSavedConfig(val provider: String, val apiKey: String, val apiUri: String, val model: String)
+
+/**
+ * 计算表单在选中 [providerName] 时应显示的值：
+ * 与已保存的提供商相同 → 保留已保存的地址/令牌/模型（空值用提供商默认补齐）；
+ * 切换到其他提供商 → 使用该提供商默认地址与模型，令牌清空。
+ */
+internal fun resolveFormValues(saved: AiSavedConfig, providerName: String, info: Map<String, String>): AiSavedConfig {
+    val defUri = info["apiUri"].orEmpty()
+    val defModel = info["apiModel"].orEmpty()
+    return if (saved.provider == providerName) {
+        saved.copy(apiUri = saved.apiUri.ifBlank { defUri }, model = saved.model.ifBlank { defModel })
+    } else {
+        AiSavedConfig(providerName, "", defUri, defModel)
     }
 }
 

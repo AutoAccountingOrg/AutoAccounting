@@ -12,3 +12,25 @@ class AiCanTestTest {
         assertFalse(canTestAi("ChatGPT", ""))
     }
 }
+
+class AiResolveFormValuesTest {
+    private val info = mapOf("apiUri" to "https://api.openai.com", "apiModel" to "gpt-3.5-turbo")
+
+    @org.junit.Test
+    fun sameProviderKeepsSavedEndpoint() {
+        val saved = AiSavedConfig("ChatGPT", "", "http://10.0.2.2:8000/v1", "qwen")
+        org.junit.Assert.assertEquals(saved, resolveFormValues(saved, "ChatGPT", info))
+    }
+
+    @org.junit.Test
+    fun sameProviderFillsBlanksWithDefaults() {
+        val r = resolveFormValues(AiSavedConfig("ChatGPT", "k", "", ""), "ChatGPT", info)
+        org.junit.Assert.assertEquals(AiSavedConfig("ChatGPT", "k", "https://api.openai.com", "gpt-3.5-turbo"), r)
+    }
+
+    @org.junit.Test
+    fun otherProviderUsesDefaultsAndClearsKey() {
+        val r = resolveFormValues(AiSavedConfig("DeepSeek", "sk", "https://api.deepseek.com", "deepseek-chat"), "ChatGPT", info)
+        org.junit.Assert.assertEquals(AiSavedConfig("ChatGPT", "", "https://api.openai.com", "gpt-3.5-turbo"), r)
+    }
+}
