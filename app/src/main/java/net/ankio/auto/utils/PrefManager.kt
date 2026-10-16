@@ -19,6 +19,7 @@ import android.content.ComponentName
 import android.content.Context.MODE_PRIVATE
 import android.content.pm.PackageManager
 import androidx.core.content.edit
+import android.content.SharedPreferences
 import com.tencent.mmkv.MMKV
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,6 +43,9 @@ object PrefManager {
 
     private const val SETTINGS_STORE_ID = "settings"
     private const val MMKV_MIGRATED_FLAG = "_mmkv_migrated_v1"
+
+    /** 可隐藏的桌面启动器别名（需在清单中声明 activity-alias 才会生效） */
+    private const val LAUNCHER_ALIAS = "LauncherAlias"
 
     // ======== 类型代理：统一封装 SharedPreferences 读写 ========
     // 使用 runCatching 提供容错机制，避免类型转换异常导致崩溃
@@ -81,8 +85,20 @@ object PrefManager {
         App.launch { SettingAPI.set(key, value) }
     }
 
-    /** 配置存储实例 - 由 MMKV 提供底层存储 */
-    private val pref: MMKV = createMmkvPreferences()
+    /** 配置存储实例 - 由 MMKV 提供底层存储（MMKV 实现了 SharedPreferences） */
+    private val mmkv: MMKV by lazy { createMmkvPreferences() }
+
+    /** 仅测试注入：JVM 单测无法加载 MMKV 原生库 */
+    @Volatile
+    private var prefOverride: SharedPreferences? = null
+
+    private val pref: SharedPreferences
+        get() = prefOverride ?: mmkv
+
+    @androidx.annotation.VisibleForTesting
+    internal fun useForTest(preferences: SharedPreferences?) {
+        prefOverride = preferences
+    }
 
     private fun createMmkvPreferences(): MMKV {
         val mmkv = MMKV.mmkvWithID(SETTINGS_STORE_ID, MMKV.MULTI_PROCESS_MODE)
@@ -791,18 +807,20 @@ object PrefManager {
         get() = getBoolean(Setting.HIDE_ICON, DefaultData.HIDE_ICON)
         set(value) {
             putBoolean(Setting.HIDE_ICON, value)
-            // 获取启动器组件名称
-            val component = ComponentName(autoApp, "com.close.hook.ads.MainActivityLauncher")
-            // 根据设置值确定组件状态：隐藏时禁用，显示时启用
-            val status =
-                if (value) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            // 动态切换组件启用状态，无需重启应用
-            autoApp.packageManager.setComponentEnabledSetting(
-                component,
-                status,
-                PackageManager.DONT_KILL_APP
-            )
+            // 原组件名「com.close.hook.ads.MainActivityLauncher」在清单中不存在（复制自其他项目），
+            // 直接切换会抛出 IllegalArgumentException 导致崩溃；清单中补充启动器别名前仅保存设置并安全忽略
+            runCatching {
+                val component = ComponentName(autoApp, "${autoApp.packageName}.$LAUNCHER_ALIAS")
+                // 根据设置值确定组件状态：隐藏时禁用，显示时启用
+                val status =
+                    if (value) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                    else PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                autoApp.packageManager.setComponentEnabledSetting(
+                    component,
+                    status,
+                    PackageManager.DONT_KILL_APP
+                )
+            }.onFailure { Logger.w("hideIcon: launcher alias unavailable: ${it.message}") }
         }
 
     /** 引导页进度索引 - 用户完成的引导步骤 */
