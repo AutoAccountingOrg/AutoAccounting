@@ -15,6 +15,10 @@
 package net.ankio.auto.ui.screen.categoryselect
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -95,18 +99,23 @@ fun CategorySelector(state: CategorySelectorState, onConfirm: (CategoryModel?, C
         when {
             state.loading -> ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             state.parents.isEmpty() -> EmptyHint()
-            else -> LazyVerticalGrid(GridCells.Fixed(5), Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+            else -> LazyVerticalGrid(GridCells.Fixed(4), Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                 items(state.parents, key = { it.id }) { p ->
                     val sel = state.parent?.id == p.id
+                    val d = AnkioTheme.design
                     Column(
-                        Modifier.padding(4.dp).clip(RoundedCornerShape(8.dp))
-                            .background(if (sel) c.primaryContainer else c.surface)
+                        Modifier.padding(vertical = 6.dp).clip(RoundedCornerShape(12.dp))
                             .testTag(CategorySelectorTags.parent(p.id))
-                            .clickable { scope.launch { state.selectParent(p) } }.padding(6.dp),
+                            .clickable { scope.launch { state.selectParent(p) } }.padding(4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        CategoryUrlIcon(p.icon, Modifier.size(32.dp))
-                        ThemeText(p.name.orEmpty(), t.footnote1, if (sel) c.onPrimaryContainer else c.onSurface)
+                        Box(
+                            Modifier.size(d.dimens.quickIcon).clip(RoundedCornerShape(d.dimens.quickIconRadius))
+                                .background(if (sel) d.colors.accent else d.colors.accentSoft).padding(9.dp),
+                            contentAlignment = Alignment.Center,
+                        ) { CategoryUrlIcon(p.icon, Modifier.fillMaxSize()) }
+                        Spacer(Modifier.height(6.dp))
+                        ThemeText(p.name.orEmpty(), d.type.caption, if (sel) d.colors.accent else d.colors.text, maxLines = 1)
                     }
                 }
             }

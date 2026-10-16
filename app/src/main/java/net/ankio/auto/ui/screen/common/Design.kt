@@ -16,6 +16,8 @@
 package net.ankio.auto.ui.screen.common
 
 import androidx.annotation.DrawableRes
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -263,5 +265,43 @@ fun <T> Segmented(
                     if (on) d.colors.text else d.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+    }
+}
+
+
+/** 选择器 sheet 标题（设计稿：18sp 粗体，左对齐） */
+@Composable
+fun SheetTitle(text: String, modifier: Modifier = Modifier) {
+    val d = AnkioTheme.design
+    ThemeText(text, d.type.rowTitle.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold), d.colors.text, modifier.fillMaxWidth().padding(bottom = 8.dp))
+}
+
+/** 选择器列表行：可选头像 + 标题/副标题 + 右侧内容 + 选中强调色对勾，行间细分隔线 */
+@Composable
+fun SelectRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    selected: Boolean = false,
+    divider: Boolean = true,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable RowScope.() -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val d = AnkioTheme.design
+    Column(modifier.fillMaxWidth().semantics { this.selected = selected }.let { if (onClick != null) it.clickable(onClick = onClick) else it }) {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            leading?.invoke()
+            Column(Modifier.weight(1f)) {
+                ThemeText(title, d.type.rowTitle, d.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrEmpty()) ThemeText(subtitle, d.type.rowSub, d.colors.muted, maxLines = 1)
+            }
+            trailing?.invoke(this)
+            if (selected) ThemeIcon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = d.colors.accent)
+        }
+        if (divider) RowDivider(start = 4.dp)
     }
 }

@@ -15,6 +15,10 @@
 package net.ankio.auto.ui.screen.bookselect
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import net.ankio.auto.ui.screen.common.SelectRow
+import net.ankio.auto.ui.screen.common.SheetTitle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,26 +72,23 @@ class BookSelectorState(private val load: suspend () -> List<BookNameModel>, pri
  */
 @Composable
 fun BookSelectorList(state: BookSelectorState, showType: Boolean, title: String? = null, onSelect: (BookNameModel, BillType) -> Unit) {
-    val c = AnkioTheme.colorScheme
-    val t = AnkioTheme.textStyles
-    if (title != null) ThemeText(title, t.title3, c.onSurface, Modifier.fillMaxWidth().testTag(BookSelectorTags.TITLE).padding(bottom = 8.dp))
+    if (title != null) SheetTitle(title, Modifier.testTag(BookSelectorTags.TITLE))
     if (state.loading) { ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth()); return }
     if (state.books.isEmpty()) { EmptyHint(); return }
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
         items(state.books, key = { it.id }) { b ->
-            val rowMod = Modifier.fillMaxWidth().testTag(BookSelectorTags.row(b.id))
-                .let { if (showType) it else it.clickable { onSelect(b, BillType.Expend) } }
-                .padding(vertical = 10.dp, horizontal = 4.dp)
-            Row(rowMod, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                UrlIcon(b.icon, R.drawable.default_book, Modifier.size(40.dp))
-                ThemeText(b.name, t.body1, c.onSurface, Modifier.weight(1f))
-                if (showType) {
+            SelectRow(
+                b.name, Modifier.testTag(BookSelectorTags.row(b.id)),
+                divider = b != state.books.last(),
+                leading = { UrlIcon(b.icon, R.drawable.default_book, Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))) },
+                trailing = if (showType) { {
                     ThemeSecondaryButton(onClick = { onSelect(b, BillType.Income) }, text = stringResource(R.string.float_income),
                         modifier = Modifier.testTag(BookSelectorTags.income(b.id)))
                     ThemeSecondaryButton(onClick = { onSelect(b, BillType.Expend) }, text = stringResource(R.string.float_expend),
                         modifier = Modifier.testTag(BookSelectorTags.expend(b.id)))
-                }
-            }
+                } } else null,
+                onClick = if (showType) null else { { onSelect(b, BillType.Expend) } },
+            )
         }
     }
 }

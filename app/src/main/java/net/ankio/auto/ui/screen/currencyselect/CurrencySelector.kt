@@ -15,6 +15,7 @@
 package net.ankio.auto.ui.screen.currencyselect
 
 import androidx.compose.foundation.clickable
+import net.ankio.auto.ui.screen.common.SelectRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -122,20 +123,17 @@ fun CurrencySelector(state: CurrencySelectorState, onResult: (List<CurrencyModel
             else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
                 items(list, key = { it.code }) { m ->
                     val cur = currencyMap[m.code]
-                    Row(
-                        Modifier.fillMaxWidth().testTag(CurrencySelectorTags.row(m.code))
-                            .clickable { if (state.single) onResult(listOf(m)) else state.toggle(m.code) }
-                            .padding(vertical = 8.dp, horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        UrlIcon(cur?.iconUrl(), R.drawable.float_money, Modifier.size(32.dp))
-                        Column(Modifier.weight(1f)) {
-                            ThemeText(m.code, t.body1, c.onSurface)
-                            ThemeText(cur?.name(ctx) ?: m.code, t.footnote1, c.onSurfaceVariant)
-                        }
-                        if (state.showRate(m)) ThemeText(stringResource(R.string.approximate_rate_format, formatRate(m.rate), state.base), t.body2, c.primary)
-                        if (!state.single) ThemeCheckbox(checked = m.code in state.selected, onCheckedChange = { state.toggle(m.code) })
-                    }
+                    SelectRow(
+                        m.code, Modifier.testTag(CurrencySelectorTags.row(m.code)),
+                        subtitle = cur?.name(ctx) ?: m.code,
+                        selected = state.single && m.code in state.selected,
+                        leading = { UrlIcon(cur?.iconUrl(), R.drawable.float_money, Modifier.size(32.dp)) },
+                        trailing = {
+                            if (state.showRate(m)) ThemeText(stringResource(R.string.approximate_rate_format, formatRate(m.rate), state.base), t.body2, AnkioTheme.design.colors.accent)
+                            if (!state.single) ThemeCheckbox(checked = m.code in state.selected, onCheckedChange = { state.toggle(m.code) })
+                        },
+                        onClick = { if (state.single) onResult(listOf(m)) else state.toggle(m.code) },
+                    )
                 }
             }
         }

@@ -16,6 +16,9 @@
 package net.ankio.auto.ui.screen.assetselect
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import net.ankio.auto.ui.screen.common.SelectRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -63,19 +66,18 @@ class AssetSelectorState(private val load: suspend () -> List<AssetsModel>) {
 
 @Composable
 fun AssetSelectorList(state: AssetSelectorState, showCurrency: Boolean, onSelect: (AssetsModel) -> Unit) {
-    val c = AnkioTheme.colorScheme
-    val t = AnkioTheme.textStyles
     if (state.loading) { ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth()); return }
     if (state.assets.isEmpty()) { EmptyHint(); return }
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
         items(state.assets, key = { it.id }) { a ->
-            Row(Modifier.fillMaxWidth().testTag(AssetSelectorTags.row(a.id)).clickable { onSelect(a) }.padding(vertical = 10.dp, horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                UrlIcon(a.icon, R.drawable.default_asset, Modifier.size(32.dp))
-                ThemeText(a.name, t.body1, c.onSurface, Modifier.weight(1f))
-                ThemeText(stringResource(assetTypeName(a.type)), t.body2, c.onSurfaceVariant)
-                if (showCurrency) { Spacer(Modifier.width(4.dp)); ThemeText(a.currency.name, t.body2, c.primary) }
-            }
+            SelectRow(
+                a.name, Modifier.testTag(AssetSelectorTags.row(a.id)),
+                subtitle = stringResource(assetTypeName(a.type)),
+                divider = a != state.assets.last(),
+                leading = { UrlIcon(a.icon, R.drawable.default_asset, Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))) },
+                trailing = if (showCurrency) { { ThemeText(a.currency.name, AnkioTheme.design.type.rowSub, AnkioTheme.design.colors.accent) } } else null,
+                onClick = { onSelect(a) },
+            )
         }
     }
 }
