@@ -102,7 +102,7 @@ object DuplicateDetector {
         }
 
         // 规则3：规则相同 && 渠道相同 → 一定不是重复（场景：用户多次转账给同一个人）
-        if (bill1.channel == bill2.channel && bill1.channel.isNotEmpty()) {
+        if (sharesChannel(bill1.channel, bill2.channel)) {
             ServerLog.d("重复判断：规则相同且渠道相同(${bill1.channel}) -> 非重复")
             return false
         }
@@ -111,6 +111,16 @@ object DuplicateDetector {
         // 例如：微信支付通知 + 银行卡扣款通知
         ServerLog.d("重复判断：规则相同(${bill1.ruleName})但渠道不同 -> 可能重复")
         return true
+    }
+
+    /**
+     * 渠道是否相同：父账单合并后渠道会拼接为「A B」，需按空白拆分逐个比较，
+     * 否则同渠道的第二笔真实交易会因字符串不相等被误判为重复。
+     */
+    internal fun sharesChannel(a: String, b: String): Boolean {
+        val ta = a.split(Regex("\\s+")).filter { it.isNotEmpty() }.toSet()
+        val tb = b.split(Regex("\\s+")).filter { it.isNotEmpty() }.toSet()
+        return ta.isNotEmpty() && ta.any { it in tb }
     }
 
     /**

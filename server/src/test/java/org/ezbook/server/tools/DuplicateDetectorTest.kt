@@ -57,4 +57,20 @@ class DuplicateDetectorTest {
     fun bothEmptyChannel_isDuplicate() {
         assertTrue(DuplicateDetector.isDuplicate(BillInfoModel(time = 1), BillInfoModel(time = 2)))
     }
+
+    @Test
+    fun sameChannelAsMergedParent_isNotDuplicate() {
+        // 父账单已合并「微信支付 + 招商银行」，同渠道第二笔真实交易不应再并入
+        val parent = BillInfoModel(time = 1000, channel = "微信支付 招商银行")
+        assertFalse(DuplicateDetector.isDuplicate(BillInfoModel(time = 4000, channel = "招商银行"), parent))
+        assertFalse(DuplicateDetector.isDuplicate(BillInfoModel(time = 4000, channel = "微信支付"), parent))
+        assertTrue(DuplicateDetector.isDuplicate(BillInfoModel(time = 4000, channel = "支付宝"), parent))
+    }
+
+    @Test
+    fun sharesChannel_tokens() {
+        assertTrue(DuplicateDetector.sharesChannel("A", "A"))
+        assertFalse(DuplicateDetector.sharesChannel("", ""))
+        assertFalse(DuplicateDetector.sharesChannel("A", "AB"))
+    }
 }
