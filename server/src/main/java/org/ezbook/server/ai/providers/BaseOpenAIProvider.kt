@@ -163,6 +163,8 @@ abstract class BaseOpenAIProvider : BaseAIProvider() {
                         ?.getAsJsonObject("message")
                         ?.get("content")
                         ?.asString
+                        // 内容中的 <think> 在原始 JSON 里可能被转义（\u003c），需对解析后的内容再清理一次
+                        ?.removeThink()
                         ?: error("Empty choices content")
                 }
             }

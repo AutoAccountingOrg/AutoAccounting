@@ -125,7 +125,7 @@ class GeminiProvider : BaseAIProvider() {
                     } else {
                         // 非流式处理
                         val body = response.body?.string()?.removeThink() ?: ""
-                        val content = parseGeminiContent(body) ?: error("Empty AI response")
+                        val content = parseGeminiContent(body)?.removeThink() ?: error("Empty AI response")
                         return@withContext Result.success(content)
                     }
                 }
