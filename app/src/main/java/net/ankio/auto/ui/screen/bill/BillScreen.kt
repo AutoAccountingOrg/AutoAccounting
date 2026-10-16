@@ -112,7 +112,7 @@ fun BillScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // 设计稿：按日期分组，每天一张卡片，行间细分隔线
             vm.groups.forEach { g ->
-                item(key = "h_" + g.date) { Box(Modifier.padding(top = 8.dp)) { SectionLabel(g.date) } }
+                item(key = "h_" + g.date) { BillDayHeaderRow(g.date, g.bills) }
                 item(key = "g_" + g.date) {
                     DesignCard {
                         g.bills.forEachIndexed { i, b ->
