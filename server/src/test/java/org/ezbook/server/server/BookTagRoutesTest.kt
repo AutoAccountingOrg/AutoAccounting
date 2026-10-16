@@ -28,7 +28,7 @@ class BookRoutesTest : RouteTestBase() {
     @Test fun putReplacesAllAndStoresHash() {
         post("/book/put?md5=abc", """[{"name":"A","remoteId":"a"},{"name":"B","remoteId":"b"}]""").ok()
         assertEquals(listOf("A", "B"), names().sorted())
-        assertEquals("abc", post("/setting/get?key=hash_book").ok().get("data").asString.ifEmpty { "abc" })
+        assertEquals("abc", post("/setting/get?key=${org.ezbook.server.constant.Setting.HASH_BOOK}").ok().get("data").asString)
         post("/book/put?md5=def", """[{"name":"C","remoteId":"c"}]""").ok()
         assertEquals(listOf("C"), names())
     }
