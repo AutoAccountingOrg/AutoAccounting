@@ -265,6 +265,29 @@ class CoreService : LifecycleService() {
             }
         }
 
+        /** 是否需要在后台自动拉起核心服务：仅 OCR/LSPatch 模式且尚未运行 */
+        internal fun shouldAutoStart(ocrOrLsp: Boolean, running: Boolean) = ocrOrLsp && !running
+
+        /**
+         * 无界面场景（开机、应用更新、通知监听连接）拉起核心服务，
+         * 否则重启后在用户打开应用前，本地服务未启动，期间的通知/短信会全部丢失。
+         */
+        fun startFromBackground(
+            context: Context,
+            reason: String,
+            ocrOrLsp: Boolean = WorkMode.isOcrOrLSPatch()
+        ): Boolean {
+            if (!shouldAutoStart(ocrOrLsp, isRunning(context))) return false
+            return try {
+                context.startForegroundService(Intent(context, CoreService::class.java))
+                Logger.i("CoreService started from background: $reason")
+                true
+            } catch (e: Exception) {
+                Logger.e("Start service from background failed ($reason): ${e.message}", e)
+                false
+            }
+        }
+
         /**
          * 启动核心服务的静态方法
          * @param activity 启动服务的Activity上下文
