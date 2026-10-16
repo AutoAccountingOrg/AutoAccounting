@@ -109,7 +109,7 @@ class BigModelProvider : BaseAIProvider() {
 
         val request = Request.Builder()
             .url(url)
-            .addHeader("Authorization", "Bearer ${getApiKey()}")
+            .bearer(getApiKey())
             .addHeader("Content-Type", "application/json")
             .addUserAgent()
             .apply { if (onChunk != null) addHeader("Accept", "text/event-stream") }

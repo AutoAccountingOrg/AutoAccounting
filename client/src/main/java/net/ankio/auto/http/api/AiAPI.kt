@@ -79,7 +79,7 @@ object AiAPI {
                 "user" to userPrompt
             )
             provider?.takeIf { it.isNotEmpty() }?.let { payload["provider"] = it }
-            apiKey?.takeIf { it.isNotEmpty() }?.let { payload["apiKey"] = it }
+            apiKey?.let { payload["apiKey"] = it }
             apiUri?.takeIf { it.isNotEmpty() }?.let { payload["apiUri"] = it }
             model?.takeIf { it.isNotEmpty() }?.let { payload["model"] = it }
             image?.takeIf { it.isNotEmpty() }?.let { payload["image"] = it }
@@ -122,7 +122,7 @@ object AiAPI {
                 "user" to userPrompt
             )
             provider?.takeIf { it.isNotEmpty() }?.let { payload["provider"] = it }
-            apiKey?.takeIf { it.isNotEmpty() }?.let { payload["apiKey"] = it }
+            apiKey?.let { payload["apiKey"] = it }
             apiUri?.takeIf { it.isNotEmpty() }?.let { payload["apiUri"] = it }
             model?.takeIf { it.isNotEmpty() }?.let { payload["model"] = it }
 

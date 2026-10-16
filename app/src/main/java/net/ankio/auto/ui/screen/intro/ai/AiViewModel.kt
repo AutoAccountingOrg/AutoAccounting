@@ -123,10 +123,7 @@ class AiViewModel : ViewModel() {
     }
 
     fun fetchModels() {
-        if (token.isBlank()) {
-            tokenErrorResId = R.string.error_token_required
-            return
-        }
+        // 令牌可为空：本地 OpenAI 兼容服务无需密钥
         viewModelScope.launch {
             isLoading = true
             tokenErrorResId = null
@@ -165,7 +162,7 @@ class AiViewModel : ViewModel() {
     }
 
     private fun performTest(userPrompt: String, image: String?) {
-        if (token.isBlank() || provider.isBlank() || model.isBlank()) {
+        if (!canTestAi(provider, model)) {
             testResult = AiTestResult.NoConfig
             return
         }
@@ -205,3 +202,6 @@ class AiViewModel : ViewModel() {
         testResult = null
     }
 }
+
+/** 测试 AI 只要求提供商与模型；令牌可选（本地兼容服务无需密钥） */
+internal fun canTestAi(provider: String, model: String): Boolean = provider.isNotBlank() && model.isNotBlank()

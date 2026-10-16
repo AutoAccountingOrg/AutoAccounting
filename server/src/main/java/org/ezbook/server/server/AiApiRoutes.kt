@@ -41,7 +41,8 @@ fun Route.aiApiRoutes() {
             val model = params["model"].orEmpty()
 
             if (providerName.isNotEmpty()) SettingUtils.setApiProvider(providerName)
-            if (apiKey.isNotEmpty()) SettingUtils.setApiKey(apiKey)
+            // 显式传入空密钥也要保存（本地兼容服务无需密钥），未传入时保持原值
+            if (params.containsKey("apiKey")) SettingUtils.setApiKey(apiKey)
             if (apiUri.isNotEmpty()) SettingUtils.setApiUri(apiUri)
             if (model.isNotEmpty()) SettingUtils.setApiModel(model)
         }

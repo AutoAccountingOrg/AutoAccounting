@@ -27,6 +27,13 @@ import org.ezbook.server.tools.runCatchingExceptCancel
  * OpenAI风格API的基础实现类
  * 提供了通用的OpenAI接口实现，继承此类的提供商只需要实现必要的属性即可
  */
+/** 去掉末尾的 "/" 与 "/v1"，兼容用户填写 http://host:port/v1 形式的地址 */
+internal fun openAiBase(uri: String): String = uri.trim().trimEnd('/').removeSuffix("/v1").trimEnd('/')
+
+/** 仅在密钥非空时添加 Authorization 头，兼容无需密钥的本地 OpenAI 兼容服务 */
+internal fun Request.Builder.bearer(key: String): Request.Builder =
+    if (key.isBlank()) this else addHeader("Authorization", "Bearer $key")
+
 abstract class BaseOpenAIProvider : BaseAIProvider() {
 
 
@@ -37,8 +44,8 @@ abstract class BaseOpenAIProvider : BaseAIProvider() {
         // 日志：开始获取可用模型列表
         ServerLog.d("AI Provider: 获取可用模型列表")
         val request = Request.Builder()
-            .url("${getApiUri()}/v1/models")
-            .addHeader("Authorization", "Bearer ${getApiKey()}")
+            .url("${openAiBase(getApiUri())}/v1/models")
+            .bearer(getApiKey())
             .addUserAgent()
             .build()
 
@@ -107,8 +114,8 @@ abstract class BaseOpenAIProvider : BaseAIProvider() {
         }
 
         val request = Request.Builder()
-            .url("${getApiUri()}/v1/chat/completions")
-            .addHeader("Authorization", "Bearer ${getApiKey()}")
+            .url("${openAiBase(getApiUri())}/v1/chat/completions")
+            .bearer(getApiKey())
             .addHeader("Content-Type", "application/json")
             .apply {
                 if (onChunk != null) {
