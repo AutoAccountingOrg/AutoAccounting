@@ -102,11 +102,8 @@ class BillEditorDialog internal constructor(context: Context) : ComposeSheetDial
 
     override fun pickCategory() {
         val bill = billInfoModel ?: return
-        launch {
-            val book = BookNameAPI.getBook(bill.bookName)
-            BaseSheetDialog.create<CategorySelectorDialog>(ctx).setBook(book.remoteId).setType(BillTool.getType(bill.type))
-                .setCallback { parent, child -> edit { cateName = BillTool.getCateName(parent?.name ?: "", child?.name) } }.show()
-        }
+        BaseSheetDialog.create<CategorySelectorDialog>(ctx).setBookName(bill.bookName).setType(BillTool.getType(bill.type))
+            .setCallback { parent, child -> edit { cateName = BillTool.getCateName(parent?.name ?: "", child?.name) } }.show()
     }
 
     override fun pickTime() {

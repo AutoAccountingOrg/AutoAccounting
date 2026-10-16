@@ -38,14 +38,23 @@ class CategorySelectorDialog internal constructor(context: Context) : ComposeShe
     private var callback: ((CategoryModel?, CategoryModel?) -> Unit)? = null
 
     fun setBook(bookID: String) = apply { book = bookID }
+    private var bookName: String? = null
+    /** 传账本名，在弹窗内异步解析 id：先弹出面板再加载，避免点击后数秒无反馈 */
+    fun setBookName(name: String) = apply { bookName = name }
     fun setType(type: BillType) = apply { this.type = type }
     fun setCallback(callback: (CategoryModel?, CategoryModel?) -> Unit) = apply { this.callback = callback }
 
     @Composable
     override fun Content() {
         var cur by remember { mutableStateOf(type) }
-        val state = remember(book, cur) { CategorySelectorState { CategoryAPI.list(book, cur, it) } }
-        LaunchedEffect(state) { state.refresh() }
+        var bookId by remember { mutableStateOf(book) }
+        var resolved by remember { mutableStateOf(bookName == null) }
+        val state = remember(bookId, resolved, cur) { CategorySelectorState { CategoryAPI.list(bookId, cur, it) } }
+        LaunchedEffect(Unit) {
+            val n = bookName
+            if (n != null) { bookId = net.ankio.auto.http.api.BookNameAPI.getBook(n).remoteId; resolved = true }
+        }
+        LaunchedEffect(state) { if (resolved) state.refresh() }
         CategorySelector(state, title = stringResource(R.string.title_category), type = cur, onTypeChange = { cur = it }) { p, c ->
             if (p == null) { ToastUtils.error(R.string.useless_category); return@CategorySelector }
             callback?.invoke(p, c); dismiss()
