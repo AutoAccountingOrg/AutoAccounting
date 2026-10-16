@@ -427,7 +427,7 @@ class BillService(
                     null to null
                 } else {
                     bill.apply {
-                        ruleName = "${SettingUtils.apiProvider()} 生成"
+                        ruleName = aiRuleName(SettingUtils.apiProvider(), SettingUtils.apiModel(""))
                         state = BillState.Wait2Edit
                         this.app = app
                         ServerLog.d("AI parsed: type=$type, money=$money, shop=$shopName")
@@ -700,3 +700,6 @@ class BillService(
 /** 仅当最终账单不是已分类过的原账单（即合并到了父账单）时才需要再次分类 */
 internal fun needsRecategorize(finalBill: BillInfoModel, categorized: BillInfoModel): Boolean =
     finalBill !== categorized
+
+/** AI 识别账单的规则名：优先显示模型名（本地/兼容服务下提供商名不具辨识度），格式保持 "{名称} 生成" */
+internal fun aiRuleName(provider: String, model: String): String = "${model.ifBlank { provider }} 生成"
