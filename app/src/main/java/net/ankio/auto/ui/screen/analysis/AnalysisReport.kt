@@ -46,6 +46,18 @@ fun plainText(html: String): String = html
     .replace(Regex("[ \\t]+"), " ")
     .trim()
 
+/** 标题去掉开头的 emoji/符号、替换字符(�)与括号冒号 */
+fun cleanTitle(t: String): String {
+    val s = t.replace("\uFFFD", "")
+    var i = 0
+    while (i < s.length) {
+        val cp = s.codePointAt(i)
+        if (Character.isLetterOrDigit(cp)) break
+        i += Character.charCount(cp)
+    }
+    return s.substring(i).trim().trimEnd('】', '：', ':', ' ')
+}
+
 /**
  * 拆出 AI 文案开头的小标题：<b>标题：</b>正文 / <strong>【标题】</strong>正文；
  * 没有小标题时使用 [fallback]。
@@ -53,7 +65,7 @@ fun plainText(html: String): String = html
 fun splitTitle(html: String, fallback: String): Pair<String, String> {
     val m = Regex("^\\s*<(b|strong)>(.*?)</\\1>(.*)$", RegexOption.DOT_MATCHES_ALL).find(html)
     if (m != null) {
-        val t = plainText(m.groupValues[2]).trim().trim('【', '】', '：', ':', ' ').removePrefix("💡").trim()
+        val t = cleanTitle(plainText(m.groupValues[2]))
         val body = plainText(m.groupValues[3]).trimStart('：', ':', ' ', '\n')
         if (t.isNotBlank() && body.isNotBlank()) return t to body
     }

@@ -132,6 +132,10 @@ class AnalysisReportBuilderTest {
     @Test fun plainTextAndMoney() {
         assertEquals("a\nb & c", plainText("<b>a</b><br/>b &amp; c"))
         assertEquals("¥1,234.50", money(1234.5, false)); assertEquals("¥****", money(1234.5, true))
+        assertEquals("-¥229.00", money(-229.0, false))
+        assertEquals("饮时消费习惯", cleanTitle("🎯 \uFFFD饮时消费习惯："))
+        assertEquals("核心支出洞察", cleanTitle("【核心支出洞察】"))
+        assertEquals("💡建议", splitTitle("<b>💡建议：</b>x", "f").first.let { "💡$it" })
     }
 }
 

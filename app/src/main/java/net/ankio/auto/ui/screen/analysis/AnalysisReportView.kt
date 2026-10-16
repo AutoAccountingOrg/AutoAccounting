@@ -59,7 +59,7 @@ private val PALETTE = listOf(
 )
 
 fun money(v: Double, privacy: Boolean): String =
-    if (privacy) "¥****" else "¥" + String.format(Locale.US, "%,.2f", v)
+    if (privacy) "¥****" else (if (v < 0) "-¥" else "¥") + String.format(Locale.US, "%,.2f", kotlin.math.abs(v))
 
 /** 原生报告主体（放在可滚动容器内） */
 @Composable
