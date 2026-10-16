@@ -1,6 +1,8 @@
 package net.ankio.auto.ui.screen.prefs
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -30,6 +32,14 @@ class BackupStatusScreenTest {
     @Test fun webdavLastBackup() {
         compose.setContent { TestTheme { BackupStatusCard(1_700_000_000_000, webdav = true, onLocal = {}, onNow = {}) } }
         compose.onNodeWithText("WebDAV", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Last backup", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun refreshesWhenTimeChanges() {
+        var t by androidx.compose.runtime.mutableLongStateOf(0L)
+        compose.setContent { TestTheme { BackupStatusCard(t, webdav = false, onLocal = {}, onNow = {}) } }
+        compose.onNodeWithText("No backup yet", useUnmergedTree = true).assertExists()
+        compose.runOnIdle { t = 1_700_000_000_000 }
         compose.onNodeWithText("Last backup", substring = true, useUnmergedTree = true).assertExists()
     }
 }

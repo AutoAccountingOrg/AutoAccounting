@@ -53,9 +53,13 @@ class DataManagementPreferencePage : PrefsPage() {
 
     private fun launchUi(block: suspend CoroutineScope.() -> Unit) = viewLifecycleOwner.lifecycleScope.launch(block = block)
 
-    private fun toast(result: BackupResult<*>, okRes: Int) = when (result) {
-        is BackupResult.Success<*> -> ToastUtils.info(getString(okRes))
-        is BackupResult.Failure -> ToastUtils.error(result.message)
+    private fun toast(result: BackupResult<*>, okRes: Int) {
+        when (result) {
+            is BackupResult.Success<*> -> ToastUtils.info(getString(okRes))
+            is BackupResult.Failure -> ToastUtils.error(result.message)
+        }
+        // 备份完成后立即刷新头部「上次备份」状态
+        controller.invalidate()
     }
 
     private val restoreFileLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
