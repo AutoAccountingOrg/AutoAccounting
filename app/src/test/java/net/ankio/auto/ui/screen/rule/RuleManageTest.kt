@@ -19,6 +19,7 @@ import android.app.Application
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -113,6 +114,17 @@ class RuleManageViewModelTest {
 class RuleManageScreenTest {
     @get:Rule val main = MainDispatcherRule()
     @get:Rule val compose = createComposeRule()
+
+    @Test fun searchWithoutMatchesShowsNoMatchHint() {
+        val repo = FakeRuleRepo()
+        val d = DataRulesViewModel(repo, debounceMs = 0).apply { refresh() }
+        val c = CategoryRulesViewModel(repo).apply { reload() }
+        compose.setContent { TestTheme { RuleManageScreen(d, c, null, {}, {}) } }
+        d.openSearch(); d.onSearch("98765")
+        compose.waitForIdle()
+        compose.onNodeWithText("No matching rules").assertExists()
+        compose.onNodeWithText("Try another keyword, or create a rule from the Data page").assertExists()
+    }
 
     @Test fun tabs() {
         val repo = FakeRuleRepo()

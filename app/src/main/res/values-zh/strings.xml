@@ -1126,6 +1126,8 @@
     <string name="intro_step">第 %1$d 步 / 共 %2$d 步</string>
     <string name="intro_ai_on">AI 已开启</string>
     <string name="intro_ai_off">AI 未开启</string>
+    <string name="empty_rule_search_title">没有匹配的规则</string>
+    <string name="empty_rule_search_hint">换个关键词，或从数据页创建规则</string>
     <string name="empty_rule_title">暂无规则</string>
     <string name="empty_rule_hint">可在「数据」页从一条数据创建规则，或更新云端规则</string>
     <string name="empty_bill_title">暂无账单</string>

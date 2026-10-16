@@ -145,7 +145,10 @@ private fun DataRulesTab(vm: DataRulesViewModel, onEdit: (RuleModel) -> Unit) {
     }
     @Suppress("UNUSED_VARIABLE") val v = vm.version
     PagedLazyColumn(vm.list, empty = {
-        EmptyHint(title = stringResource(R.string.empty_rule_title), hint = stringResource(R.string.empty_rule_hint),
+        // 设计稿：搜索无结果时提示「没有匹配的规则 · 换个关键词…」
+        val searchEmpty = vm.search.isNotEmpty()
+        EmptyHint(title = stringResource(if (searchEmpty) R.string.empty_rule_search_title else R.string.empty_rule_title),
+            hint = stringResource(if (searchEmpty) R.string.empty_rule_search_hint else R.string.empty_rule_hint),
             icon = androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Rule)
     }) { rows ->
         items(rows, key = { it.id }) { r ->
