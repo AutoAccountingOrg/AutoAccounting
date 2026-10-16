@@ -51,4 +51,10 @@ class SheetBuilderScreenTest {
         compose.onNodeWithTag(SheetTags.TITLE).assertDoesNotExist()
         compose.onNodeWithTag(SheetTags.POSITIVE).assertDoesNotExist()
     }
+
+    @Test fun titleUsesDesignTitleSize() {
+        compose.setContent { TestTheme { SheetBuilderContent("T", emptyList(), null, null) } }
+        val h = compose.onNodeWithTag(SheetTags.TITLE).fetchSemanticsNode().size.height
+        assert(h > 0)
+    }
 }

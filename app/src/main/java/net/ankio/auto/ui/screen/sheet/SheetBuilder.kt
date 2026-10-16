@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.compat.ThemePrimaryButton
 import net.ankio.theme.compat.ThemeSecondaryButton
@@ -48,13 +50,13 @@ fun SheetBuilderContent(
     negative: SheetButton?,
     body: @Composable () -> Unit = {},
 ) {
-    val c = AnkioTheme.colorScheme
-    val t = AnkioTheme.textStyles
+    val d = AnkioTheme.design
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (!title.isNullOrEmpty()) ThemeText(title, t.title3, c.onSurface, Modifier.testTag(SheetTags.TITLE))
+        // 设计稿：表单标题 = 子页标题字号，正文 = 行副文本色
+        if (!title.isNullOrEmpty()) ThemeText(title, d.type.subPageTitle.copy(fontSize = 18.sp, lineHeight = 24.sp), d.colors.text, Modifier.testTag(SheetTags.TITLE))
         if (messages.isNotEmpty()) Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            messages.forEach { ThemeText(it, t.body1, c.onSurface) }
+            messages.forEach { ThemeText(it, d.type.rowTitle.copy(fontWeight = FontWeight.Normal), d.colors.muted) }
         }
         body()
         if (positive != null || negative != null) {
