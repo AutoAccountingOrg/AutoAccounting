@@ -1161,4 +1161,5 @@
     <string name="backup_status_local_only">仅本地</string>
     <string name="backup_status_now">立即备份</string>
     <string name="asset_picker_title">选择资产</string>
+    <string name="ai_test_vision_unsupported">已连通，但模型未能识别测试图片（可能不支持视觉）。回复：%s</string>
 </resources>

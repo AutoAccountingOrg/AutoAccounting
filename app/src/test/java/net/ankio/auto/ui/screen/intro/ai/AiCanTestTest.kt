@@ -34,3 +34,17 @@ class AiResolveFormValuesTest {
         org.junit.Assert.assertEquals(AiSavedConfig("ChatGPT", "", "https://api.openai.com", "gpt-3.5-turbo"), r)
     }
 }
+
+class VisionReplyTest {
+    @org.junit.Test fun redReplyPasses() {
+        org.junit.Assert.assertTrue(visionReplyMatches("Red"))
+        org.junit.Assert.assertTrue(visionReplyMatches("The image is red."))
+        org.junit.Assert.assertTrue(visionReplyMatches("红色"))
+    }
+
+    @org.junit.Test fun refusalOrWrongColorFails() {
+        org.junit.Assert.assertFalse(visionReplyMatches("I cannot see images that are sent to you"))
+        org.junit.Assert.assertFalse(visionReplyMatches("Blue"))
+        org.junit.Assert.assertFalse(visionReplyMatches("I'm unable to view the image, but red is a nice color"))
+    }
+}

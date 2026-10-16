@@ -183,6 +183,7 @@ internal fun AiSettingsFormContent(
                         is AiTestResult.NoConfig -> stringResource(R.string.ai_test_no_config)
                         is AiTestResult.Success -> stringResource(R.string.ai_test_success_message) + "\n\n" + r.response
                         is AiTestResult.Failed -> stringResource(R.string.ai_test_failed_message, r.error)
+                        is AiTestResult.VisionUnsupported -> stringResource(R.string.ai_test_vision_unsupported, r.response)
                         null -> ""
                     },
                     style = d.type.rowSub, color = d.colors.text,

@@ -30,6 +30,8 @@ sealed class AiTestResult {
     object NoConfig : AiTestResult()
     data class Success(val response: String) : AiTestResult()
     data class Failed(val error: String) : AiTestResult()
+    /** 已连通，但回复未描述测试图片：模型不支持视觉 */
+    data class VisionUnsupported(val response: String) : AiTestResult()
 }
 
 /** AI 设置页 ViewModel */
@@ -153,16 +155,15 @@ class AiViewModel : ViewModel() {
 
     /** 测试视觉能力：发送小图，验证模型是否支持视觉 */
     fun testVisionAi() {
-        // 1x1 透明 PNG，用于测试视觉 API 是否可用
-        val testImage =
-            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        // 32x32 纯红色 PNG：要求模型说出颜色，回复中包含"红/red"才算支持视觉
         performTest(
-            userPrompt = "What do you see in this image? Reply briefly.",
-            image = testImage
+            userPrompt = VISION_TEST_PROMPT,
+            image = VISION_TEST_IMAGE,
+            validate = ::visionReplyMatches
         )
     }
 
-    private fun performTest(userPrompt: String, image: String?) {
+    private fun performTest(userPrompt: String, image: String?, validate: ((String) -> Boolean)? = null) {
         if (!canTestAi(provider, model)) {
             testResult = AiTestResult.NoConfig
             return
@@ -182,8 +183,9 @@ class AiViewModel : ViewModel() {
             isLoading = false
             if (result.isSuccess) {
                 val response = result.getOrNull().orEmpty()
-                testResult =
-                    AiTestResult.Success(response.take(100) + if (response.length > 100) "..." else "")
+                val short = response.take(100) + if (response.length > 100) "..." else ""
+                testResult = if (validate != null && !validate(response)) AiTestResult.VisionUnsupported(short)
+                else AiTestResult.Success(short)
                 // 注意：不能在 PrefManager.apply 内赋值，apiUri/token 会被解析为 PrefManager 自身字段
                 persist(AiSavedConfig(provider, token, apiUri, model))
                 PrefManager.featureAiAvailable = true
@@ -230,3 +232,15 @@ internal fun resolveFormValues(saved: AiSavedConfig, providerName: String, info:
 
 /** 测试 AI 只要求提供商与模型；令牌可选（本地兼容服务无需密钥） */
 internal fun canTestAi(provider: String, model: String): Boolean = provider.isNotBlank() && model.isNotBlank()
+
+internal const val VISION_TEST_PROMPT =
+    "What is the single solid color filling this image? Answer with one English color word only."
+internal const val VISION_TEST_IMAGE =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAOklEQVR4nO3RQREAQAjDwHIa8C8PHSchfPhlBZSZUNOdS+90PR5Y8AfIRMhEyETIRMhEyETIRMhEIR9ZaAFOCBpzygAAAABJRU5ErkJggg=="
+
+/** 视觉测试回复是否正确说出了测试图片的颜色（红色） */
+internal fun visionReplyMatches(reply: String): Boolean {
+    val r = reply.lowercase()
+    if (Regex("(can't|cannot|unable|not able|don't have).{0,40}(see|view|image)").containsMatchIn(r)) return false
+    return Regex("\\bred\\b").containsMatchIn(r) || reply.contains("红")
+}

@@ -1198,4 +1198,5 @@
     <string name="backup_status_local_only">Local only</string>
     <string name="backup_status_now">Back up now</string>
     <string name="asset_picker_title">Select account</string>
+    <string name="ai_test_vision_unsupported">Connected, but the model could not describe the test image (vision likely unsupported). Reply: %s</string>
 </resources>
