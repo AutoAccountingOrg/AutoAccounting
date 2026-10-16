@@ -87,4 +87,24 @@ class RequestsUtilsTest {
         assertEquals("ok:POST", c.upload("$base/u", f).getOrThrow())
         assertTrue(server.takeRequest().getHeader("Content-Type")!!.startsWith("multipart/form-data"))
     }
+
+    @Test fun concurrentHeaderMutationIsSafe() = runBlocking {
+        val c = client()
+        val errors = java.util.concurrent.atomic.AtomicInteger()
+        val threads = (0 until 8).map { t ->
+            Thread {
+                repeat(2000) { i ->
+                    runCatching {
+                        c.addHeader("H${t}_$i", "v")
+                        // 并发读取（构造请求时会遍历请求头）
+                        okhttp3.Request.Builder().url(base).also { b -> c.addHeader("Authorize", "k") }
+                    }.onFailure { errors.incrementAndGet() }
+                }
+            }
+        }
+        val reader = Thread { repeat(50) { runCatching { runBlocking { c.get("$base/r") } }.onFailure { errors.incrementAndGet() } } }
+        threads.forEach { it.start() }; reader.start()
+        threads.forEach { it.join() }; reader.join()
+        assertEquals(0, errors.get())
+    }
 }

@@ -67,7 +67,8 @@ class RequestsUtils {
 
 
 
-    private val headers = HashMap<String, String>()
+    // 单例客户端被多个协程并发使用，需线程安全
+    private val headers = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /**
      * 当前使用的 OkHttpClient 实例。
