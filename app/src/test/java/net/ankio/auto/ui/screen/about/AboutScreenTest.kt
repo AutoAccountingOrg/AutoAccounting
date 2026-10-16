@@ -35,6 +35,7 @@ class AboutScreenTest {
     @Test fun clickOpenSource() {
         val fx = RecordingEffects()
         compose.setContent { TestTheme { AboutScreen(AboutController({ "u$it" }, fx), onBack = {}) } }
+        compose.onNodeWithTag(AboutHeroTags.HERO).assertExists()
         compose.onNodeWithTag(AboutTags.entry("openSourceCode")).performClick()
         assertEquals(1, fx.log.size)
     }

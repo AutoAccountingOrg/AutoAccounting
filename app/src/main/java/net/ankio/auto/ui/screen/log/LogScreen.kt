@@ -16,6 +16,12 @@
 package net.ankio.auto.ui.screen.log
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import net.ankio.auto.ui.screen.common.RowDivider
+import net.ankio.auto.ui.screen.common.StatusTag
+import net.ankio.auto.ui.screen.common.DesignChip
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +62,7 @@ object LogTags {
     const val CLEAR = "log_clear"
     const val SHARE = "log_share"
     fun row(id: Int) = "log_row_$id"
+    fun level(name: String) = "log_level_$name"
 }
 
 @Composable
@@ -81,19 +88,21 @@ fun LogScreen(
                     onSelect = { _, v -> viewModel.filterApp(v) },
                     onOpen = viewModel::loadApps,
                 )
-                val levels = listOf(
-                    all to null,
-                    stringResource(R.string.log_level_debug) to LogLevel.DEBUG,
-                    stringResource(R.string.log_level_info) to LogLevel.INFO,
-                    stringResource(R.string.log_level_warn) to LogLevel.WARN,
-                    stringResource(R.string.log_level_error) to LogLevel.ERROR,
-                )
-                FilterDropdown(
-                    label = levels.first { it.second == viewModel.levelFilter }.first,
-                    options = levels,
-                    onSelect = { _, v -> viewModel.filterLevel(v) },
-                )
             }
+            // 设计稿：级别为胶囊筛选
+            val levels = listOf(
+                all to null,
+                stringResource(R.string.log_level_debug) to LogLevel.DEBUG,
+                stringResource(R.string.log_level_info) to LogLevel.INFO,
+                stringResource(R.string.log_level_warn) to LogLevel.WARN,
+                stringResource(R.string.log_level_error) to LogLevel.ERROR,
+            )
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                levels.forEach { (label, lv) ->
+                    DesignChip(label, viewModel.levelFilter == lv, LogTags.level(lv?.name ?: "all")) { viewModel.filterLevel(lv) }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             PagedLazyColumn(viewModel.list) { rows ->
                 items(rows, key = { it.id }) { LogRow(it, appName, onCopy) }
             }
@@ -123,15 +132,20 @@ private fun LogRow(log: LogModel, appName: (String) -> String, onCopy: (String) 
         LogLevel.ERROR -> R.color.log_error
     })
     val app = remember(log.app) { appName(log.app) }
-    Column(Modifier.fillMaxWidth().testTag(LogTags.row(log.id)).combinedClickable(onClick = {}, onLongClick = { onCopy(log.message) })) {
-        Row(Modifier.padding(vertical = 8.dp)) {
-            ThemeText(DateUtils.stampToDate(log.time, "yyyy-MM-dd\nHH:mm:ss"), text.footnote1, colors.onSurfaceVariant)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                ThemeText(if (log.location.isNotEmpty()) "$app ${log.location}" else app, text.footnote1, colors.onSurfaceVariant)
-                ThemeText(truncateLog(log.message), text.body2, color)
+    val d = AnkioTheme.design
+    Column(
+        Modifier.fillMaxWidth().testTag(LogTags.row(log.id)).combinedClickable(onClick = {}, onLongClick = { onCopy(log.message) })
+            .padding(horizontal = d.dimens.pageMargin),
+    ) {
+        Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatusTag(log.level.name, color, color.copy(alpha = 0.14f))
+                ThemeText(DateUtils.stampToDate(log.time, "MM-dd HH:mm:ss"), d.type.caption, d.colors.muted)
+                ThemeText(if (log.location.isNotEmpty()) "$app ${log.location}" else app, d.type.caption, d.colors.muted,
+                    Modifier.weight(1f), maxLines = 1)
             }
+            ThemeText(truncateLog(log.message), d.type.rowSub, d.colors.text)
         }
-        ThemeHorizontalDivider()
+        RowDivider(start = 0.dp)
     }
 }

@@ -16,6 +16,10 @@
 package net.ankio.auto.ui.screen.about
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.sp
+import net.ankio.theme.compat.ThemeText
+import net.ankio.theme.AnkioTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -36,19 +40,39 @@ object AboutTags { fun entry(key: String) = "about_$key" }
 @Composable
 fun AboutScreen(controller: AboutController, onBack: () -> Unit) {
     ListPage(stringResource(R.string.setting_title_about), onBack) {
+        androidx.compose.runtime.CompositionLocalProvider(net.ankio.theme.settings.LocalSettingIcons provides false) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+            AboutHero()
             AboutController.sections.forEach { section ->
                 SettingsGroup(stringResource(section.title), section.entries) { e, pos ->
                     ThemeSettingClick(
                         title = stringResource(e.title),
                         summary = stringResource(e.summary),
                         onClick = { controller.onClick(e) },
-                        startAction = { ResIcon(e.icon) },
+                        startAction = {},
                         position = pos,
                         modifier = Modifier.testTag(AboutTags.entry(e.key)),
                     )
                 }
             }
         }
+        }
+    }
+}
+
+object AboutHeroTags { const val HERO = "about_hero" }
+
+/** 设计稿：居中应用图标块 + 名称 + 版本 */
+@Composable
+private fun AboutHero() {
+    val d = AnkioTheme.design
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 20.dp).testTag(AboutHeroTags.HERO),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+    ) {
+        net.ankio.auto.ui.screen.common.IconTile(R.drawable.icon_auto, size = 64.dp, radius = 18.dp)
+        androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 10.dp))
+        ThemeText(stringResource(R.string.app_name), d.type.rowTitle.copy(fontSize = 18.sp), d.colors.text)
+        ThemeText(net.ankio.auto.BuildConfig.VERSION_NAME, d.type.rowSub, d.colors.muted)
     }
 }

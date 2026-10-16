@@ -44,6 +44,8 @@ class LogScreenTest {
         var shared = 0
         val vm = LogViewModel(FakeLogRepository(LogModel(7, LogLevel.WARN, "x", message = "msg")))
         compose.setContent { TestTheme { LogScreen(vm, {}, { shared++ }, { copied += it }) } }
+        compose.onNodeWithTag(LogTags.level("all")).assertExists()
+        compose.onNodeWithTag(LogTags.level("ERROR")).assertExists()
         compose.onNodeWithTag(LogTags.row(7)).performTouchInput { longClick() }
         compose.waitForIdle()
         assertEquals(listOf("msg"), copied)
