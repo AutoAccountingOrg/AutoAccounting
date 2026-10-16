@@ -103,4 +103,10 @@ fun JsonObject.safeGetInt(key: String, defaultValue: Int = 0): Int {
 }
 
 /** 金额保留 2 位小数，用于保存前统一格式 */
-fun Double.roundAmount(): Double = kotlin.math.round(this * 100) / 100.0
+/**
+ * 金额保留两位小数（十进制四舍五入）。
+ * 不能用 round(x*100)/100：二进制误差使 12.345 -> 12.34，且 round 为银行家舍入（0.125 -> 0.12）。
+ */
+fun Double.roundAmount(): Double =
+    if (isNaN() || isInfinite()) this
+    else java.math.BigDecimal(toString()).setScale(2, java.math.RoundingMode.HALF_UP).toDouble()
