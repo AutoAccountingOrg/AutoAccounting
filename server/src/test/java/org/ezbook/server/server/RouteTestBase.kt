@@ -54,7 +54,7 @@ abstract class RouteTestBase {
 
     private fun TestApplicationEngine.req(method: HttpMethod, uri: String, body: String?): String =
         handleRequest(method, uri) {
-            addHeader(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+            addHeader(HttpHeaders.ContentType, "application/json; charset=utf-8")
             if (body != null) setBody(body)
         }.response.content.orEmpty()
 
