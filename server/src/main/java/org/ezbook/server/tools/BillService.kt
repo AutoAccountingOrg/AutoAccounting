@@ -415,7 +415,10 @@ class BillService(
         }
         val useVision = SettingUtils.aiVisionRecognition() && image.isNotBlank()
         ServerLog.d("AI analyzing, useVision=$useVision")
-        val result = BillTool().execute(data, app, dataType, if (useVision) image else "")
+        val result = BillTool().execute(
+            data, app, dataType, if (useVision) image else "",
+            referenceTime = org.ezbook.server.ai.tools.referenceTimeOf(data, System.currentTimeMillis())
+        )
         return result.fold(
             onSuccess = { bill ->
                 if (bill == null) {

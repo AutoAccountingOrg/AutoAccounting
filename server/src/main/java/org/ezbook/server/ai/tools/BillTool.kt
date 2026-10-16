@@ -50,7 +50,8 @@ class BillTool {
         data: String,
         app: String,
         dataType: DataType,
-        image: String = ""
+        image: String = "",
+        referenceTime: Long = System.currentTimeMillis()
     ): Result<BillInfoModel?> {
         val prompt = getPrompt()
         val categories = Db.get().categoryDao().all()
@@ -71,6 +72,7 @@ Input:
 - Context:
   - Source App: $app
   - Data Type: $dataType
+  - Received At: ${formatReferenceTime(referenceTime)} (the raw data was received at this local time; if the raw text omits the year or date, use this year/date)
 - Raw Data: 
 $rawDataBlock
 - Category Data:
@@ -93,10 +95,10 @@ $rawDataBlock
             // 提取 timeText 并转换为时间戳（毫秒）。为空或解析失败则为 0。
             val json = JsonParser.parseString(bill).asJsonObject
             val timeText = if (json.has("timeText")) json.get("timeText").asString else ""
-            val now = System.currentTimeMillis()
-            val ts =
+            val parsed =
                 if (timeText.isNotBlank()) kotlin.runCatching { DateUtils.toEpochMillis(timeText) }
-                    .getOrElse { now } else now
+                    .getOrNull() else null
+            val ts = resolveAiBillTime(timeText, parsed, referenceTime)
 
             val billInfoModel = Gson().fromJson(bill, BillInfoModel::class.java)
             if (ts > 0) billInfoModel.time = ts
@@ -108,3 +110,33 @@ $rawDataBlock
         }
     }
 }
+
+private fun formatReferenceTime(t: Long): String =
+    java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.CHINA).format(java.util.Date(t))
+
+/** AI 返回时间与数据接收时间的最大允许偏差 */
+internal const val AI_TIME_MAX_DRIFT_MS = 7L * 24 * 60 * 60 * 1000
+
+/**
+ * 校正 AI 识别出的账单时间：
+ * - 未返回或解析失败 → 使用数据接收时间；
+ * - 文本未包含年份 → 套用接收时间的年份（若因此晚于接收时间一天以上则取上一年）；
+ * - 与接收时间偏差超过 7 天 → 视为模型臆造，使用接收时间。
+ */
+internal fun resolveAiBillTime(timeText: String, parsed: Long?, reference: Long): Long {
+    if (parsed == null || parsed <= 0) return reference
+    var t = parsed
+    if (!Regex("\\d{4}").containsMatchIn(timeText)) {
+        val ref = java.util.Calendar.getInstance().apply { timeInMillis = reference }
+        val c = java.util.Calendar.getInstance().apply { timeInMillis = parsed; set(java.util.Calendar.YEAR, ref.get(java.util.Calendar.YEAR)) }
+        if (c.timeInMillis - reference > 24L * 60 * 60 * 1000) c.add(java.util.Calendar.YEAR, -1)
+        t = c.timeInMillis
+    }
+    return if (kotlin.math.abs(t - reference) > AI_TIME_MAX_DRIFT_MS) reference else t
+}
+
+/** 从原始数据 JSON 的 "t"（毫秒）字段取接收时间，缺失时返回 [fallback] */
+internal fun referenceTimeOf(data: String, fallback: Long): Long = runCatching {
+    val o = JsonParser.parseString(data).asJsonObject
+    o.get("t")?.asLong?.takeIf { it > 0 }
+}.getOrNull() ?: fallback
