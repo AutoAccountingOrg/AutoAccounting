@@ -73,4 +73,29 @@ class DuplicateDetectorTest {
         assertFalse(DuplicateDetector.sharesChannel("", ""))
         assertFalse(DuplicateDetector.sharesChannel("A", "AB"))
     }
+
+    @Test
+    fun sameMinuteSameChannel_differentMerchant_isNotDuplicate() {
+        // 两条不同的银行短信：同一分钟、同金额、商户不同
+        val parent = BillInfoModel(time = 60_000, channel = "工商银行[支出]", shopName = "财付通", shopItem = "美团")
+        val other = BillInfoModel(time = 60_000, channel = "工商银行[支出]", shopName = "支付宝", shopItem = "滴滴出行")
+        assertFalse(DuplicateDetector.isDuplicate(other, parent))
+    }
+
+    @Test
+    fun sameMinuteSameChannel_sameMerchant_isDuplicate() {
+        // 同一条短信重复送达
+        val parent = BillInfoModel(time = 60_000, channel = "工商银行[支出]", shopName = "财付通 支付宝", shopItem = "美团")
+        val repeat = BillInfoModel(time = 60_000, channel = "工商银行[支出]", shopName = "财付通", shopItem = "美团")
+        assertTrue(DuplicateDetector.isDuplicate(repeat, parent))
+        // 无商户信息时保持原行为
+        assertTrue(DuplicateDetector.isDuplicate(BillInfoModel(time = 5, channel = "A"), BillInfoModel(time = 5, channel = "A", shopName = "x")))
+    }
+
+    @Test
+    fun sameTimeDifferentChannel_isDuplicateEvenIfMerchantDiffers() {
+        val a = BillInfoModel(time = 60_000, channel = "微信", shopName = "财付通")
+        val b = BillInfoModel(time = 60_000, channel = "工商银行", shopName = "星巴克")
+        assertTrue(DuplicateDetector.isDuplicate(a, b))
+    }
 }

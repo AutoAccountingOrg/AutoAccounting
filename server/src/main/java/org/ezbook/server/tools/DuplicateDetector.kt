@@ -90,7 +90,9 @@ object DuplicateDetector {
         ServerLog.d("重复判断开始：b1(${bill1}), b2(${bill2})")
 
         // 规则1：时间完全相同 → 一定是重复
-        if (bill1.time == bill2.time) {
+        if (bill1.time == bill2.time &&
+            !(sharesChannel(bill1.channel, bill2.channel) && !sameMerchant(bill1, bill2))
+        ) {
             ServerLog.d("重复判断：时间完全相同 -> 重复")
             return true
         }
@@ -111,6 +113,22 @@ object DuplicateDetector {
         // 例如：微信支付通知 + 银行卡扣款通知
         ServerLog.d("重复判断：规则相同(${bill1.ruleName})但渠道不同 -> 可能重复")
         return true
+    }
+
+    /**
+     * 商户信息是否兼容：任一方没有商户信息时视为兼容；
+     * 否则一方的商户/商品片段需全部出现在另一方中（父账单合并后会拼接多个来源）。
+     * 用于区分「同渠道、同一分钟、同金额」的两笔不同交易（短信时间仅精确到分钟）。
+     */
+    internal fun sameMerchant(a: BillInfoModel, b: BillInfoModel): Boolean {
+        fun parts(x: BillInfoModel) = listOf(x.shopName, x.shopItem)
+            .flatMap { it.split(Regex("\\s+")) }.filter { it.isNotEmpty() }
+        val pa = parts(a)
+        val pb = parts(b)
+        if (pa.isEmpty() || pb.isEmpty()) return true
+        val ta = pa.joinToString(" ")
+        val tb = pb.joinToString(" ")
+        return pa.all { tb.contains(it) } || pb.all { ta.contains(it) }
     }
 
     /**
