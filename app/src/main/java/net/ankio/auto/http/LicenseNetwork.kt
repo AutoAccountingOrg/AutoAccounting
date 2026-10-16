@@ -137,6 +137,8 @@ class LicenseNetwork {
     }
 
     companion object {
-        val url: String = "https://license.ez-book.org"
+        /** 授权服务地址；测试中可指向本地桩服务 */
+        @Volatile
+        var url: String = "https://license.ez-book.org"
     }
 }
