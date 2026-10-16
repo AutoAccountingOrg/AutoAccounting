@@ -15,6 +15,8 @@
 
 package net.ankio.auto.ui.screen.datafilter
 
+import net.ankio.auto.ui.screen.common.BackTopBar
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,18 +53,7 @@ fun DataFilterScreen(
     onSaved: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        ThemeTopAppBar(
-            title = stringResource(R.string.title_data_filter),
-            navigationIcon = {
-                ThemeIconButton(onClick = onBack) {
-                    ThemeIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        tint = AnkioTheme.colorScheme.onSurface,
-                    )
-                }
-            },
-        )
+        BackTopBar(title = stringResource(R.string.title_data_filter), onBack = onBack)
         Column(
             modifier = Modifier
                 .weight(1f)

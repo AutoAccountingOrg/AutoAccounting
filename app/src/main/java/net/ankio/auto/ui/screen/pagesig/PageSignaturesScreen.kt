@@ -15,6 +15,8 @@
 
 package net.ankio.auto.ui.screen.pagesig
 
+import net.ankio.auto.ui.screen.common.BackTopBar
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,14 +64,7 @@ fun PageSignaturesScreen(viewModel: PageSignaturesViewModel, onBack: () -> Unit)
     val colors = AnkioTheme.colorScheme
     val text = AnkioTheme.textStyles
     Column(Modifier.fillMaxSize()) {
-        ThemeTopAppBar(
-            title = stringResource(R.string.setting_page_signatures),
-            navigationIcon = {
-                ThemeIconButton(onClick = onBack) {
-                    ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.a11y_back), tint = colors.onSurface)
-                }
-            },
-        )
+        BackTopBar(title = stringResource(R.string.setting_page_signatures), onBack = onBack)
         if (viewModel.rows.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 ThemeText(

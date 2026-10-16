@@ -15,6 +15,8 @@
 
 package net.ankio.auto.ui.screen.remark
 
+import net.ankio.auto.ui.screen.common.BackTopBar
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -55,14 +57,7 @@ fun RemarkFormatScreen(
     onSaved: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        ThemeTopAppBar(
-            title = stringResource(R.string.setting_bill_remark),
-            navigationIcon = {
-                ThemeIconButton(onClick = onBack) {
-                    ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.a11y_back), tint = AnkioTheme.colorScheme.onSurface)
-                }
-            },
-        )
+        BackTopBar(title = stringResource(R.string.setting_bill_remark), onBack = onBack)
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),

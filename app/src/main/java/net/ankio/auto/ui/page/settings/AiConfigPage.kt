@@ -15,6 +15,8 @@
 
 package net.ankio.auto.ui.page.settings
 
+import net.ankio.auto.ui.screen.common.BackTopBar
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -45,14 +47,7 @@ class AiConfigPage : ComposePage() {
     override fun Content() {
         val vm = viewModel<AiViewModel>()
         Column(Modifier.fillMaxSize()) {
-            ThemeTopAppBar(
-                title = stringResource(R.string.setting_title_ai_config),
-                navigationIcon = {
-                    ThemeIconButton(onClick = ::navigateUp) {
-                        ThemeIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.a11y_back), tint = AnkioTheme.colorScheme.onSurface)
-                    }
-                },
-            )
+            BackTopBar(title = stringResource(R.string.setting_title_ai_config), onBack = { navigateUp() })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
                 AiSettingsForm(vm = vm)
             }

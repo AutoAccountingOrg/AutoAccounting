@@ -55,4 +55,15 @@ class RemarkFormatScreenTest {
         assertEquals("【商户名称】【金额】", saved)
         assertEquals(true, done)
     }
+
+    @Test
+    fun usesDesignBackTopBar() {
+        var back = 0
+        compose.setContent {
+            TestTheme { RemarkFormatScreen(RemarkFormatViewModel(load = { "" }, persist = {}), onBack = { back++ }, onSaved = {}) }
+        }
+        compose.onNodeWithTag(net.ankio.auto.ui.screen.common.BackTopBarTags.TITLE, useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag(net.ankio.auto.ui.screen.common.BackTopBarTags.BACK).performClick()
+        assertEquals(1, back)
+    }
 }
