@@ -48,10 +48,11 @@ class BillSelectorDialog internal constructor(context: Context) : ComposeSheetDi
 
     /** 请求目标应用同步待选账单，轮询直到有数据或 30s 超时 */
     private suspend fun fetch(): List<BookBillModel> = withContext(Dispatchers.IO) {
-        BookBillAPI.put(arrayListOf(), "", billType.name)
+        val hash = selectorHashKey(billType)
+        // 按真实的同步类型清空旧数据并重置哈希，迫使目标应用重新上传（否则会读到上次的旧数据）
+        BookBillAPI.put(arrayListOf(), "", hash)
         withContext(Dispatchers.Main) { AppAdapterManager.adapter().syncWaitBills(billType, bookName) }
         delay(2_000)
-        val hash = if (billType == BillAction.SYNC_RECENT_EXPENSE_BILL) Setting.HASH_BILL else Setting.HASH_BAOXIAO_BILL
         withTimeoutOrNull(30_000L) {
             var list: List<BookBillModel>
             while (true) {
@@ -73,3 +74,7 @@ class BillSelectorDialog internal constructor(context: Context) : ComposeSheetDi
         }
     }
 }
+
+/** 待选账单的同步类型（与 Hook 端上传使用的类型一致） */
+internal fun selectorHashKey(type: BillAction): String =
+    if (type == BillAction.SYNC_RECENT_EXPENSE_BILL) Setting.HASH_BILL else Setting.HASH_BAOXIAO_BILL
