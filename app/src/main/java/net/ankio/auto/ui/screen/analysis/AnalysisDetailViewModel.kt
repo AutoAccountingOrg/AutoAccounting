@@ -36,7 +36,7 @@ sealed interface AnalysisContent {
     data class Json(val json: String) : AnalysisContent
 }
 
-fun isJsonResult(data: String) = data.trimStart().startsWith("{")
+fun isJsonResult(data: String) = !data.trimStart().startsWith("<") && data.contains('{')
 
 private val REPORT_LABELS = linkedMapOf(
     "reportTitle" to "财务全景透视报告",
@@ -56,7 +56,7 @@ private val REPORT_LABELS = linkedMapOf(
 
 /** 给 AI JSON 结果补上固定文案和品牌信息；解析失败返回 null */
 fun buildReportJson(json: String, b: ReportBranding): String? = runCatching {
-    val obj = JsonParser.parseString(json) as JsonObject
+    val obj = JsonParser.parseString(org.ezbook.server.tools.extractJsonObject(json) ?: json) as JsonObject
     REPORT_LABELS.forEach { (k, v) -> obj.addProperty(k, v) }
     obj.addProperty("logoBase64", b.logo)
     obj.addProperty("pageHeaderTitle", "${b.appName} • 财务分析")

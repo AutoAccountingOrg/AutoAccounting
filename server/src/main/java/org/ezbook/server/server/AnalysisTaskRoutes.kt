@@ -24,6 +24,7 @@ import io.ktor.routing.route
 import kotlinx.coroutines.delay
 import org.ezbook.server.Server
 import org.ezbook.server.ai.AiManager
+import org.ezbook.server.tools.extractJsonObject
 import org.ezbook.server.constant.AnalysisTaskStatus
 import org.ezbook.server.db.Db
 import org.ezbook.server.db.model.AnalysisTaskModel
@@ -202,7 +203,9 @@ private suspend fun executeTask(taskId: Long) {
         val userInput = """
 请严格基于以下结构化数据（JSON）与账单样本生成财务分析报告：
 
-时间范围：${task.title}
+时间范围：${task.title}（${fmtDay(task.startTime)} 至 ${fmtDay(task.endTime)}）
+措辞要求：所有文案都用“${task.title}”或“本期”指代该时间范围，禁止使用“本月”“本周”“今年”等与所选范围不一致的说法。
+输出要求：只输出一个合法 JSON 对象，不要代码块、不要解释。
 
 结构化数据JSON：
 $dataSummary
@@ -212,11 +215,16 @@ $dataSummary
         dao.updateProgress(taskId, 50)
 
         // 调用AI生成分析报告
-        val aiResult = AiManager.getInstance().request(SettingUtils.aiSummaryPrompt(), userInput)
+        var aiResult = AiManager.getInstance().request(SettingUtils.aiSummaryPrompt(), userInput)
         ServerLog.d("AI请求已返回，ID: $taskId, success=${aiResult.isSuccess}")
+        // 结果不是合法 JSON 时重试一次（本地/小模型偶发括号缺失）
+        if (aiResult.isSuccess && extractJsonObject(aiResult.getOrNull()) == null && looksLikeJson(aiResult.getOrNull())) {
+            ServerLog.w("AI分析结果不是合法 JSON，重试一次，ID: $taskId")
+            aiResult = AiManager.getInstance().request(SettingUtils.aiSummaryPrompt(), userInput)
+        }
 
         if (aiResult.isSuccess) {
-            val analysisContent = aiResult.getOrNull()
+            val analysisContent = aiResult.getOrNull()?.let { extractJsonObject(it) ?: it }
             if (analysisContent != null) {
                 // 转换为HTML格式
                 val htmlContent = analysisContent
@@ -268,3 +276,9 @@ private fun resumePendingTasks() {
         }
     }
 }
+
+private fun fmtDay(t: Long): String =
+    java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.CHINA).format(java.util.Date(t))
+
+/** 输出看起来是 JSON（而非旧版 HTML 报告）时才需要校验/重试 */
+internal fun looksLikeJson(s: String?): Boolean = s?.contains('{') == true && !s.trimStart().startsWith("<")

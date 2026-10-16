@@ -47,6 +47,9 @@ class AnalysisDetailViewModelTest {
         val j = buildReportJson("{\"a\":1}", B)!!
         assertTrue(j.contains("\"a\":1") && j.contains("\"logoBase64\":\"LOGO\"") && j.contains("由 AA 生成"))
         assertNull(buildReportJson("{bad", B))
+        // 宽松解析：代码块围栏、think 标签、前后说明文字
+        assertTrue(isJsonResult("```json\n{\"a\":1}\n```"))
+        assertTrue(buildReportJson("<think>x</think>```json\n{\"a\":1}\n``` done", B)!!.contains("\"a\":1"))
         assertTrue(wrapLegacyHtml("<b>x</b>", B).contains("<div class=\"content\"><b>x</b></div>"))
     }
 
