@@ -280,22 +280,28 @@ class RequestsUtils {
             parseResponse(body)
         }
 
-    private fun parseResponse(xml: String): List<String> {
-        val data = xml.replace("D:response", "d:response").replace("D:href", "d:href")
+    /**
+     * 解析 PROPFIND 响应中的文件名。
+     * 按命名空间 + 本地名匹配（DAV:response / DAV:href），兼容 `D:`、`d:`、`ns0:`、`lp1:` 以及无前缀默认命名空间等写法。
+     */
+    internal fun parseResponse(xml: String): List<String> {
         val fileList = mutableListOf<String>()
-
-        val factory = DocumentBuilderFactory.newInstance()
+        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
         val builder = factory.newDocumentBuilder()
-        ByteArrayInputStream(data.toByteArray(StandardCharsets.UTF_8)).use { inputStream ->
+        ByteArrayInputStream(xml.toByteArray(StandardCharsets.UTF_8)).use { inputStream ->
             val document = builder.parse(inputStream)
             document.documentElement.normalize()
 
-            val fileNodes: NodeList = document.getElementsByTagName("d:response")
+            val fileNodes: NodeList = document.getElementsByTagNameNS("*", "response")
             for (i in 0 until fileNodes.length) {
                 val fileElement = fileNodes.item(i) as Element
-                val href: String =
-                    fileElement.getElementsByTagName("d:href").item(0).textContent
-                val displayName = Uri.decode(href.substring(href.lastIndexOf("/") + 1))
+                val hrefNode = fileElement.getElementsByTagNameNS("*", "href").item(0) ?: continue
+                // 以 / 结尾的是目录本身，文件名为空会被跳过（与原行为一致）
+                val href = hrefNode.textContent.trim()
+                val displayName = java.net.URLDecoder.decode(
+                    href.substring(href.lastIndexOf("/") + 1).replace("+", "%2B"),
+                    "UTF-8"
+                )
                 if (displayName.isNotEmpty()) {
                     fileList.add(displayName)
                 }
