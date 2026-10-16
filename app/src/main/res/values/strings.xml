@@ -1173,6 +1173,8 @@
     <string name="recognition_desc_data">Raw data captured from apps and notifications</string>
     <string name="recognition_desc_rule">Recognition rules and category rules</string>
     <string name="home_status_running">Service running</string>
+    <string name="home_status_missing">Permission missing</string>
+    <string name="home_status_missing_overlay_desc">Overlay permission missing · tap to fix</string>
     <string name="home_status_inactive">Service inactive</string>
     <string name="home_status_running_desc">%1$s mode · recording automatically</string>
     <string name="home_status_inactive_desc">%1$s mode · check module or permissions</string>

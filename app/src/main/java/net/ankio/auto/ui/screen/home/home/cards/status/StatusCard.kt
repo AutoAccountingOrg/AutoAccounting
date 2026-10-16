@@ -15,6 +15,7 @@
 
 package net.ankio.auto.ui.screen.home.home.cards.status
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,6 +60,8 @@ fun StatusCardContent(
     onCheckRuleUpdate: () -> Unit,
 ) {
     val isActive by vm.isActive
+    val missingOverlay by vm.missingOverlay
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val versionName by vm.versionName
     val workMode by vm.workMode
     val debugMode by vm.debugMode
@@ -76,7 +79,23 @@ fun StatusCardContent(
         channelText = channelText,
         onCheckAppUpdate = onCheckAppUpdate,
         onCheckRuleUpdate = onCheckRuleUpdate,
+        missingOverlay = missingOverlay,
+        onFix = {
+            runCatching {
+                ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:" + ctx.packageName)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        },
     )
+}
+
+/** 首页状态：运行中 / 运行中但缺少权限（设计稿「缺少悬浮窗…· 点击修复」）/ 未运行 */
+internal enum class HomeStatus { RUNNING, MISSING_PERMISSION, INACTIVE }
+
+internal fun homeStatus(isActive: Boolean, missingOverlay: Boolean): HomeStatus = when {
+    !isActive -> HomeStatus.INACTIVE
+    missingOverlay -> HomeStatus.MISSING_PERMISSION
+    else -> HomeStatus.RUNNING
 }
 
 /**
@@ -94,23 +113,36 @@ internal fun StatusCardContent(
     channelText: String,
     onCheckAppUpdate: () -> Unit,
     onCheckRuleUpdate: () -> Unit,
+    missingOverlay: Boolean = false,
+    onFix: () -> Unit = {},
 ) {
     val d = AnkioTheme.design
+    val status = homeStatus(isActive, missingOverlay)
     val mode = workModeName.uppercase(Locale.getDefault())
     DesignCard {
         Row(
-            Modifier.fillMaxWidth().testTag(StatusCardTags.STATUS).padding(horizontal = d.dimens.cardPadding, vertical = 14.dp),
+            Modifier.fillMaxWidth().testTag(StatusCardTags.STATUS)
+                .then(if (status == HomeStatus.MISSING_PERMISSION) Modifier.clickable(onClick = onFix) else Modifier)
+                .padding(horizontal = d.dimens.cardPadding, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            StatusDot(statusDotColor(isActive, d.colors))
+            StatusDot(statusDotColor(status == HomeStatus.RUNNING, d.colors))
             Spacer(Modifier.width(10.dp))
             androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                 ThemeText(
-                    stringResource(if (isActive) R.string.home_status_running else R.string.home_status_inactive),
+                    stringResource(when (status) {
+                        HomeStatus.RUNNING -> R.string.home_status_running
+                        HomeStatus.MISSING_PERMISSION -> R.string.home_status_missing
+                        HomeStatus.INACTIVE -> R.string.home_status_inactive
+                    }),
                     d.type.rowTitle, d.colors.text,
                 )
                 ThemeText(
-                    stringResource(if (isActive) R.string.home_status_running_desc else R.string.home_status_inactive_desc, mode),
+                    when (status) {
+                        HomeStatus.RUNNING -> stringResource(R.string.home_status_running_desc, mode)
+                        HomeStatus.MISSING_PERMISSION -> stringResource(R.string.home_status_missing_overlay_desc)
+                        HomeStatus.INACTIVE -> stringResource(R.string.home_status_inactive_desc, mode)
+                    },
                     d.type.rowSub, d.colors.muted,
                 )
             }

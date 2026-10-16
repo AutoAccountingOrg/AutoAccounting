@@ -33,6 +33,8 @@ import java.util.Locale
 
 class StatusCardViewModel : ViewModel() {
     val isActive = mutableStateOf(false)
+    /** 悬浮窗权限缺失（各模式记账弹窗都依赖） */
+    val missingOverlay = mutableStateOf(false)
     val versionName = mutableStateOf(BuildConfig.VERSION_NAME)
     val workMode = mutableStateOf(PrefManager.workMode)
     val debugMode = mutableStateOf(PrefManager.debugMode)
@@ -48,6 +50,7 @@ class StatusCardViewModel : ViewModel() {
             WorkMode.LSPatch -> CoreService.isRunning(context)
             WorkMode.Xposed -> ModuleProbe.active()
         }
+        missingOverlay.value = !android.provider.Settings.canDrawOverlays(context)
         versionName.value = BuildConfig.VERSION_NAME
         workMode.value = PrefManager.workMode
         debugMode.value = PrefManager.debugMode

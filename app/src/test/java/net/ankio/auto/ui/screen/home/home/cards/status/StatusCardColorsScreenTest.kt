@@ -31,6 +31,26 @@ class StatusCardColorsScreenTest {
         assertEquals(DesignPalette.dark.warning, statusDotColor(false, DesignPalette.dark))
     }
 
+    @Test fun statusPrecedence() {
+        assertEquals(HomeStatus.RUNNING, homeStatus(isActive = true, missingOverlay = false))
+        assertEquals(HomeStatus.MISSING_PERMISSION, homeStatus(isActive = true, missingOverlay = true))
+        assertEquals(HomeStatus.INACTIVE, homeStatus(isActive = false, missingOverlay = true))
+    }
+
+    @Test fun missingOverlayWarnsAndFixes() {
+        var fixed = 0
+        compose.setContent {
+            AutoTheme(AppSettings(ColorMode.LIGHT, 0)) {
+                StatusCardContent(true, "2.6.0", "ocr", false, "v2026.03", "2026-03-16", "Stable",
+                    onCheckAppUpdate = {}, onCheckRuleUpdate = {}, missingOverlay = true, onFix = { fixed++ })
+            }
+        }
+        compose.onNodeWithText("Permission missing").assertExists()
+        compose.onNodeWithText("Overlay permission missing · tap to fix").assertExists()
+        compose.onNodeWithTag(StatusCardTags.STATUS).performClick()
+        assertEquals(1, fixed)
+    }
+
     @Test fun versionRowsCheckUpdates() {
         val events = mutableListOf<String>()
         compose.setContent {
