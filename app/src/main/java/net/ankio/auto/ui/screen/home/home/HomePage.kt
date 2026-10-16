@@ -45,9 +45,14 @@ object HomeTags {
 
 /** 首页分区：小标题 + 内容卡片，统一层级与间距（状态卡作为首屏主体不加标题） */
 @Composable
-fun HomeSection(title: String, content: @Composable () -> Unit) {
+fun HomeSection(
+    title: String,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
     Column(Modifier.fillMaxWidth().testTag(HomeTags.section(title)), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(title)
+        SectionLabel(title, action, onAction)
         content()
     }
 }

@@ -97,9 +97,13 @@ fun HomeScreen(navController: NavHostController) {
     }
 }
 
+/** 供 Tab 内页面切换底部 Tab（如首页「最近自动记录 › 全部」跳到账单） */
+val LocalTabSwitcher = androidx.compose.runtime.staticCompositionLocalOf<(HomeTabs) -> Unit> { {} }
+
 @Composable
 private fun TabsPage() {
     var currentTab by rememberSaveable { mutableStateOf(HomeTabs.HOME) }
+    androidx.compose.runtime.CompositionLocalProvider(LocalTabSwitcher provides { currentTab = it }) {
     Column(Modifier.fillMaxSize()) {
         key(currentTab) {
             NavDestination(NavRegistry.destOf(currentTab.dest), Modifier.weight(1f), Bundle())
@@ -115,6 +119,7 @@ private fun TabsPage() {
                 )
             }
         }
+    }
     }
 }
 

@@ -115,17 +115,22 @@ class HomeTabPage : ComposePage() {
                     }.getOrDefault(emptyList()),
                 )
             }
-            HomeSection(stringResource(R.string.home_section_recent)) {
-                net.ankio.auto.ui.screen.home.home.cards.recent.RecentBillsCard(recent) { bill ->
-                    BaseSheetDialog.create<net.ankio.auto.ui.dialog.BillEditorDialog>(requireContext()).setBillInfo(bill)
-                        .setOnConfirm { resumeTick++ }.show()
-                }
-            }
             val adapter = remember(tick) { AppAdapterManager.adapter() }
             val icon = remember(tick, adapter.pkg) { AppUtils.get(adapter.pkg)?.icon?.toBitmap()?.asImageBitmap() }
             val actions = remember(tick) { homeActions(PrefManager.featureMultiBook, PrefManager.featureAssetManage, PrefManager.featureTag) }
             HomeSection(stringResource(R.string.home_section_shortcuts)) {
                 HomeQuickGrid(actions) { a -> onAction(a) }
+            }
+            val switchTab = net.ankio.auto.ui.screen.home.LocalTabSwitcher.current
+            HomeSection(
+                stringResource(R.string.home_section_recent),
+                action = stringResource(R.string.home_section_all),
+                onAction = { switchTab(net.ankio.auto.ui.screen.home.HomeTabs.ORDER) },
+            ) {
+                net.ankio.auto.ui.screen.home.home.cards.recent.RecentBillsCard(recent) { bill ->
+                    BaseSheetDialog.create<net.ankio.auto.ui.dialog.BillEditorDialog>(requireContext()).setBillInfo(bill)
+                        .setOnConfirm { resumeTick++ }.show()
+                }
             }
             HomeSection(stringResource(R.string.home_section_book_app)) {
                 BookAppCard(

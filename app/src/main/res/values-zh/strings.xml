@@ -1154,6 +1154,7 @@
     <string name="auth_progress">已完成 %1$d / %2$d</string>
     <string name="perm_state_granted">已授权</string>
     <string name="perm_state_required">必需</string>
+    <string name="home_section_all">全部</string>
     <string name="home_section_recent">最近自动记录</string>
     <string name="home_recent_empty">本月还没有自动记录的账单</string>
     <string name="backup_status_last">上次备份 %1$s</string>
