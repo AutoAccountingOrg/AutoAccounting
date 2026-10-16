@@ -132,6 +132,16 @@ class DataManagementPreferencePage : PrefsPage() {
         override fun keepCountUpdated(count: Int) = ToastUtils.info(getString(R.string.setting_backup_keep_count_updated, count))
     }
 
+    @androidx.compose.runtime.Composable
+    override fun Header() {
+        controller.version // 备份后刷新
+        net.ankio.auto.ui.screen.prefs.BackupStatusCard(
+            PrefManager.lastBackupTime, PrefManager.useWebdav,
+            onLocal = effects::backupLocal,
+            onNow = { if (PrefManager.useWebdav) effects.backupWebdav() else effects.backupLocal() },
+        )
+    }
+
     override fun createController() = DataManagementPrefs.controller(DataManagementPrefs.store(), effects)
 
     private fun saveBackupPath(uri: Uri) {

@@ -1193,4 +1193,8 @@
     <string name="perm_state_required">Required</string>
     <string name="home_section_recent">Recent records</string>
     <string name="home_recent_empty">No bills recorded this month yet</string>
+    <string name="backup_status_last">Last backup %1$s</string>
+    <string name="backup_status_never">No backup yet</string>
+    <string name="backup_status_local_only">Local only</string>
+    <string name="backup_status_now">Back up now</string>
 </resources>

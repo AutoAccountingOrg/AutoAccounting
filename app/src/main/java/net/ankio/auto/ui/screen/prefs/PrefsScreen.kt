@@ -112,7 +112,8 @@ private fun EditSheet(p: TextPref, c: PrefsController) {
     var text by remember(p.key) { mutableStateOf(p.get()) }
     ThemeBottomSheet(onDismissRequest = c::cancelEdit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ThemeText(stringResource(p.title), AnkioTheme.textStyles.title2, AnkioTheme.colorScheme.onSurface)
+            net.ankio.auto.ui.screen.common.SheetTitle(stringResource(p.title))
+            p.summary(LocalContext.current)?.takeIf { it.isNotBlank() && !p.password }?.let { ThemeText(it, AnkioTheme.design.type.rowSub, AnkioTheme.design.colors.muted) }
             ThemeTextField(
                 text, { text = it },
                 modifier = Modifier.fillMaxWidth().testTag(PrefsTags.EDIT_FIELD),

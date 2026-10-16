@@ -1156,4 +1156,8 @@
     <string name="perm_state_required">必需</string>
     <string name="home_section_recent">最近自动记录</string>
     <string name="home_recent_empty">本月还没有自动记录的账单</string>
+    <string name="backup_status_last">上次备份 %1$s</string>
+    <string name="backup_status_never">尚未备份</string>
+    <string name="backup_status_local_only">仅本地</string>
+    <string name="backup_status_now">立即备份</string>
 </resources>
