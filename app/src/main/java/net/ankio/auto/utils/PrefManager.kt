@@ -810,7 +810,7 @@ object PrefManager {
             // 原组件名「com.close.hook.ads.MainActivityLauncher」在清单中不存在（复制自其他项目），
             // 直接切换会抛出 IllegalArgumentException 导致崩溃；清单中补充启动器别名前仅保存设置并安全忽略
             runCatching {
-                val component = ComponentName(autoApp, "${autoApp.packageName}.$LAUNCHER_ALIAS")
+                val component = ComponentName(autoApp.packageName, "net.ankio.auto.$LAUNCHER_ALIAS")
                 // 根据设置值确定组件状态：隐藏时禁用，显示时启用
                 val status =
                     if (value) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
