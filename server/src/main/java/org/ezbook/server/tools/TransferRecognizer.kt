@@ -107,8 +107,9 @@ object TransferRecognizer {
         }
 
         // 找到匹配的转账账单（金额相同、类型匹配、未被去重）
+        // 已同步到记账软件的账单不再被改为转账，否则本地与记账软件数据不一致
         return candidates.find { candidate ->
-            candidate.id != billInfoModel.id
+            candidate.id != billInfoModel.id && candidate.state != org.ezbook.server.constant.BillState.Synced
         }
     }
 
