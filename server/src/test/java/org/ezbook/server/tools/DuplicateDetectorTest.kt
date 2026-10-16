@@ -24,10 +24,11 @@ import org.junit.Test
 class DuplicateDetectorTest {
 
     @Test
-    fun sameTime_isAlwaysDuplicate() {
+    fun sameTime_differentChannel_isDuplicate_sameChannelNeedsSignals() {
         val a = BillInfoModel(time = 1000, channel = "微信", ruleName = "AI生成")
-        val b = BillInfoModel(time = 1000, channel = "微信", ruleName = "AI生成")
-        assertTrue(DuplicateDetector.isDuplicate(a, b))
+        assertTrue(DuplicateDetector.isDuplicate(a, a.copy(channel = "招行")))
+        assertFalse(DuplicateDetector.isDuplicate(a, a.copy()))
+        assertTrue(DuplicateDetector.isDuplicate(a.copy(shopName = "星巴克"), a.copy(shopName = "星巴克")))
     }
 
     @Test
@@ -88,8 +89,9 @@ class DuplicateDetectorTest {
         val parent = BillInfoModel(time = 60_000, channel = "工商银行[支出]", shopName = "财付通 支付宝", shopItem = "美团")
         val repeat = BillInfoModel(time = 60_000, channel = "工商银行[支出]", shopName = "财付通", shopItem = "美团")
         assertTrue(DuplicateDetector.isDuplicate(repeat, parent))
-        // 无商户信息时保持原行为
-        assertTrue(DuplicateDetector.isDuplicate(BillInfoModel(time = 5, channel = "A"), BillInfoModel(time = 5, channel = "A", shopName = "x")))
+        // 同渠道同时间但缺少商户信息：信号不足，不合并（真实重复已在入口按事件身份去除）
+        assertFalse(DuplicateDetector.isDuplicate(BillInfoModel(time = 5, channel = "A"), BillInfoModel(time = 5, channel = "A", shopName = "x")))
+        assertFalse(DuplicateDetector.isDuplicate(BillInfoModel(time = 5, channel = "A"), BillInfoModel(time = 5, channel = "A")))
     }
 
     @Test
@@ -97,5 +99,20 @@ class DuplicateDetectorTest {
         val a = BillInfoModel(time = 60_000, channel = "微信", shopName = "财付通")
         val b = BillInfoModel(time = 60_000, channel = "工商银行", shopName = "星巴克")
         assertTrue(DuplicateDetector.isDuplicate(a, b))
+    }
+
+    @Test
+    fun sameMinuteSameChannel_differentCardTail_isNotDuplicate() {
+        val a = BillInfoModel(time = 60_000, channel = "工商银行[支出]", shopName = "财付通", accountNameFrom = "工商银行(1234)")
+        val b = BillInfoModel(time = 60_000, channel = "工商银行[支出]", shopName = "财付通", accountNameFrom = "工商银行(5678)")
+        assertFalse(DuplicateDetector.isDuplicate(a, b))
+        assertTrue(DuplicateDetector.isDuplicate(a, b.copy(accountNameFrom = "工商银行(1234)")))
+    }
+
+    @Test
+    fun compatibleAccount_rules() {
+        assertTrue(DuplicateDetector.compatibleAccount("", "工商银行(1234)"))
+        assertTrue(DuplicateDetector.compatibleAccount("微信支付", "工商银行(1234)"))
+        assertFalse(DuplicateDetector.compatibleAccount("工商银行(1234)", "招商银行(9999)"))
     }
 }

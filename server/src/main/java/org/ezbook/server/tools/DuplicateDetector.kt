@@ -90,9 +90,15 @@ object DuplicateDetector {
         ServerLog.d("重复判断开始：b1(${bill1}), b2(${bill2})")
 
         // 规则1：时间完全相同 → 一定是重复
-        if (bill1.time == bill2.time &&
-            !(sharesChannel(bill1.channel, bill2.channel) && !sameMerchant(bill1, bill2))
-        ) {
+        if (bill1.time == bill2.time && sharesChannel(bill1.channel, bill2.channel)) {
+            // 同渠道同时间：短信/通知时间常仅精确到分钟，入口已按事件身份去掉真实重复投递，
+            // 这里仅在商户与账户等附加信号都一致时才合并；信号不足视为「不确定」，不合并。
+            val sure = hasMerchant(bill1) && hasMerchant(bill2) && sameMerchant(bill1, bill2) &&
+                    compatibleAccount(bill1.accountNameFrom, bill2.accountNameFrom)
+            ServerLog.d("重复判断：同渠道同时间 -> ${if (sure) "重复" else "信号不足/不一致，非重复"}")
+            return sure
+        }
+        if (bill1.time == bill2.time) {
             ServerLog.d("重复判断：时间完全相同 -> 重复")
             return true
         }
@@ -129,6 +135,17 @@ object DuplicateDetector {
         val ta = pa.joinToString(" ")
         val tb = pb.joinToString(" ")
         return pa.all { tb.contains(it) } || pb.all { ta.contains(it) }
+    }
+
+    private fun hasMerchant(b: BillInfoModel) = b.shopName.isNotBlank() || b.shopItem.isNotBlank()
+
+    /** 账户兼容：任一为空视为兼容；卡尾号（括号内数字）不同则不兼容 */
+    internal fun compatibleAccount(a: String, b: String): Boolean {
+        if (a.isBlank() || b.isBlank()) return true
+        val tail = Regex("(\\d{3,4})\\)?\\s*$")
+        val ta = tail.find(a)?.groupValues?.get(1)
+        val tb = tail.find(b)?.groupValues?.get(1)
+        return ta == null || tb == null || ta == tb
     }
 
     /**
