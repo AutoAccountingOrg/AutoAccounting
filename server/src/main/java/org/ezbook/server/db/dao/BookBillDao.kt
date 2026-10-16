@@ -37,6 +37,8 @@ interface BookBillDao {
     suspend fun put(list: List<BookBillModel>, type: String) {
         clear(type)
         list.forEach {
+            // 未携带类型的数据按本次同步类型归类，否则无法被 list/clear 命中而不断累积
+            if (it.type.isEmpty()) it.type = type
             insert(it)
         }
     }
