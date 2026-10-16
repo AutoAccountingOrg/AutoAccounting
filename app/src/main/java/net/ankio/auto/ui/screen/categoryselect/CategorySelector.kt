@@ -70,6 +70,9 @@ object CategorySelectorTags {
 /** 分类选择器可切换的收支类型 */
 val CategoryTypes = listOf(BillType.Expend, BillType.Income)
 
+/** 确认时若切换了收支 tab 返回新类型，否则 null */
+fun changedType(initial: BillType, current: BillType): BillType? = current.takeIf { it != initial && it in CategoryTypes }
+
 class CategorySelectorState(private val load: suspend (String) -> List<CategoryModel>) {
     var loading by mutableStateOf(true); private set
     var parents by mutableStateOf<List<CategoryModel>>(emptyList()); private set

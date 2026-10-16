@@ -43,6 +43,9 @@ class CategorySelectorDialog internal constructor(context: Context) : ComposeShe
     fun setBookName(name: String) = apply { bookName = name }
     fun setType(type: BillType) = apply { this.type = type }
     fun setCallback(callback: (CategoryModel?, CategoryModel?) -> Unit) = apply { this.callback = callback }
+    private var typeCallback: ((BillType) -> Unit)? = null
+    /** 用户切换到另一收支类型并确认时回调新类型 */
+    fun setOnTypeChanged(cb: (BillType) -> Unit) = apply { typeCallback = cb }
 
     @Composable
     override fun Content() {
@@ -57,6 +60,7 @@ class CategorySelectorDialog internal constructor(context: Context) : ComposeShe
         LaunchedEffect(state) { if (resolved) state.refresh() }
         CategorySelector(state, title = stringResource(R.string.title_category), type = cur, onTypeChange = { cur = it }) { p, c ->
             if (p == null) { ToastUtils.error(R.string.useless_category); return@CategorySelector }
+            net.ankio.auto.ui.screen.categoryselect.changedType(type, cur)?.let { typeCallback?.invoke(it) }
             callback?.invoke(p, c); dismiss()
         }
     }

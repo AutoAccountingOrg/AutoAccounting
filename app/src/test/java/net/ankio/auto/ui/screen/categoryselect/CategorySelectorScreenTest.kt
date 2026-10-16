@@ -85,3 +85,11 @@ class CategorySelectorScreenTest {
         compose.onNodeWithTag(CategorySelectorTags.type("Income")).assertDoesNotExist()
     }
 }
+
+class CategoryChangedTypeTest {
+    @Test fun changedTypeOnlyWhenSwitched() {
+        assertEquals(org.ezbook.server.constant.BillType.Income,
+            changedType(org.ezbook.server.constant.BillType.Expend, org.ezbook.server.constant.BillType.Income))
+        assertNull(changedType(org.ezbook.server.constant.BillType.Expend, org.ezbook.server.constant.BillType.Expend))
+    }
+}
