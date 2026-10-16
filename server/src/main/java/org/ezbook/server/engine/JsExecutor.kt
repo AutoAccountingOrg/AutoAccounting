@@ -24,11 +24,11 @@ import java.io.Closeable
 /**
  * 轻量级 JS 执行器，集中管理 QuickJS 生命周期，避免重复创建 Runtime/Context
  */
-class JsExecutor : Closeable {
+open class JsExecutor : Closeable {
 
     private val quickJs by lazy { QuickJS.Builder().build() }
 
-    suspend fun run(code: String, data: String = ""): String =
+    open suspend fun run(code: String, data: String = ""): String =
         runCatchingExceptCancel {
             ServerLog.d("执行JS：$code")
             // 每次执行创建独立的 Runtime/Context，避免跨脚本污染

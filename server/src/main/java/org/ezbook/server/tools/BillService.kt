@@ -197,7 +197,9 @@ class BillService(
                     null
                 )
             }
-            val (aiBill, aiError) = analyzeWithAI(
+            // 规则已命中时不再请求 AI，避免每笔规则账单都额外产生一次 AI 识别请求
+            val (aiBill, aiError) = if (ruleMatchResult.billInfo != null) null to null
+            else analyzeWithAI(
                 analysisParams.app,
                 analysisParams.data,
                 dataType,
