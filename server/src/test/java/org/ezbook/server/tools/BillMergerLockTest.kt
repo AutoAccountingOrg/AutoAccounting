@@ -43,7 +43,7 @@ class BillMergerLockTest {
     @Test fun pendingParentStillMergesNormally() {
         val parent = BillInfoModel(state = BillState.Wait2Edit, accountNameFrom = "微信", shopName = "美团")
         BillMerger.mergeBillData(child, parent, emptyList())
-        assertEquals("工商银行(1234)", parent.accountNameFrom) // 未锁定：按账户选择规则
+        assertEquals("工商银行(1234)", parent.accountNameFrom) // 未锁定：具体卡号优先于通用钱包
         assertEquals("美团 财付通", parent.shopName)
     }
 }

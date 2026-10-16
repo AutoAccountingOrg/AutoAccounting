@@ -140,6 +140,23 @@ object BillMerger {
      * 2. 名字长的（更具体）> 名字短的（更模糊）
      * 3. 原值（target）> 新值（source）
      */
+    private val creditInstruments = listOf("花呗", "白条", "月付", "信用卡", "信用购", "先用后付", "分付")
+    private val specificFunds = listOf("余额宝", "零钱通", "零钱", "余额", "储蓄卡", "借记卡")
+    private val cardTail = Regex("[(（]\\d{3,4}[)）]")
+
+    /**
+     * 支付工具优先级：
+     * 3 = 信用支付工具（花呗/白条/月付/信用卡…），实际扣款工具最明确；
+     * 2 = 具体资金来源（带卡尾号的银行卡、余额宝、零钱等）；
+     * 1 = 通用钱包或未知名称（支付宝、微信支付、财付通、仅银行名…）。
+     */
+    internal fun instrumentRank(name: String): Int = when {
+        name.isBlank() -> 0
+        creditInstruments.any { name.contains(it) } -> 3
+        cardTail.containsMatchIn(name) || specificFunds.any { name.contains(it) } -> 2
+        else -> 1
+    }
+
     internal fun selectBetterAccount(
         source: String,
         target: String,
@@ -155,9 +172,10 @@ object BillMerger {
             // 第一层：资产列表优先
             sourceKnown && !targetKnown -> source
             !sourceKnown && targetKnown -> target
-            // 第二层：都在列表或都不在列表时，名字长的更具体
-            source.length != target.length -> if (source.length > target.length) source else target
-            // 第三层：长度相同时，保留原值
+            // 第二层：按支付工具优先级（信用支付 > 具体资金来源 > 通用钱包/未知）
+            instrumentRank(source) > instrumentRank(target) -> source
+            instrumentRank(source) < instrumentRank(target) -> target
+            // 第三层：同级时保留父账单原值
             else -> target
         }
 
