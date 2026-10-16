@@ -16,6 +16,13 @@
 package net.ankio.auto.ui.screen.aisummary
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
+import net.ankio.auto.ui.screen.common.StatusTag
+import net.ankio.auto.ui.screen.common.DesignCard
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +67,7 @@ object AiSummaryTags {
     const val CREATE = "ai_summary_create"
     const val CLEAR = "ai_summary_clear"
     fun row(id: Long) = "ai_summary_row_$id"
+    fun status(id: Long) = "ai_summary_status_$id"
 }
 
 @Composable
@@ -96,41 +104,38 @@ fun AiSummaryScreen(viewModel: AiSummaryViewModel, onBack: () -> Unit, onOpen: (
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TaskCard(t: AnalysisTaskModel, onOpen: () -> Unit, onLong: () -> Unit) {
-    val colors = AnkioTheme.colorScheme
-    val text = AnkioTheme.textStyles
+    val d = AnkioTheme.design
     val ctx = LocalContext.current
     val done = t.status == AnalysisTaskStatus.COMPLETED
-    val (icon, label, tint) = when (t.status) {
-        AnalysisTaskStatus.PENDING -> Triple(R.drawable.ic_auto_schedule, R.string.analysis_status_pending, colors.onSurfaceVariant)
-        AnalysisTaskStatus.PROCESSING -> Triple(R.drawable.ic_autorenew, R.string.analysis_status_processing, colors.primary)
-        AnalysisTaskStatus.COMPLETED -> Triple(R.drawable.ic_check_circle, R.string.analysis_status_completed, colors.primary)
-        AnalysisTaskStatus.FAILED -> Triple(R.drawable.ic_error, R.string.analysis_status_failed, colors.error)
+    // 设计稿：卡片 = 标题/时间范围 + 右侧状态胶囊；进行中显示细进度条
+    val (label, fg, bg) = when (t.status) {
+        AnalysisTaskStatus.PENDING -> Triple(R.string.analysis_status_pending, d.colors.muted, d.colors.line)
+        AnalysisTaskStatus.PROCESSING -> Triple(R.string.analysis_status_processing, d.colors.accent, d.colors.accentSoft)
+        AnalysisTaskStatus.COMPLETED -> Triple(R.string.analysis_status_completed, d.colors.success, d.colors.successSoft)
+        AnalysisTaskStatus.FAILED -> Triple(R.string.analysis_status_failed, d.colors.danger, d.colors.dangerSoft)
     }
-    ThemeCard(Modifier.fillMaxWidth().alpha(if (done) 1f else 0.7f)) {
+    DesignCard(Modifier.fillMaxWidth().padding(horizontal = d.dimens.pageMargin, vertical = 5.dp)) {
         Column(
             Modifier.fillMaxWidth().testTag(AiSummaryTags.row(t.id))
-                .combinedClickable(onClick = { if (done) onOpen() }, onLongClick = onLong).padding(16.dp)
+                .combinedClickable(onClick = { if (done) onOpen() }, onLongClick = onLong).padding(d.dimens.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    ThemeText(t.title, text.title3, colors.onSurface)
-                    ThemeText(DateUtils.formatTimeRange(ctx, t.startTime, t.endTime), text.body2, colors.onSurfaceVariant)
-                }
-                ThemeIcon(icon, null, Modifier.size(16.dp), tint = tint)
-                Spacer(Modifier.width(4.dp))
-                ThemeText(stringResource(label), text.footnote1, tint)
+                ThemeText(t.title, d.type.rowTitle, d.colors.text, Modifier.weight(1f), maxLines = 1)
+                StatusTag(stringResource(label), fg, bg, Modifier.testTag(AiSummaryTags.status(t.id)))
             }
-            ThemeText(SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date(t.createTime)),
-                text.footnote1, colors.onSurfaceVariant)
+            ThemeText(
+                DateUtils.formatTimeRange(ctx, t.startTime, t.endTime) + " · " +
+                    SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date(t.createTime)),
+                d.type.rowSub, d.colors.muted,
+            )
             if (t.status == AnalysisTaskStatus.PROCESSING) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ThemeLinearProgressIndicator(Modifier.weight(1f), progress = t.progress / 100f)
-                    Spacer(Modifier.width(8.dp))
-                    ThemeText(stringResource(R.string.percentage_format, t.progress), text.footnote1, colors.primary)
+                Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(d.colors.line)) {
+                    Box(Modifier.fillMaxWidth(t.progress / 100f).height(4.dp).background(d.colors.accent))
                 }
             }
             if (t.status == AnalysisTaskStatus.FAILED && !t.errorMessage.isNullOrBlank()) {
-                ThemeText(t.errorMessage!!, text.body2, colors.error)
+                ThemeText(t.errorMessage!!, d.type.rowSub, d.colors.danger)
             }
         }
     }

@@ -42,6 +42,7 @@ class AiSummaryScreenTest {
         val opened = mutableListOf<Long>()
         val vm = AiSummaryViewModel(FakeAnalysisRepo(task(1), task(2, AnalysisTaskStatus.PROCESSING)), autoRefreshMs = 0)
         compose.setContent { TestTheme { AiSummaryScreen(vm, {}, { opened += it }) } }
+        compose.onNodeWithTag(AiSummaryTags.status(1), useUnmergedTree = true).assertExists()
         compose.onNodeWithTag(AiSummaryTags.row(1)).performClick()
         compose.onNodeWithTag(AiSummaryTags.row(2)).performClick()
         assertEquals(listOf(1L), opened)

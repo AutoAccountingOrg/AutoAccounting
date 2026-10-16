@@ -59,8 +59,8 @@ fun AnalysisDetailScreen(
             }
         }
         if (task != null) {
-            ThemeText(DateUtils.formatTimeRange(LocalContext.current, task.startTime, task.endTime), AnkioTheme.textStyles.body2,
-                c.onSurfaceVariant, Modifier.padding(horizontal = 16.dp).testTag(AnalysisTags.SUBTITLE))
+            ThemeText(DateUtils.formatTimeRange(LocalContext.current, task.startTime, task.endTime), AnkioTheme.design.type.rowSub,
+                AnkioTheme.design.colors.muted, Modifier.padding(start = AnkioTheme.design.dimens.pageMargin + 4.dp, end = 16.dp, bottom = 8.dp).testTag(AnalysisTags.SUBTITLE))
         }
         if (vm.loading) ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         val content = vm.content
@@ -73,7 +73,7 @@ fun AnalysisDetailScreen(
                 }, modifier = Modifier.fillMaxSize(), configure = configureWeb)
             }
             ThemeFloatingActionButton(onClick = onShare, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag(AnalysisTags.SHARE)) {
-                ThemeIcon(R.drawable.menu_icon_share, stringResource(R.string.analysis_share_title), tint = c.onPrimary)
+                ThemeIcon(R.drawable.menu_icon_share, stringResource(R.string.analysis_share_title), tint = c.onPrimaryContainer)
             }
         }
     }
