@@ -32,6 +32,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
+import net.ankio.auto.R
+import net.ankio.auto.ui.screen.common.StatusTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -139,41 +143,58 @@ private fun SideTip(state: FloatTipState, modifier: Modifier) {
     }
 }
 
-/** 顶部通知样式：主色圆形图标 + 分类/倒计时 + 备注 + 金额/资产 */
+/** 顶部浮窗（设计稿紧凑卡片）：头像 + 分类/账本 + 倒计时；居中金额；分类/账户/备注三行；底部倒计时细条。点击打开完整编辑面板 */
 @Composable
 private fun TopTip(state: FloatTipState, modifier: Modifier) {
-    val c = AnkioTheme.colorScheme
-    val t = AnkioTheme.textStyles
+    val d = AnkioTheme.design
     val m = state.model
     // 卡片 Surface 会拦截触摸，点击区域放在内部
-    ThemeCard(Modifier.fillMaxWidth().padding(16.dp)) {
-        Row(modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(38.dp).clip(CircleShape).background(c.primary).padding(8.dp)) {
-                TintedCategory(m, c.onPrimary)
+    ThemeCard(
+        Modifier.fillMaxWidth().padding(12.dp),
+        shape = RoundedCornerShape(d.dimens.cardRadius),
+        containerColor = d.colors.card,
+    ) {
+        Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(d.dimens.rowAvatar).clip(RoundedCornerShape(d.dimens.rowAvatarRadius)).background(d.colors.accentSoft).padding(8.dp)) {
+                    TintedCategory(m, d.colors.accent)
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    ThemeText(m.category, d.type.rowTitle, d.colors.text, maxLines = 1)
+                    if (m.bookName.isNotEmpty()) ThemeText(m.bookName, d.type.rowSub, d.colors.muted, maxLines = 1)
+                }
+                StatusTag("${state.secondsLeft}s", d.colors.warning, d.colors.warningSoft, Modifier.testTag(FloatTipTags.TIME))
             }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ThemeText(m.category, t.body1.copy(fontWeight = FontWeight.Bold), c.onSurface, Modifier.weight(1f))
-                    ThemeText("${state.secondsLeft}s", t.footnote1.copy(fontSize = 12.sp), c.error,
-                        Modifier.padding(start = 8.dp).testTag(FloatTipTags.TIME))
-                }
-                if (m.remark.isNotEmpty()) {
-                    ThemeText(m.remark, t.body2, c.onSurfaceVariant, Modifier.testTag(FloatTipTags.REMARK))
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ThemeText(m.money, t.body1.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold), c.onSurface,
-                        Modifier.weight(1f).testTag(FloatTipTags.MONEY))
-                    m.asset?.let { asset ->
-                        Row(Modifier.padding(start = 8.dp).testTag(FloatTipTags.ASSET), verticalAlignment = Alignment.CenterVertically) {
-                            AssetIconByName(asset, Modifier.size(18.dp).clip(CircleShape))
-                            Spacer(Modifier.width(4.dp))
-                            ThemeText(asset, t.body2, c.onSurfaceVariant)
-                        }
-                    }
+            ThemeText(
+                m.money, d.type.sheetAmount.copy(fontSize = 30.sp, lineHeight = 36.sp), colorResource(m.colorRes),
+                Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(FloatTipTags.MONEY),
+            )
+            TipRow(stringResource(R.string.be_label_category), m.category)
+            m.asset?.let { asset ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).testTag(FloatTipTags.ASSET), verticalAlignment = Alignment.CenterVertically) {
+                    ThemeText(stringResource(R.string.be_label_account), d.type.rowSub, d.colors.muted, Modifier.weight(1f))
+                    AssetIconByName(asset, Modifier.size(16.dp).clip(CircleShape))
+                    Spacer(Modifier.width(4.dp))
+                    ThemeText(asset, d.type.rowSub, d.colors.text)
                 }
             }
+            if (m.remark.isNotEmpty()) TipRow(stringResource(R.string.float_remark), m.remark, Modifier.testTag(FloatTipTags.REMARK))
+            Spacer(Modifier.height(10.dp))
         }
+        // 倒计时细条
+        Box(Modifier.fillMaxWidth().height(3.dp).background(d.colors.line)) {
+            Box(Modifier.fillMaxWidth(state.fraction).height(3.dp).background(d.colors.accent))
+        }
+    }
+}
+
+@Composable
+private fun TipRow(label: String, value: String, modifier: Modifier = Modifier) {
+    val d = AnkioTheme.design
+    Row(modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        ThemeText(label, d.type.rowSub, d.colors.muted, Modifier.weight(1f))
+        ThemeText(value, d.type.rowSub, d.colors.text, maxLines = 1)
     }
 }
 

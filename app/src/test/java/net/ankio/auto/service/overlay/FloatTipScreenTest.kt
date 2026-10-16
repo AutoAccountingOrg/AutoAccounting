@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import net.ankio.auto.R
@@ -62,7 +63,8 @@ class FloatTipScreenTest {
         var clicks = 0; var longs = 0
         compose.setContent { TestTheme { FloatTipContent(state, { clicks++ }, { longs++ }) } }
         compose.onNodeWithTag(FloatTipTags.TIME, useUnmergedTree = true).assertTextEquals("8s")
-        compose.onNodeWithTag(FloatTipTags.REMARK, useUnmergedTree = true).assertTextEquals("Lunch")
+        compose.onNodeWithTag(FloatTipTags.REMARK, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Lunch", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag(FloatTipTags.ASSET, useUnmergedTree = true).assertExists()
         compose.runOnIdle { state.secondsLeft = 3 }
         compose.onNodeWithTag(FloatTipTags.TIME, useUnmergedTree = true).assertTextEquals("3s")
