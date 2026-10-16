@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BillApiIntegrationTest : LocalServerTestBase() {
-    @Test fun billLifecycle() = runBlocking {
+    @Test fun billLifecycle() = runBlocking<Unit> {
         val now = System.currentTimeMillis()
         BillAPI.put(BillInfoModel(type = BillType.Expend, money = 12.345, time = now, shopName = "星巴克", state = BillState.Edited))
         val id = db.billInfoDao().getBillsByTimeRange(0, Long.MAX_VALUE).single().id
@@ -39,7 +39,7 @@ class BillApiIntegrationTest : LocalServerTestBase() {
         assertTrue(BillAPI.edit().isEmpty())
     }
 
-    @Test fun booksAndTags() = runBlocking {
+    @Test fun booksAndTags() = runBlocking<Unit> {
         assertEquals("默认账本", BookNameAPI.list().single().name)
         BookNameAPI.add(BookNameModel().apply { name = "旅行"; remoteId = "t" })
         assertEquals("旅行", BookNameAPI.getBook("旅行").name)

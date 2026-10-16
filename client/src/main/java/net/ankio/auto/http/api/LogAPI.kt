@@ -18,7 +18,11 @@ package net.ankio.auto.http.api
 import android.net.Uri
 import android.util.Log
 import com.google.gson.Gson
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.ankio.auto.http.LocalNetwork
 import net.ankio.auto.http.ClientLogger as Logger
@@ -30,6 +34,8 @@ object LogAPI {
     // 日志缓冲队列
     private val buffer = mutableListOf<LogModel>()
     private var lastFlushTime = System.currentTimeMillis()
+    private var flushScheduled = false
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     // 批量发送参数：达到50条或超过3秒则发送
     private const val BATCH_SIZE = 50
@@ -48,26 +54,52 @@ object LogAPI {
      * 当缓冲区达到BATCH_SIZE或距离上次发送超过FLUSH_INTERVAL时自动批量发送
      */
     suspend fun add(logModel: LogModel) = withContext(Dispatchers.IO) {
+        var scheduleFlush = false
         val toSend = synchronized(buffer) {
             buffer.add(logModel)
             val shouldFlush = buffer.size >= BATCH_SIZE ||
                     System.currentTimeMillis() - lastFlushTime > FLUSH_INTERVAL
             if (shouldFlush) {
-                val snapshot = buffer.toList()
-                buffer.clear()
-                lastFlushTime = System.currentTimeMillis()
-                snapshot
-            } else null
-        }
-
-        toSend?.let {
-            runCatchingExceptCancel {
-                // 批量发送日志，返回的是插入后的 ID 列表 List<Long>
-                LocalNetwork.post<List<Long>>("log/addBatch", Gson().toJson(it)).getOrThrow()
-            }.getOrElse { item ->
-                // 批量发送失败，静默忽略
-                Log.e(LogAPI.javaClass.name, item.message ?: "", item)
+                takeAllLocked()
+            } else {
+                // 缓冲区刚开始积攒时安排一次延迟发送，否则空闲前的最后几条日志会一直滞留在内存中
+                if (!flushScheduled) {
+                    flushScheduled = true
+                    scheduleFlush = true
+                }
+                null
             }
+        }
+        if (scheduleFlush) {
+            scope.launch {
+                delay(FLUSH_INTERVAL)
+                flush()
+            }
+        }
+        toSend?.let { send(it) }
+    }
+
+    /** 立即发送缓冲区中的全部日志 */
+    suspend fun flush() = withContext(Dispatchers.IO) {
+        val toSend = synchronized(buffer) { takeAllLocked() }
+        if (toSend.isNotEmpty()) send(toSend)
+    }
+
+    private fun takeAllLocked(): List<LogModel> {
+        val snapshot = buffer.toList()
+        buffer.clear()
+        lastFlushTime = System.currentTimeMillis()
+        flushScheduled = false
+        return snapshot
+    }
+
+    private suspend fun send(logs: List<LogModel>) {
+        runCatchingExceptCancel {
+            // 批量发送日志，返回的是插入后的 ID 列表 List<Long>
+            LocalNetwork.post<List<Long>>("log/addBatch", Gson().toJson(logs)).getOrThrow()
+        }.getOrElse { item ->
+            // 批量发送失败，静默忽略
+            Log.e(LogAPI.javaClass.name, item.message ?: "", item)
         }
     }
 
