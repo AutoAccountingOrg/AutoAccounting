@@ -565,7 +565,7 @@ class BillService(
         val rawBookName = categoryJson.safeGetStringNonBlank("book", SettingUtils.bookName())
         val resolvedBook = resolveBookByNameOrDefault(rawBookName)
         bill.bookName = resolvedBook.name
-        bill.cateName = categoryJson.safeGetStringNonBlank("category", "其他")
+        bill.cateName = pickRuleCategory(categoryJson.safeGetStringNonBlank("category", ""), bill.cateName)
         bill.remark = categoryJson.safeGetStringNonBlank("remark", "")
         val categoryTool = CategoryTool()
         val categories = categoryTool.loadCategories(resolvedBook.remoteId, bill.type)
@@ -703,3 +703,16 @@ internal fun needsRecategorize(finalBill: BillInfoModel, categorized: BillInfoMo
 
 /** AI 识别账单的规则名：优先显示模型名（本地/兼容服务下提供商名不具辨识度），格式保持 "{名称} 生成" */
 internal fun aiRuleName(provider: String, model: String): String = "${model.ifBlank { provider }} 生成"
+
+/**
+ * 分类规则结果与识别阶段已有分类的合并：
+ * 分类规则给出有效分类时优先；否则保留识别规则/AI 识别已给出的分类；都没有时为「其他」。
+ */
+internal fun pickRuleCategory(ruleCategory: String, existing: String): String {
+    fun valid(c: String) = c.isNotBlank() && c != "其他" && c != "其它"
+    return when {
+        valid(ruleCategory) -> ruleCategory.trim()
+        valid(existing) -> existing.trim()
+        else -> "其他"
+    }
+}
