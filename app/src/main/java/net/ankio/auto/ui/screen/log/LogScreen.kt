@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import net.ankio.auto.R
 import net.ankio.auto.ui.screen.common.ConfirmSheet
 import net.ankio.auto.ui.screen.common.FilterDropdown
+import net.ankio.auto.ui.screen.common.EmptyHint
 import net.ankio.auto.ui.screen.common.ListPage
 import net.ankio.auto.ui.screen.common.PagedLazyColumn
 import net.ankio.auto.utils.DateUtils
@@ -103,7 +104,7 @@ fun LogScreen(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            PagedLazyColumn(viewModel.list) { rows ->
+            PagedLazyColumn(viewModel.list, empty = { EmptyHint(title = stringResource(R.string.empty_log_title), hint = stringResource(R.string.empty_log_hint)) }) { rows ->
                 items(rows, key = { it.id }) { LogRow(it, appName, onCopy) }
             }
         }

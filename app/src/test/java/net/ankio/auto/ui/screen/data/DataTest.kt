@@ -22,6 +22,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -99,6 +100,19 @@ class DataViewModelTest {
 class DataScreenTest {
     @get:Rule val main = MainDispatcherRule()
     @get:Rule val compose = createComposeRule()
+
+    @Test fun emptyShowsDesignHint() {
+        val vm = DataViewModel(FakeDataRepo(), 0)
+        compose.setContent { TestTheme { DataScreen(vm, object : DataActions {
+            override fun test(item: AppDataModel) {}
+            override fun content(item: AppDataModel) {}
+            override fun image(item: AppDataModel) {}
+            override fun createRule(item: AppDataModel) {}
+            override fun upload(item: AppDataModel) {}
+        }) } }
+        compose.waitForIdle()
+        compose.onNodeWithText("Raw content captured after a payment shows up here").assertExists()
+    }
 
     @Test fun actions() {
         val repo = FakeDataRepo(data(1), data(2, rule = "[r]x"))

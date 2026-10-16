@@ -56,6 +56,7 @@ import net.ankio.auto.ui.screen.common.DesignCard
 import net.ankio.auto.ui.screen.common.DesignChip
 import net.ankio.auto.ui.screen.common.StatusTag
 import net.ankio.auto.ui.screen.common.FilterDropdown
+import net.ankio.auto.ui.screen.common.EmptyHint
 import net.ankio.auto.ui.screen.common.ListPage
 import net.ankio.auto.ui.screen.common.PagedLazyColumn
 import net.ankio.auto.ui.screen.common.SearchField
@@ -139,7 +140,7 @@ fun DataScreen(
                 onOpen = vm::loadApps,
             )
         }
-        PagedLazyColumn(vm.list) { rows ->
+        PagedLazyColumn(vm.list, empty = { EmptyHint(title = stringResource(R.string.empty_data_title), hint = stringResource(R.string.empty_data_hint)) }) { rows ->
             items(rows, key = { it.id }) { item -> DataRow(item, appLabel(item.app), actions, onLongClick = { vm.requestDelete(item) }) }
         }
     }

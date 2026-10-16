@@ -19,6 +19,7 @@ import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import net.ankio.auto.testing.MainDispatcherRule
@@ -38,6 +39,13 @@ import org.robolectric.annotation.Config
 class LogScreenTest {
     @get:Rule val main = MainDispatcherRule()
     @get:Rule val compose = createComposeRule()
+
+    @Test fun emptyShowsDesignHint() {
+        val vm = LogViewModel(FakeLogRepository())
+        compose.setContent { TestTheme { LogScreen(vm, {}, {}, {}) } }
+        compose.waitForIdle()
+        compose.onNodeWithText("Enable debug mode to record more details").assertExists()
+    }
 
     @Test fun longPressCopiesShareAndClear() {
         val copied = mutableListOf<String>()

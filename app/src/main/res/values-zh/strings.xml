@@ -1119,6 +1119,10 @@
     <string name="data_status_unmatched">未识别</string>
     <string name="data_view_raw">原文</string>
     <string name="empty_title_default">暂无数据</string>
+    <string name="empty_data_title">暂无数据</string>
+    <string name="empty_data_hint">付款后这里会显示捕获到的原始内容</string>
+    <string name="empty_log_title">暂无日志</string>
+    <string name="empty_log_hint">开启调试模式可记录更多信息</string>
     <string name="empty_rule_title">暂无规则</string>
     <string name="empty_rule_hint">可在「数据」页从一条数据创建规则，或更新云端规则</string>
     <string name="empty_bill_title">暂无账单</string>
