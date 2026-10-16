@@ -40,8 +40,12 @@ abstract class AppServerTestBase {
         net.ankio.auto.utils.SystemUtils.init(app)
         db = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).allowMainThreadQueries().build()
         Db.useForTest(db)
-        val port = ServerSocket(0).use { it.localPort }
-        engine = embeddedServer(Netty, port = port, host = "127.0.0.1") { module(app) }.start(wait = false)
+        // 随机端口在释放与绑定之间可能被占用，失败时换端口重试
+        var port = 0
+        engine = (1..5).firstNotNullOf {
+            port = ServerSocket(0).use { s -> s.localPort }
+            runCatching { embeddedServer(Netty, port = port, host = "127.0.0.1") { module(app) }.start(wait = false) }.getOrNull()
+        }
         LocalNetwork.baseUrl = "http://127.0.0.1:$port"
         license.start()
         LicenseNetwork.url = license.url("/").toString().trimEnd('/')

@@ -200,6 +200,7 @@ dependencies {
     testImplementation(libs.ktor.server.netty)
     testImplementation(libs.ktor.server.core)
     testImplementation(libs.ktor.gson)
+    testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.test.core)
     testImplementation(platform(libs.androidx.compose.bom))
