@@ -97,7 +97,7 @@ class BillEditorDialog internal constructor(context: Context) : ComposeSheetDial
     private fun edit(block: BillInfoModel.() -> Unit) { state?.edit(block) }
 
     override fun pickBook() {
-        BaseSheetDialog.create<BookSelectorDialog>(ctx).setCallback { book, _ -> edit { bookName = book.name } }.show()
+        BaseSheetDialog.create<BookSelectorDialog>(ctx).setCurrent(billInfoModel?.bookName.orEmpty()).setCallback { book, _ -> edit { bookName = book.name } }.show()
     }
 
     override fun pickCategory() {
@@ -127,6 +127,7 @@ class BillEditorDialog internal constructor(context: Context) : ComposeSheetDial
 
     override fun pickAsset(first: Boolean) {
         BaseSheetDialog.create<AssetsSelectorDialog>(ctx).setFilter(listOf(AssetsType.NORMAL, AssetsType.CREDIT))
+            .setCurrent(billInfoModel?.let { if (first) it.accountNameFrom else it.accountNameTo }.orEmpty())
             .setCallback { a -> state?.setAccount(first, a.name) }.show()
     }
 

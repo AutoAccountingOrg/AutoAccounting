@@ -18,6 +18,7 @@ package net.ankio.auto.ui.screen.assetselect
 import android.app.Application
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.runBlocking
@@ -49,5 +50,13 @@ class AssetSelectorScreenTest {
         assertEquals(listOf(4L), picked)
         runBlocking { state.refresh(emptyList()) }
         assertEquals(4, state.assets.size)
+    }
+
+    @Test fun titleAndCurrent() {
+        val state = AssetSelectorState { listOf(asset(1, AssetsType.NORMAL), asset(2, AssetsType.NORMAL)) }
+        kotlinx.coroutines.runBlocking { state.refresh(emptyList()) }
+        compose.setContent { TestTheme { AssetSelectorList(state, false, title = "Pick", current = "a2") {} } }
+        compose.onNodeWithTag(AssetSelectorTags.TITLE).assertExists()
+        compose.onNodeWithTag(AssetSelectorTags.row(2)).assertIsSelected()
     }
 }

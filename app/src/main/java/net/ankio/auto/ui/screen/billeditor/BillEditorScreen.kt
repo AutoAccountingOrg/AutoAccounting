@@ -285,7 +285,15 @@ private fun Accounts(s: BillEditorState, host: BillEditorHost, suggestions: List
         }
     }
     when (BillEditorLogic.accountLayout(b.type)) {
-        AccountLayout.SINGLE -> AccountChip(b.accountNameFrom, BillEditorTags.ACCOUNT1, { host.pickAsset(true) })
+        // 设计稿：单账户时整行可点，右对齐取值 + 箭头
+        AccountLayout.SINGLE -> Row(
+            Modifier.fillMaxWidth().testTag(BillEditorTags.ACCOUNT1).clickable { host.pickAsset(true) }.padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AssetIconByName(b.accountNameFrom, Modifier.size(22.dp))
+            ThemeText(b.accountNameFrom.ifEmpty { "-" }, AnkioTheme.design.type.body, AnkioTheme.design.colors.text)
+            net.ankio.auto.ui.screen.common.Chevron()
+        }
         AccountLayout.SINGLE_WITH_BILLS -> Row(verticalAlignment = Alignment.CenterVertically) {
             AccountChip(b.accountNameFrom, BillEditorTags.ACCOUNT1, { host.pickAsset(true) }, Modifier.weight(1f))
             val n = BillEditorLogic.chosenBills(b).size

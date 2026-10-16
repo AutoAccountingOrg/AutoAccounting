@@ -71,7 +71,7 @@ class BookSelectorState(private val load: suspend () -> List<BookNameModel>, pri
  * 否则点击整行，类型固定为支出（与旧适配器一致）。
  */
 @Composable
-fun BookSelectorList(state: BookSelectorState, showType: Boolean, title: String? = null, onSelect: (BookNameModel, BillType) -> Unit) {
+fun BookSelectorList(state: BookSelectorState, showType: Boolean, title: String? = null, current: String? = null, onSelect: (BookNameModel, BillType) -> Unit) {
     if (title != null) SheetTitle(title, Modifier.testTag(BookSelectorTags.TITLE))
     if (state.loading) { ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth()); return }
     if (state.books.isEmpty()) { EmptyHint(); return }
@@ -80,6 +80,7 @@ fun BookSelectorList(state: BookSelectorState, showType: Boolean, title: String?
             SelectRow(
                 b.name, Modifier.testTag(BookSelectorTags.row(b.id)),
                 divider = b != state.books.last(),
+                selected = b.name == current,
                 leading = { UrlIcon(b.icon, R.drawable.default_book, Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))) },
                 trailing = if (showType) { {
                     ThemeSecondaryButton(onClick = { onSelect(b, BillType.Income) }, text = stringResource(R.string.float_income),

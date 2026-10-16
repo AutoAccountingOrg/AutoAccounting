@@ -35,10 +35,13 @@ class AssetsSelectorDialog private constructor(context: Context) : ComposeSheetD
     fun setFilter(filter: List<AssetsType>) = apply { this.filter = filter }
     fun setCallback(callback: (AssetsModel) -> Unit) = apply { this.callback = callback }
 
+    private var current: String? = null
+    fun setCurrent(name: String) = apply { current = name }
+
     @Composable
     override fun Content() {
         val state = remember { AssetSelectorState { AssetsAPI.list() } }
         LaunchedEffect(filter) { state.refresh(filter) }
-        AssetSelectorList(state, PrefManager.featureMultiCurrency) { callback?.invoke(it); dismiss() }
+        AssetSelectorList(state, PrefManager.featureMultiCurrency, title = androidx.compose.ui.res.stringResource(net.ankio.auto.R.string.asset_picker_title), current = current) { callback?.invoke(it); dismiss() }
     }
 }

@@ -49,7 +49,7 @@ import net.ankio.theme.compat.ThemeText
 import org.ezbook.server.constant.AssetsType
 import org.ezbook.server.db.model.AssetsModel
 
-object AssetSelectorTags { fun row(id: Long) = "assetsel:$id" }
+object AssetSelectorTags { const val TITLE = "assetsel_title"; fun row(id: Long) = "assetsel:$id" }
 
 /** 资产选择器状态：加载后按类型过滤（空过滤 = 全部），排序与资产页一致 */
 class AssetSelectorState(private val load: suspend () -> List<AssetsModel>) {
@@ -65,7 +65,8 @@ class AssetSelectorState(private val load: suspend () -> List<AssetsModel>) {
 }
 
 @Composable
-fun AssetSelectorList(state: AssetSelectorState, showCurrency: Boolean, onSelect: (AssetsModel) -> Unit) {
+fun AssetSelectorList(state: AssetSelectorState, showCurrency: Boolean, title: String? = null, current: String? = null, onSelect: (AssetsModel) -> Unit) {
+    if (title != null) net.ankio.auto.ui.screen.common.SheetTitle(title, Modifier.testTag(AssetSelectorTags.TITLE))
     if (state.loading) { ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth()); return }
     if (state.assets.isEmpty()) { EmptyHint(); return }
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
@@ -73,6 +74,7 @@ fun AssetSelectorList(state: AssetSelectorState, showCurrency: Boolean, onSelect
             SelectRow(
                 a.name, Modifier.testTag(AssetSelectorTags.row(a.id)),
                 subtitle = stringResource(assetTypeName(a.type)),
+                selected = a.name == current,
                 divider = a != state.assets.last(),
                 leading = { UrlIcon(a.icon, R.drawable.default_asset, Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))) },
                 trailing = if (showCurrency) { { ThemeText(a.currency.name, AnkioTheme.design.type.rowSub, AnkioTheme.design.colors.accent) } } else null,

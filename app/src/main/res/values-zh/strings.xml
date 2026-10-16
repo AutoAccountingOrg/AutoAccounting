@@ -1160,4 +1160,5 @@
     <string name="backup_status_never">尚未备份</string>
     <string name="backup_status_local_only">仅本地</string>
     <string name="backup_status_now">立即备份</string>
+    <string name="asset_picker_title">选择资产</string>
 </resources>

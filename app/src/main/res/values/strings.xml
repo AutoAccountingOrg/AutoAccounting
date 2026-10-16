@@ -1197,4 +1197,5 @@
     <string name="backup_status_never">No backup yet</string>
     <string name="backup_status_local_only">Local only</string>
     <string name="backup_status_now">Back up now</string>
+    <string name="asset_picker_title">Select account</string>
 </resources>

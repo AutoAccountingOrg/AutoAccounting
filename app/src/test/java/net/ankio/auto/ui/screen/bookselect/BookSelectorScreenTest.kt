@@ -17,6 +17,8 @@ package net.ankio.auto.ui.screen.bookselect
 import android.app.Application
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performSemanticsAction
@@ -74,5 +76,11 @@ class BookSelectorScreenTest {
     @Test fun noTitleByDefault() {
         compose.setContent { TestTheme { BookSelectorList(state(), false) { _, _ -> } } }
         compose.onNodeWithTag(BookSelectorTags.TITLE).assertDoesNotExist()
+    }
+
+    @Test fun currentBookChecked() {
+        compose.setContent { TestTheme { BookSelectorList(state(), false, current = "b") { _, _ -> } } }
+        compose.onNodeWithTag(BookSelectorTags.row(2)).assertIsSelected()
+        compose.onNodeWithTag(BookSelectorTags.row(1)).assertIsNotSelected()
     }
 }
