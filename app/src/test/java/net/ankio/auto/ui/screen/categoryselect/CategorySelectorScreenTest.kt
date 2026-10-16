@@ -66,4 +66,22 @@ class CategorySelectorScreenTest {
         compose.onNodeWithTag(CategorySelectorTags.OK).performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(1L to 11L, got)
     }
+
+    @Test fun titleAndTypeToggle() {
+        val s = state()
+        var picked: org.ezbook.server.constant.BillType? = null
+        compose.setContent {
+            TestTheme {
+                CategorySelector(s, title = "T", type = org.ezbook.server.constant.BillType.Expend, onTypeChange = { picked = it }) { _, _ -> }
+            }
+        }
+        compose.onNodeWithTag(CategorySelectorTags.TITLE).assertExists()
+        compose.onNodeWithTag(CategorySelectorTags.type("Income")).performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(org.ezbook.server.constant.BillType.Income, picked)
+    }
+
+    @Test fun noToggleWithoutType() {
+        compose.setContent { TestTheme { CategorySelector(state()) { _, _ -> } } }
+        compose.onNodeWithTag(CategorySelectorTags.type("Income")).assertDoesNotExist()
+    }
 }

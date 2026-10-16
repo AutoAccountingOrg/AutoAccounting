@@ -15,6 +15,9 @@
 package net.ankio.auto.ui.screen.categoryselect
 
 import androidx.compose.foundation.clickable
+import org.ezbook.server.constant.BillType
+import net.ankio.auto.ui.screen.common.Segmented
+import net.ankio.auto.ui.screen.common.SheetTitle
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
@@ -57,11 +60,16 @@ import org.ezbook.server.db.model.CategoryModel
 
 object CategorySelectorTags {
     const val OK = "catsel_ok"
+    const val TITLE = "catsel_title"
+    fun type(name: String) = "catsel_type:$name"
     fun parent(id: Long) = "catsel_p:$id"
     fun child(id: Long) = "catsel_c:$id"
 }
 
 /** 分类选择状态；[load] 参数为父分类 remoteId（"-1" 为一级分类） */
+/** 分类选择器可切换的收支类型 */
+val CategoryTypes = listOf(BillType.Expend, BillType.Income)
+
 class CategorySelectorState(private val load: suspend (String) -> List<CategoryModel>) {
     var loading by mutableStateOf(true); private set
     var parents by mutableStateOf<List<CategoryModel>>(emptyList()); private set
@@ -91,11 +99,24 @@ class CategorySelectorState(private val load: suspend (String) -> List<CategoryM
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CategorySelector(state: CategorySelectorState, onConfirm: (CategoryModel?, CategoryModel?) -> Unit) {
+fun CategorySelector(
+    state: CategorySelectorState,
+    title: String? = null,
+    type: BillType? = null,
+    onTypeChange: ((BillType) -> Unit)? = null,
+    onConfirm: (CategoryModel?, CategoryModel?) -> Unit,
+) {
     val c = AnkioTheme.colorScheme
     val t = AnkioTheme.textStyles
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // 设计稿：标题 + 支出/收入 分段切换
+        if (title != null) SheetTitle(title, Modifier.testTag(CategorySelectorTags.TITLE))
+        if (type != null && onTypeChange != null && type in CategoryTypes) {
+            Segmented(CategoryTypes, type, onTypeChange,
+                label = { stringResource(if (it == BillType.Income) R.string.float_income else R.string.float_expend) },
+                tag = { CategorySelectorTags.type(it.name) })
+        }
         when {
             state.loading -> ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             state.parents.isEmpty() -> EmptyHint()

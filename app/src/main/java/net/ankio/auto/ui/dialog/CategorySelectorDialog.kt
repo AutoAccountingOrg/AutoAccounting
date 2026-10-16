@@ -15,6 +15,10 @@
 package net.ankio.auto.ui.dialog
 
 import android.content.Context
+import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -39,9 +43,10 @@ class CategorySelectorDialog internal constructor(context: Context) : ComposeShe
 
     @Composable
     override fun Content() {
-        val state = remember(book, type) { CategorySelectorState { CategoryAPI.list(book, type, it) } }
+        var cur by remember { mutableStateOf(type) }
+        val state = remember(book, cur) { CategorySelectorState { CategoryAPI.list(book, cur, it) } }
         LaunchedEffect(state) { state.refresh() }
-        CategorySelector(state) { p, c ->
+        CategorySelector(state, title = stringResource(R.string.title_category), type = cur, onTypeChange = { cur = it }) { p, c ->
             if (p == null) { ToastUtils.error(R.string.useless_category); return@CategorySelector }
             callback?.invoke(p, c); dismiss()
         }
