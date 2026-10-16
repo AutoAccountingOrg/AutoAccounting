@@ -4,6 +4,9 @@ plugins {
 }
 
 android {
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
     namespace = "net.ankio.tap"
     compileSdk = 36
 
