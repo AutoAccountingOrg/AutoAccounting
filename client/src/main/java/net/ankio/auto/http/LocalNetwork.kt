@@ -35,7 +35,9 @@ object LocalNetwork {
         RequestsUtils()
     }
 
-    val baseUrl = "http://127.0.0.1:52045"
+    /** 本地服务地址；仅测试会替换为随机端口的内嵌服务 */
+    @Volatile
+    var baseUrl = "http://127.0.0.1:52045"
 
 
     /**
