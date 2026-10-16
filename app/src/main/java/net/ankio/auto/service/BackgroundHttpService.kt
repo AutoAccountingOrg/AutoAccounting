@@ -13,11 +13,19 @@ import org.ezbook.server.Server
 class BackgroundHttpService : ICoreService() {
 
 
-    private lateinit var httpService: Server
+    @Volatile
+    private var httpService: Server? = null
+
+    @Volatile
+    private var destroyed = false
 
     override fun onCreate(coreService: CoreService) {
         super.onCreate(coreService)
+        // 启动 Ktor/JS 引擎耗时较长（高负载下可达数十秒），放到后台线程，避免阻塞主线程导致 ANR
+        launcher { startOnWorker(coreService) }
+    }
 
+    private fun startOnWorker(coreService: CoreService) {
         if (WorkMode.isOcrOrLSPatch()) {
             if (Server.isPortOccupied()) {
                 Logger.d("Server port ${Server.PORT} already occupied, skip duplicate initialization")
@@ -41,9 +49,12 @@ class BackgroundHttpService : ICoreService() {
             /**
              * 启动自动记账服务
              */
-            httpService = Server(autoApp)
-
-            httpService.startServer()
+            val server = Server(autoApp)
+            synchronized(this) {
+                if (destroyed) return
+                httpService = server
+            }
+            server.startServer()
 
             Logger.d("Server start success")
 
@@ -59,6 +70,24 @@ class BackgroundHttpService : ICoreService() {
 
     override fun onDestroy() {
         Logger.d("onDestroy invoked, cleaning up if necessary")
-        if (::httpService.isInitialized) httpService.stopServer()
+        val server = synchronized(this) {
+            destroyed = true
+            httpService
+        }
+        server?.stopServer()
+    }
+
+    companion object {
+        /** 后台启动器；测试可替换 */
+        @JvmStatic
+        internal var launcher: (() -> Unit) -> Unit = { work ->
+            Thread({
+                try {
+                    work()
+                } catch (e: Throwable) {
+                    Logger.e("Server start failed: ${e.message}", e)
+                }
+            }, "aa-http-start").start()
+        }
     }
 }
