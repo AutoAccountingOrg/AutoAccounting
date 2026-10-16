@@ -50,6 +50,11 @@ android {
     }
 }
 
+/* Room 导出 schema（用于迁移测试与审阅 DB 变更） */
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 /* ---------- dependencies ---------- */
 dependencies {
 

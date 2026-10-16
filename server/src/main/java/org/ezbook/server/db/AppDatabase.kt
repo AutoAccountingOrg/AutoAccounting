@@ -67,7 +67,7 @@ import org.ezbook.server.db.model.TagModel
         AnalysisTaskModel::class
     ],
     version = 21,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun logDao(): LogDao
