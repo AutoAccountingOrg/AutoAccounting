@@ -152,6 +152,8 @@ object DateUtils {
      */
     private fun normalizeInput(input: String): String {
         val lower = input.trim()
+            // 去掉小数秒（18:50:30.123），否则下方 '.' -> '-' 会破坏时间部分
+            .replace(Regex("(\\d{1,2}:\\d{2}:\\d{2})[.,]\\d+"), "$1")
             .replace("T", " ")
             .replace("年", "-")
             .replace("月", "-")
@@ -163,7 +165,8 @@ object DateUtils {
             .replace("秒", "")
             .replace("/", "-")
             .replace(".", "-")
-        return lower.replace("\\s+".toRegex(), " ").trim()
+        // 「18时50分」规范化后形如「18:50:」，去掉末尾多余的冒号
+        return lower.replace("\\s+".toRegex(), " ").trim().trimEnd(':').trim()
     }
 
     /**
@@ -172,7 +175,10 @@ object DateUtils {
     private fun stripTrailingZoneInfo(input: String): String {
         var s = input.trim()
         if (s.endsWith("Z", ignoreCase = true)) s = s.removeSuffix("Z").trim()
-        val tzMatch = Regex("([+-])(\\d{2})(?::?(\\d{2}))?$").find(s)
+        // 仅当存在时间部分（时区只能跟在时间后）时才剥离 ±HH[:mm]；
+        // 否则纯日期「2024-02-29」的「-29」会被误当成时区剥掉
+        if (!s.contains(' ')) return s
+        val tzMatch = Regex("(?<=\\d:\\d{2}|\\d:\\d{2}:\\d{2})([+-])(\\d{2})(?::?(\\d{2}))?$").find(s)
         if (tzMatch != null) {
             s = s.removeRange(tzMatch.range).trim()
         }
