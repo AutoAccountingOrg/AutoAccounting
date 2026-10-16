@@ -104,6 +104,23 @@ class HomeTabPage : ComposePage() {
                 )
             }
             val tick = resumeTick
+            val recent by androidx.compose.runtime.produceState<List<org.ezbook.server.db.model.BillInfoModel>?>(null, tick) {
+                val cal = java.util.Calendar.getInstance()
+                value = net.ankio.auto.ui.screen.home.home.cards.recent.recentBills(
+                    runCatching {
+                        net.ankio.auto.ui.screen.bill.BillRepository.Default.grouped(
+                            net.ankio.auto.ui.screen.bill.billStates(null),
+                            cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, "",
+                        )
+                    }.getOrDefault(emptyList()),
+                )
+            }
+            HomeSection(stringResource(R.string.home_section_recent)) {
+                net.ankio.auto.ui.screen.home.home.cards.recent.RecentBillsCard(recent) { bill ->
+                    BaseSheetDialog.create<net.ankio.auto.ui.dialog.BillEditorDialog>(requireContext()).setBillInfo(bill)
+                        .setOnConfirm { resumeTick++ }.show()
+                }
+            }
             val adapter = remember(tick) { AppAdapterManager.adapter() }
             val icon = remember(tick, adapter.pkg) { AppUtils.get(adapter.pkg)?.icon?.toBitmap()?.asImageBitmap() }
             val actions = remember(tick) { homeActions(PrefManager.featureMultiBook, PrefManager.featureAssetManage, PrefManager.featureTag) }

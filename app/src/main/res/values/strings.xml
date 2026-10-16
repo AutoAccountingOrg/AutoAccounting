@@ -1191,4 +1191,6 @@
     <string name="auth_progress">%1$d / %2$d done</string>
     <string name="perm_state_granted">Granted</string>
     <string name="perm_state_required">Required</string>
+    <string name="home_section_recent">Recent records</string>
+    <string name="home_recent_empty">No bills recorded this month yet</string>
 </resources>
