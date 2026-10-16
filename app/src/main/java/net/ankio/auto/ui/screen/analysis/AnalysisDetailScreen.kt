@@ -37,6 +37,11 @@ import net.ankio.theme.compat.ThemeFloatingActionButton
 import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemeIconButton
 import net.ankio.theme.compat.ThemeLinearProgressIndicator
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.drawLayer
+import kotlinx.coroutines.launch
 import net.ankio.theme.compat.ThemeText
 
 object AnalysisTags { const val PRIVACY = "analysis:privacy"; const val SHARE = "analysis:share"; const val SUBTITLE = "analysis:subtitle" }
@@ -48,6 +53,7 @@ fun AnalysisDetailScreen(
     onShare: () -> Unit,
     configureWeb: (WebView) -> Unit = {},
     showWeb: Boolean = true,
+    onShareImage: (androidx.compose.ui.graphics.ImageBitmap) -> Unit = {},
 ) {
     val c = AnkioTheme.colorScheme
     val task = vm.task
@@ -64,15 +70,34 @@ fun AnalysisDetailScreen(
         }
         if (vm.loading) ThemeLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         val content = vm.content
+        val layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
         if (content != null) Box(Modifier.fillMaxSize()) {
-            if (showWeb) {
-                val url = if (content is AnalysisContent.Json) ANALYSIS_JSON_URL else "about:blank"
-                ThemedWebView(url, onReady = { wv ->
-                    if (content is AnalysisContent.Legacy) wv.loadDataWithBaseURL(null, content.html, "text/html", "UTF-8", null)
-                    vm.onWebReady { js -> wv.evaluateJavascript(js, null) }
-                }, modifier = Modifier.fillMaxSize(), configure = configureWeb)
+            when (content) {
+                is AnalysisContent.Native -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    val bg = AnkioTheme.design.colors.bg
+                    AnalysisReportContent(
+                        content.report,
+                        task?.let { DateUtils.formatTimeRange(LocalContext.current, it.startTime, it.endTime) }.orEmpty(),
+                        vm.privacy, vm.footer,
+                        Modifier.drawWithContent {
+                            // 记录整段内容（含屏幕外部分）用于分享长图
+                            layer.record { drawRect(bg); this@drawWithContent.drawContent() }
+                            drawLayer(layer)
+                        }.padding(top = 4.dp),
+                    )
+                }
+                is AnalysisContent.Legacy -> if (showWeb) {
+                    ThemedWebView("about:blank", onReady = { wv ->
+                        wv.loadDataWithBaseURL(null, content.html, "text/html", "UTF-8", null)
+                        vm.onWebReady { js -> wv.evaluateJavascript(js, null) }
+                    }, modifier = Modifier.fillMaxSize(), configure = configureWeb)
+                }
             }
-            ThemeFloatingActionButton(onClick = onShare, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag(AnalysisTags.SHARE)) {
+            val share: () -> Unit = if (content is AnalysisContent.Native) {
+                { scope.launch { onShareImage(layer.toImageBitmap()) } }
+            } else onShare
+            ThemeFloatingActionButton(onClick = share, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag(AnalysisTags.SHARE)) {
                 ThemeIcon(R.drawable.menu_icon_share, stringResource(R.string.analysis_share_title), tint = c.onPrimaryContainer)
             }
         }

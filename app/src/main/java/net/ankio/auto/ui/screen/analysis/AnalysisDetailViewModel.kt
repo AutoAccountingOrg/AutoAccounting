@@ -26,14 +26,14 @@ import kotlinx.coroutines.launch
 import net.ankio.auto.R
 import org.ezbook.server.db.model.AnalysisTaskModel
 
-const val ANALYSIS_JSON_URL = "file:///android_asset/summary/ai.html"
 
 /** 报告品牌信息：logo(base64 data url)、应用名、生成时间 */
 data class ReportBranding(val logo: String, val appName: String, val time: String)
 
 sealed interface AnalysisContent {
     data class Legacy(val html: String) : AnalysisContent
-    data class Json(val json: String) : AnalysisContent
+    /** JSON 结果：原生 Compose 报告 */
+    data class Native(val report: AnalysisReport) : AnalysisContent
 }
 
 fun isJsonResult(data: String) = !data.trimStart().startsWith("<") && data.contains('{')
@@ -108,9 +108,13 @@ fun wrapLegacyHtml(content: String, b: ReportBranding): String = """
 
 fun interface AnalysisTaskRepository { suspend fun task(id: Long): AnalysisTaskModel? }
 
+/** 账单汇总（bill/summary）：为原生报告提供图表数据 */
+fun interface AnalysisSummaryRepository { suspend fun summary(start: Long, end: Long, period: String): JsonObject? }
+
 class AnalysisDetailViewModel(
     private val taskId: Long,
     private val repo: AnalysisTaskRepository,
+    private val summaryRepo: AnalysisSummaryRepository = AnalysisSummaryRepository { _, _, _ -> null },
     private val branding: () -> ReportBranding,
 ) : ViewModel() {
     var task by mutableStateOf<AnalysisTaskModel?>(null); private set
@@ -134,16 +138,24 @@ class AnalysisDetailViewModel(
             content = when {
                 !isJsonResult(data) -> AnalysisContent.Legacy(wrapLegacyHtml(data, branding()))
                 data.trim() == "{}" -> { error = R.string.analysis_result_empty; null }
-                else -> buildReportJson(data, branding())?.let { AnalysisContent.Json(it) }
-                    ?: run { error = R.string.analysis_result_parse_error; null }
+                else -> nativeReport(t, data) ?: run { error = R.string.analysis_result_parse_error; null }
             }
         }
     }
 
-    /** WebView 页面加载完成：JSON 模式注入数据 */
+    private suspend fun nativeReport(t: AnalysisTaskModel, data: String): AnalysisContent? {
+        val json = org.ezbook.server.tools.extractJsonObject(data) ?: return null
+        val ai = runCatching { JsonParser.parseString(json).asJsonObject }.getOrNull() ?: return null
+        val summary = runCatching { summaryRepo.summary(t.startTime, t.endTime, t.title) }.getOrNull()
+        return AnalysisContent.Native(buildAnalysisReport(ai, summary, t.title, t.startTime, t.endTime))
+    }
+
+    /** 分享图页脚 */
+    val footer: String get() = branding().let { "由 ${it.appName} 生成 • ${it.time}" }
+
+    /** 旧版 HTML 结果的 WebView 加载完成 */
     fun onWebReady(js: (String) -> Unit) {
         runJs = js
-        (content as? AnalysisContent.Json)?.let { js("setJson(${it.json});") }
         if (privacy) js("togglePrivacyMode(true)")
     }
 
@@ -152,5 +164,5 @@ class AnalysisDetailViewModel(
         runJs?.invoke("togglePrivacyMode($privacy)")
     }
 
-    val isJson get() = content is AnalysisContent.Json
+    val isJson get() = content is AnalysisContent.Native
 }

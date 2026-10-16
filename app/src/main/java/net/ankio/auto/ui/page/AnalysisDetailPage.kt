@@ -23,7 +23,6 @@ import android.graphics.Color
 import android.os.Bundle
 import android.util.Base64
 import android.view.View
-import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +37,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.ankio.auto.R
 import net.ankio.auto.http.api.AnalysisTaskAPI
+import net.ankio.auto.http.api.BillAPI
+import androidx.compose.ui.graphics.asAndroidBitmap
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.ui.api.ComposePage
 import net.ankio.auto.ui.screen.analysis.AnalysisDetailScreen
@@ -56,7 +57,6 @@ class AnalysisDetailPage : ComposePage() {
     private val taskId get() = arguments?.getLong("task_id", -1) ?: -1
     private var webView: WebView? = null
     private var vm: AnalysisDetailViewModel? = null
-    private var exportLoading: LoadingUtils? = null
 
     init {
         // 导出长图需在创建任何 WebView 前开启
@@ -67,7 +67,9 @@ class AnalysisDetailPage : ComposePage() {
     override fun Content() {
         val model = viewModel<AnalysisDetailViewModel>(factory = viewModelFactory {
             initializer {
-                AnalysisDetailViewModel(taskId, { AnalysisTaskAPI.getTaskById(it) }) {
+                AnalysisDetailViewModel(taskId, { AnalysisTaskAPI.getTaskById(it) }, { st, en, p ->
+                    BillAPI.summary(st, en, p)?.let { com.google.gson.Gson().toJsonTree(it).asJsonObject }
+                }) {
                     ReportBranding(appLogoBase64(), getString(R.string.app_name),
                         SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date()))
                 }.also { it.load() }
@@ -76,45 +78,14 @@ class AnalysisDetailPage : ComposePage() {
         LaunchedEffect(model.error) {
             model.error?.let { ToastUtils.error(getString(it)); navigateUp() }
         }
-        AnalysisDetailScreen(model, onBack = ::navigateUp, onShare = ::share, configureWeb = { wv ->
-            webView = wv
-            wv.addJavascriptInterface(ExportBridge(), "AndroidExport")
-        })
+        AnalysisDetailScreen(model, onBack = ::navigateUp, onShare = ::share, configureWeb = { wv -> webView = wv },
+            onShareImage = ::shareImage)
     }
 
-    override fun onDestroy() { webView = null; exportLoading?.close(); exportLoading = null }
-
-    private inner class ExportBridge {
-        @JavascriptInterface fun onImageCaptured(dataUrl: String) {
-            post {
-                lifecycleScope.launch {
-                    runCatching {
-                        val bytes = Base64.decode(dataUrl.removePrefix("data:image/png;base64,"), Base64.DEFAULT)
-                        val file = newShareFile()
-                        withContext(Dispatchers.IO) { file.writeBytes(bytes) }
-                        shareFile(file)
-                    }.onFailure { failed(it.message) }
-                    exportLoading?.close(); exportLoading = null
-                }
-            }
-        }
-        @JavascriptInterface fun onCaptureFailed(msg: String) {
-            post { failed(msg); exportLoading?.close(); exportLoading = null }
-        }
-    }
-
-    private fun failed(msg: String?) {
-        Logger.e("导出失败: $msg")
-        ToastUtils.error(getString(R.string.analysis_generating_image) + ": $msg")
-    }
+    override fun onDestroy() { webView = null }
 
     private fun share() {
         val wv = webView ?: return
-        if (vm?.isJson == true) {
-            exportLoading = LoadingUtils(requireActivity()).also { it.show(getString(R.string.analysis_generating_image)) }
-            wv.evaluateJavascript("if(typeof captureForExport==='function')captureForExport();else if(window.AndroidExport)window.AndroidExport.onCaptureFailed('captureForExport 未定义');", null)
-            return
-        }
         val loading = LoadingUtils(requireActivity())
         lifecycleScope.launch {
             loading.show(getString(R.string.analysis_generating_image))
@@ -130,6 +101,18 @@ class AnalysisDetailPage : ComposePage() {
                 shareFile(file)
             }.onFailure { Logger.e("分享失败", it) }
             loading.close()
+        }
+    }
+
+    /** 原生报告：Compose 图层截取的整页长图 */
+    private fun shareImage(img: androidx.compose.ui.graphics.ImageBitmap) {
+        lifecycleScope.launch {
+            runCatching {
+                val bmp = img.asAndroidBitmap()
+                val file = newShareFile()
+                withContext(Dispatchers.IO) { file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+                shareFile(file)
+            }.onFailure { Logger.e("分享失败", it); ToastUtils.error(getString(R.string.analysis_generating_image) + ": ${it.message}") }
         }
     }
 
