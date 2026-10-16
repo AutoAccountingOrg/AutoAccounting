@@ -36,7 +36,6 @@ import org.ezbook.server.constant.DataType
 import org.ezbook.server.tools.MD5HashTable
 
 class NotificationService : NotificationListenerService() {
-    private val hashTable = MD5HashTable()
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         return super.onStartCommand(intent, flags, startId)
@@ -57,7 +56,7 @@ class NotificationService : NotificationListenerService() {
                     ?: ""  // 如果都没有，返回空字符串
             }.getOrElse { "" }
 
-            checkNotification(app!!, title, text)
+            checkNotification(app!!, title, text, sbn.key, notification.`when`)
         }.onFailure {
             Logger.e("NotificationService error: ${it.message}", it)
         }
@@ -88,6 +87,8 @@ class NotificationService : NotificationListenerService() {
         pkg: String,
         title: String,
         text: String,
+        sbnKey: String? = null,
+        whenMs: Long = 0L,
     ) {
         val apps = PrefManager.appWhiteList
 
@@ -96,12 +97,13 @@ class NotificationService : NotificationListenerService() {
             return
         }
 
-        val key = "$pkg$title$text"
-        if (hashTable.contains(key)) {
-            Logger.d("Notification skipped: pkg=$pkg, duplicate content")
+        // 短信应用的通知与短信广播共享同一身份（按正文），避免同一条短信被识别两次
+        val first = if (pkg == "com.android.mms") IntakeDedup.shared.firstSms(text)
+        else IntakeDedup.shared.firstNotice(pkg, sbnKey, whenMs, title, text)
+        if (!first) {
+            Logger.d("Notification skipped: pkg=$pkg, duplicate event")
             return
         }
-        hashTable.put(key)
 
         if (!apps.contains(pkg)) {
             Logger.d("Notification skipped: pkg=$pkg not in app whitelist")

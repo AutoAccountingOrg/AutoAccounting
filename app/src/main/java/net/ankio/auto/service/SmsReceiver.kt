@@ -73,6 +73,10 @@ class SmsReceiver : BroadcastReceiver() {
                 Logger.d("SMS skipped: body empty")
                 return
             }
+            if (!IntakeDedup.shared.firstSms(messageBody)) {
+                Logger.d("SMS skipped: duplicate delivery, sender=$sender")
+                return
+            }
             if (!AnalysisUtils.inWhitelist(messageBody)) {
                 Logger.d("SMS skipped: no keyword matched, sender=$sender")
                 return
