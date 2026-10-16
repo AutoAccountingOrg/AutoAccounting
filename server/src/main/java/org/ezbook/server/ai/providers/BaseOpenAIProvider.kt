@@ -193,8 +193,10 @@ abstract class BaseOpenAIProvider : BaseAIProvider() {
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    ServerLog.e("AI Provider: Stream 请求失败: ${response.code}")
-                    return@withContext
+                    val body = response.body?.string().orEmpty()
+                    ServerLog.e("AI Provider: Stream 请求失败: ${response.code}，body=${body.take(3000)}")
+                    // 抛出错误让调用方（SSE 路由）下发 error 事件，而不是静默返回空流
+                    error(parseErrorMessage(body).ifBlank { "HTTP ${response.code}" })
                 }
 
                 val source = response.body?.source()

@@ -102,7 +102,8 @@ class AiManager {
         image: String = "",
         onChunk: (String) -> Unit
     ) {
-        (provider ?: getCurrentProvider()).request(system, user, image, onChunk)
+        // 流式失败同样以异常上抛，避免前端只收到空的 [DONE]
+        (provider ?: getCurrentProvider()).request(system, user, image, onChunk).getOrThrow()
     }
 
     companion object {
