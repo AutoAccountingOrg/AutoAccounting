@@ -47,6 +47,9 @@ abstract class RouteTestBase {
     }
 
     protected fun get(uri: String) = call(HttpMethod.Get, uri)
+
+    /** 查询参数编码（中文等） */
+    protected fun enc(v: String): String = java.net.URLEncoder.encode(v, "UTF-8")
     protected fun post(uri: String, body: String = "{}") = call(HttpMethod.Post, uri, body)
 
     private fun TestApplicationEngine.req(method: HttpMethod, uri: String, body: String?): String =
