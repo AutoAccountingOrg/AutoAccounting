@@ -8,7 +8,7 @@ android {
         unitTests.isReturnDefaultValues = true
     }
     namespace = "net.ankio.tap"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 29

@@ -1,18 +1,17 @@
 
 plugins {
     alias(libs.plugins.androidApplication)
-    alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.composeCompiler)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.autoresconfig)
+    // alias(libs.plugins.autoresconfig) // AGP 9.x compat
 }
 
-autoResConfig {
-    generateClass.set(true)
-    generateRes.set(false)
-    generatedClassFullName.set("net.ankio.auto.util.LangList")
-    generatedArrayFirstItem.set("SYSTEM")
-}
+// autoResConfig { // AGP 9.x compat
+// 
+//     generateClass.set(true)
+//     generateRes.set(false)
+//     generatedClassFullName.set("net.ankio.auto.util.LangList")
+//     generatedArrayFirstItem.set("SYSTEM")
+// }
 
 val appVersionCode: Int by rootProject.extra
 val appVersionName: String by rootProject.extra
@@ -30,7 +29,7 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
     namespace = "net.ankio.auto"
-    compileSdk = 36
+    compileSdk = 37
 
 
     defaultConfig {
@@ -51,7 +50,6 @@ android {
 
     buildFeatures {
         buildConfig = true
-        aidl = true
         compose = true
     }
 
@@ -60,6 +58,11 @@ android {
             ndk {
                 abiFilters.clear()
                 abiFilters.addAll(listOf("arm64-v8a", "x86_64"))
+            }
+            packaging {
+                jniLibs {
+                    keepDebugSymbols += "**/*.so"
+                }
             }
         }
         getByName("release") {
@@ -78,13 +81,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
-        }
-    }
-
     packaging {
         // 普通资源（非 .so）放这里
         resources {
@@ -206,18 +202,4 @@ dependencies {
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     implementation(kotlin("reflect"))
-
-
-    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar", "*.aar"))))
-
-
-}
-
-
-// Compose UI（Robolectric）测试依赖 debug 变体的 ui-test-manifest，release 单测跳过它们
-tasks.withType<Test>().matching { it.name == "testReleaseUnitTest" }.configureEach {
-    filter {
-        excludeTestsMatching("*ScreenTest")
-        isFailOnNoMatchingTests = false
-    }
 }

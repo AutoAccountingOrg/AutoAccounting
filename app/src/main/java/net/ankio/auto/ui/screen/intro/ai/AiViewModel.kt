@@ -45,6 +45,9 @@ class AiViewModel : ViewModel() {
         private set
     var model by mutableStateOf(PrefManager.apiModel)
         private set
+    /** 本地 LLM 模型文件路径（provider 为「本地模型」时使用） */
+    var localModelPath by mutableStateOf(PrefManager.localModelPath)
+        private set
 
     var providerList by mutableStateOf<List<String>>(emptyList())
         private set
@@ -82,6 +85,10 @@ class AiViewModel : ViewModel() {
 
     fun updateModel(value: String) {
         model = value
+    }
+
+    fun updateLocalModelPath(value: String) {
+        localModelPath = value
     }
 
     private suspend fun loadProviderInfo(providerName: String) {
@@ -187,7 +194,7 @@ class AiViewModel : ViewModel() {
                 testResult = if (validate != null && !validate(response)) AiTestResult.VisionUnsupported(short)
                 else AiTestResult.Success(short)
                 // 注意：不能在 PrefManager.apply 内赋值，apiUri/token 会被解析为 PrefManager 自身字段
-                persist(AiSavedConfig(provider, token, apiUri, model))
+                persist(AiSavedConfig(provider, token, apiUri, model, localModelPath))
                 PrefManager.featureAiAvailable = true
             } else {
                 PrefManager.featureAiAvailable = false
@@ -203,17 +210,30 @@ class AiViewModel : ViewModel() {
 }
 
 private fun savedConfig() =
-    AiSavedConfig(PrefManager.apiProvider, PrefManager.apiKey, PrefManager.apiUri, PrefManager.apiModel)
+    AiSavedConfig(
+        PrefManager.apiProvider,
+        PrefManager.apiKey,
+        PrefManager.apiUri,
+        PrefManager.apiModel,
+        PrefManager.localModelPath
+    )
 
 private fun persist(c: AiSavedConfig) {
     PrefManager.apiProvider = c.provider
     PrefManager.apiKey = c.apiKey
     PrefManager.apiUri = c.apiUri
     PrefManager.apiModel = c.model
+    PrefManager.localModelPath = c.localModelPath
 }
 
 /** 已保存的 AI 配置 */
-internal data class AiSavedConfig(val provider: String, val apiKey: String, val apiUri: String, val model: String)
+internal data class AiSavedConfig(
+    val provider: String,
+    val apiKey: String,
+    val apiUri: String,
+    val model: String,
+    val localModelPath: String = "",
+)
 
 /**
  * 计算表单在选中 [providerName] 时应显示的值：
@@ -226,7 +246,7 @@ internal fun resolveFormValues(saved: AiSavedConfig, providerName: String, info:
     return if (saved.provider == providerName) {
         saved.copy(apiUri = saved.apiUri.ifBlank { defUri }, model = saved.model.ifBlank { defModel })
     } else {
-        AiSavedConfig(providerName, "", defUri, defModel)
+        AiSavedConfig(providerName, "", defUri, defModel, saved.localModelPath)
     }
 }
 

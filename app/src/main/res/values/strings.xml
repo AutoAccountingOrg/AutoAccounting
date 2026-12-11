@@ -609,6 +609,7 @@
     <string name="ai_model_hint">AI Model</string>
     <string name="ai_token_hint">API Token</string>
     <string name="ai_get_token">Get Token</string>
+    <string name="ai_local_model_path">Model File</string>
 
     <!-- Usage chip section -->
 

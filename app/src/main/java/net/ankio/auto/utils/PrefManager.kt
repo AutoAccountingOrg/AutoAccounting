@@ -178,6 +178,7 @@ object PrefManager {
         API_KEY(Setting.API_KEY, { apiKey }),
         API_URI(Setting.API_URI, { apiUri }),
         API_MODEL(Setting.API_MODEL, { apiModel }),
+        AI_LOCAL_MODEL_PATH(Setting.AI_LOCAL_MODEL_PATH, { localModelPath }),
         AI_BILL_RECOGNITION_PROMPT(Setting.AI_BILL_RECOGNITION_PROMPT, { aiBillRecognitionPrompt }),
         AI_ASSET_MAPPING_PROMPT(Setting.AI_ASSET_MAPPING_PROMPT, { aiAssetMappingPrompt }),
         AI_CATEGORY_RECOGNITION_PROMPT(
@@ -503,6 +504,11 @@ object PrefManager {
     var apiModel: String
         get() = getString(Setting.API_MODEL, DefaultData.API_MODEL)
         set(value) = putString(Setting.API_MODEL, value)
+
+    /** 本地 LLM 模型文件路径（与服务端 SettingUtils.aiLocalModelPath 对齐） */
+    var localModelPath: String
+        get() = getString(Setting.AI_LOCAL_MODEL_PATH, "")
+        set(value) = putString(Setting.AI_LOCAL_MODEL_PATH, value)
 
     // -------- 提示词管理 --------
     /** AI账单识别提示词 - 用户自定义的账单识别提示词 */

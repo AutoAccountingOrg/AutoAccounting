@@ -227,6 +227,12 @@ object SettingUtils {
     /** 设置：直连 API 模型 */
     suspend fun setApiModel(value: String) = setString(Setting.API_MODEL, value)
 
+    /** 本地 LLM 模型文件路径（.litertlm）；空表示未配置 */
+    suspend fun aiLocalModelPath(): String = getString(Setting.AI_LOCAL_MODEL_PATH, "")
+
+    /** 设置：本地 LLM 模型文件路径 */
+    suspend fun setAiLocalModelPath(value: String) = setString(Setting.AI_LOCAL_MODEL_PATH, value)
+
     /** 直连 API 提供商 */
     suspend fun apiProvider(): String = getString(Setting.API_PROVIDER, DefaultData.API_PROVIDER)
 

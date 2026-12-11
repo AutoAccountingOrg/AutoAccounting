@@ -33,6 +33,7 @@ object OcrTools {
 
     /**
      * 当前前台应用包名（供 OCR 规则引擎 app 参数）。
+     * suspend 是真实的：转发给无障碍服务的 suspend 接口 [SelectToSpeakService.getTopPackage]。
      */
     suspend fun getTopApp(): String? {
         if (SelectToSpeakService.instance == null) {

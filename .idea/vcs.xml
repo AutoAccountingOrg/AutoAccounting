@@ -2,5 +2,8 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/XposedLib" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/shell" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/theme" vcs="Git" />
   </component>
 </project>

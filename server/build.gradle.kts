@@ -1,14 +1,13 @@
 /* ---------- plugins ---------- */
 plugins {
     alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.ksp)
 }
 
 /* ---------- Android config ---------- */
 android {
     namespace = "org.ezbook.server"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 24
@@ -30,12 +29,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
-        }
-    }
-
     /* 单元测试中 android.* 桩方法返回默认值，避免日志等调用抛 "not mocked" */
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -57,6 +50,9 @@ ksp {
 
 /* ---------- dependencies ---------- */
 dependencies {
+
+    // AI provider 注册表（在线 + 本地 LLM）
+    implementation(project(":ai"))
 
     // Gson & OkHttp
     implementation(libs.gson)

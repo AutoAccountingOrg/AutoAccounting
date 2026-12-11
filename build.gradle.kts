@@ -25,23 +25,61 @@ val appVersionCode by extra(
 )
 val appApplicationId by extra("net.ankio.auto")
 
-// ===== 单元测试覆盖率（JaCoCo）=====
-// 各 Android 模块 debug 单测开启覆盖率；`./gradlew jacocoAggregateReport` 汇总 HTML/XML/CSV 到 build/reports/jacoco/aggregate
+// ===== 构建变体裁剪与单元测试加速 =====
+// 仅在显式请求覆盖率任务（如 `./gradlew jacocoAggregateReport`）或传入 `-Pcoverage` 时启用 JaCoCo，
+// 避免日常开发构建与普通单测为 Robolectric 数万个框架类执行字节码插桩。
+val enableCoverage = providers.gradleProperty("coverage").isPresent ||
+    gradle.startParameter.taskNames.any {
+        it.contains("jacoco", ignoreCase = true) || it.contains("Coverage", ignoreCase = true)
+    }
+
 val coverageModules = listOf(":app", ":hook", ":client", ":server", ":theme", ":ocr", ":shell", ":tap")
 subprojects {
-    if (path !in coverageModules) return@subprojects
-    val enable: (com.android.build.api.dsl.CommonExtension<*, *, *, *, *, *>) -> Unit = { ext ->
-        ext.buildTypes.getByName("debug").enableUnitTestCoverage = true
-        // Robolectric 用自有 ClassLoader 加载被测类，需 includeNoLocationClasses 才能记录覆盖
-        ext.testOptions.unitTests.all { t ->
-            t.extensions.configure(JacocoTaskExtension::class.java) {
-                isIncludeNoLocationClasses = true
-                excludes = listOf("jdk.internal.*")
+    tasks.withType<Test>().configureEach {
+        maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+        jvmArgs(
+            "-Xmx2g",
+            "-XX:+UseParallelGC",
+            "-XX:+TieredCompilation",
+            "-XX:TieredStopAtLevel=1",
+        )
+    }
+
+    val configureCoverage: (com.android.build.api.dsl.CommonExtension) -> Unit = { ext ->
+        if (enableCoverage && path in coverageModules) {
+            ext.buildTypes.getByName("debug").enableUnitTestCoverage = true
+            // Robolectric 用自有 ClassLoader 加载被测类，需 includeNoLocationClasses 才能记录覆盖
+            ext.testOptions.unitTests.all { t ->
+                t.extensions.configure(JacocoTaskExtension::class.java) {
+                    isIncludeNoLocationClasses = true
+                    excludes = listOf("jdk.internal.*")
+                }
             }
         }
     }
-    plugins.withId("com.android.application") { enable(extensions.getByType(com.android.build.api.dsl.ApplicationExtension::class.java)) }
-    plugins.withId("com.android.library") { enable(extensions.getByType(com.android.build.api.dsl.LibraryExtension::class.java)) }
+
+    plugins.withId("com.android.application") {
+        configureCoverage(extensions.getByType(com.android.build.api.dsl.ApplicationExtension::class.java))
+        extensions.configure(com.android.build.api.variant.ApplicationAndroidComponentsExtension::class.java) {
+            beforeVariants(selector().withBuildType("release")) { variantBuilder ->
+                variantBuilder.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
+            }
+        }
+    }
+    plugins.withId("com.android.library") {
+        configureCoverage(extensions.getByType(com.android.build.api.dsl.LibraryExtension::class.java))
+        val hasAndroidTest = layout.projectDirectory.dir("src/androidTest").asFile.exists()
+        extensions.configure(com.android.build.api.variant.LibraryAndroidComponentsExtension::class.java) {
+            beforeVariants { variantBuilder ->
+                if (variantBuilder.buildType == "release") {
+                    variantBuilder.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
+                }
+                if (!hasAndroidTest) {
+                    variantBuilder.deviceTests[com.android.build.api.variant.DeviceTestBuilder.ANDROID_TEST_TYPE]?.enable = false
+                }
+            }
+        }
+    }
 }
 
 apply(plugin = "jacoco")

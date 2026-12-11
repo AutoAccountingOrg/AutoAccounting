@@ -1,10 +1,10 @@
 [versions]
 # Android and Kotlin core
 #noinspection AndroidGradlePluginVersion -- AGP 9.2 requires a separate Gradle 9, built-in Kotlin, and new DSL migration.
-agp = "8.9.3" # Android Gradle Plugin
-kotlin = "2.3.0"
-composeBom = "2025.08.01"
-#noinspection GradleDependency -- 1.19.0 requires compileSdk 37 and AGP 9.1; preserve the verified API 36 toolchain.
+agp = "9.5.3" # Android Gradle Plugin
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
+#noinspection GradleDependency
 core-ktx = "1.17.0"
 ksp = "2.3.0"
 # AndroidX Components
@@ -15,6 +15,7 @@ browser = "1.10.0"
 constraintlayout = "2.2.1"
 # JitPack: https://jitpack.io/#equationl/paddleocr4android（子模块 ncnnandroidppocr）
 paddleocr4android = "v1.3.0"
+mediapipeGenai = "0.10.35"
 swiperefreshlayout = "1.2.0"
 recyclerviewSelection = "1.1.0"
 
@@ -98,6 +99,7 @@ androidx-activity = { group = "androidx.activity", name = "activity", version.re
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 paddleocr4android = { module = "com.github.equationl.paddleocr4android:ncnnandroidppocr", version.ref = "paddleocr4android" }
+mediapipe-tasks-genai = { module = "com.google.mediapipe:tasks-genai", version.ref = "mediapipeGenai" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
 
 # UI Components

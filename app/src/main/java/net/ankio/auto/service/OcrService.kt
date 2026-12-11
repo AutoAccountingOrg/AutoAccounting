@@ -58,8 +58,11 @@ class OcrService : ICoreService() {
     override fun onCreate(coreService: CoreService) {
         super.onCreate(coreService)
 
-        ocrProcessor = OcrProcessor().debug(PrefManager.debugMode).attach(coreService)
+        ocrProcessor = OcrProcessor().debug(PrefManager.debugMode)
             .log { string, type -> Logger.log(LogLevel.fromAndroidLevel(type), string) }
+        // 模型加载（~10MB assets + native 初始化）放后台，避免阻塞服务创建；
+        // 未就绪时 startProcess 会自行等待加载完成。
+        coreService.lifecycleScope.launch { ocrProcessor.attach(coreService) }
 
         serverStarted = true
         Logger.i("OCR service initialized")

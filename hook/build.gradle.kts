@@ -1,9 +1,7 @@
 plugins {
     alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
 }
-
-val appVersionCode: Int by rootProject.extra
+    val appVersionCode: Int by rootProject.extra
 val appVersionName: String by rootProject.extra
 val appApplicationId: String by rootProject.extra
 
@@ -13,7 +11,7 @@ val appApplicationId: String by rootProject.extra
  */
 android {
     namespace = "net.ankio.auto.hook"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         minSdk = 29
         consumerProguardFiles("consumer-rules.pro")
@@ -27,11 +25,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
-    }
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
-        }
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
