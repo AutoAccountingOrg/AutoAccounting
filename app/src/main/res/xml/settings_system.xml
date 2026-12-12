@@ -21,7 +21,7 @@
             android:title="@string/settings_system_theme_color" />
 
         <rikka.preference.SimpleMenuPreference
-            android:defaultValue="DEFAULT"
+            android:defaultValue="MATERIAL_DEFAULT"
             android:dependency="followSystemAccent"
             android:entries="@array/color_texts"
             android:entryValues="@array/color_values"

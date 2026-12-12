@@ -27,14 +27,14 @@
     <!-- 记录方式 -->
     <PreferenceCategory android:title="@string/setting_category_recording_mode">
         <rikka.material.preference.MaterialSwitchPreference
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:icon="@drawable/setting_icon_auto"
             android:key="autoRecordBill"
             android:summary="@string/setting_auto_record_bill_summary"
             android:title="@string/setting_auto_record_bill" />
 
         <rikka.material.preference.MaterialSwitchPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:icon="@drawable/setting_landscape_dnd"
             android:key="landscapeDnd"
             android:summary="@string/setting_landscape_dnd_summary"
@@ -44,7 +44,7 @@
     <!-- 账单识别 -->
     <PreferenceCategory android:title="@string/setting_category_bill_recognition">
         <rikka.material.preference.MaterialSwitchPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:icon="@drawable/setting_icon_repeat"
             android:key="autoGroup"
             android:summary="@string/setting_auto_group_summary"
@@ -85,7 +85,7 @@
     <!-- 账单管理 -->
     <PreferenceCategory android:title="@string/setting_category_bill_management">
         <rikka.material.preference.MaterialSwitchPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:icon="@drawable/setting2_icon_rule"
             android:key="showRuleName"
             android:summary="@string/setting_bill_show_rule_summary"

@@ -27,7 +27,7 @@
             android:title="@string/setting_load_success" />
 
         <rikka.material.preference.MaterialSwitchPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:icon="@drawable/ic_notifications"
             android:key="showDuplicatedPopup"
             android:summary="@string/setting_duplicated_summary"
@@ -37,7 +37,7 @@
     <!-- OCR识别 -->
     <PreferenceCategory android:title="@string/setting_category_ocr">
         <rikka.material.preference.MaterialSwitchPreference
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:icon="@drawable/ic_ocr"
             android:key="ocrAccessibilityKeepAlive"
             android:summary="@string/setting_ocr_accessibility_keep_alive_summary"
@@ -73,7 +73,7 @@
     <!-- 弹窗风格 -->
     <PreferenceCategory android:title="@string/setting_category_popup_style_settings">
         <rikka.material.preference.MaterialSwitchPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:icon="@drawable/setting2_icon_round_theme"
             android:key="roundStyle"
             android:summary="@string/setting_round_style_summary"
@@ -113,7 +113,7 @@
             android:title="@string/setting_float_badge_timeout" />
 
         <rikka.preference.SimpleMenuPreference
-            android:defaultValue="dismiss"
+            android:defaultValue="POP_EDIT_WINDOW"
             android:entries="@array/float_click_texts"
             android:entryValues="@array/float_click_values"
             android:icon="@drawable/setting_icon_timeout"
@@ -122,7 +122,7 @@
             android:title="@string/setting_float_timeout_action" />
 
         <rikka.preference.SimpleMenuPreference
-            android:defaultValue="edit"
+            android:defaultValue="POP_EDIT_WINDOW"
             android:entries="@array/float_click_texts"
             android:entryValues="@array/float_click_values"
             android:icon="@drawable/setting_icon_click"
@@ -131,7 +131,7 @@
             android:title="@string/setting_float_click" />
 
         <rikka.preference.SimpleMenuPreference
-            android:defaultValue="dismiss"
+            android:defaultValue="NO_ACCOUNT"
             android:entries="@array/float_click_texts"
             android:entryValues="@array/float_click_values"
             android:icon="@drawable/setting_icon_long_click"
@@ -143,7 +143,7 @@
     <!-- 记账面板 -->
     <PreferenceCategory android:title="@string/setting_category_recording_panel">
         <rikka.material.preference.MaterialSwitchPreference
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:icon="@drawable/icon_delete"
             android:key="confirmDeleteBill"
             android:summary="@string/setting_confirm_delete_bill_summary"

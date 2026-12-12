@@ -26,6 +26,7 @@ import net.ankio.auto.ui.api.BasePreferenceFragment
 import net.ankio.auto.ui.api.BaseSheetDialog
 import net.ankio.auto.ui.dialog.EditorDialogBuilder
 import net.ankio.auto.utils.PrefManager
+import org.ezbook.server.constant.DefaultData
 import rikka.material.preference.MaterialSwitchPreference
 
 /**
@@ -236,9 +237,11 @@ class InteractionPreferenceFragment : BasePreferenceFragment() {
 
         override fun putString(key: String?, value: String?) {
             when (key) {
-                "floatTimeoutAction" -> PrefManager.floatTimeoutAction = value ?: "dismiss"
-                "floatClick" -> PrefManager.floatClick = value ?: "edit"
-                "floatLongClick" -> PrefManager.floatLongClick = value ?: "dismiss"
+                // 回退值必须是合法的 FloatEvent 名称，否则 BillWindowManager 的
+                // FloatEvent.valueOf 会抛异常并静默退回 POP_EDIT_WINDOW
+                "floatTimeoutAction" -> PrefManager.floatTimeoutAction = value ?: DefaultData.FLOAT_TIMEOUT_ACTION
+                "floatClick" -> PrefManager.floatClick = value ?: DefaultData.FLOAT_CLICK
+                "floatLongClick" -> PrefManager.floatLongClick = value ?: DefaultData.FLOAT_LONG_CLICK
                 "floatGravityPosition" -> PrefManager.floatGravityPosition = value ?: "right"
                 "toastPosition" -> PrefManager.toastPosition = value ?: "bottom"
             }
