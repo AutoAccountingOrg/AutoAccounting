@@ -20,12 +20,14 @@ import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceDataStore
 import net.ankio.auto.R
+import net.ankio.auto.http.api.RuleManageAPI
 import net.ankio.auto.ui.api.BasePreferenceFragment
 import net.ankio.auto.ui.api.BaseSheetDialog
 import net.ankio.auto.ui.dialog.AppDialog
 import net.ankio.auto.ui.dialog.BookSelectorDialog
 import net.ankio.auto.ui.dialog.CurrencySelectorDialog
 import net.ankio.auto.ui.dialog.EditorDialogBuilder
+import net.ankio.auto.utils.CoroutineUtils.launchOnMain
 import net.ankio.auto.utils.PrefManager
 import org.ezbook.server.constant.Currency
 import rikka.material.preference.MaterialSwitchPreference
@@ -425,7 +427,11 @@ class RecordingPreferenceFragment : BasePreferenceFragment() {
                     }
                 }
                 // 记录方式
-                "autoRecordBill" -> PrefManager.autoRecordBill = value
+                "autoRecordBill" -> {
+                    PrefManager.autoRecordBill = value
+                    // 全局开关只是批量打标：开启 ⇒ 全部规则标记自动记账；关闭 ⇒ 全部取消
+                    launchOnMain { RuleManageAPI.updateAllAutoRecord(value) }
+                }
                 "landscapeDnd" -> PrefManager.landscapeDnd = value
                 // 账单识别
                 "autoGroup" -> PrefManager.autoGroup = value

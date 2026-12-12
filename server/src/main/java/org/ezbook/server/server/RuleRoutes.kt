@@ -154,5 +154,18 @@ fun Route.ruleRoutes() {
             }
             call.respond(ResultModel.ok(id))
         }
+
+        /**
+         * POST /rule/updateAllAutoRecord - 批量更新所有规则的自动记账标记
+         *
+         * @param body 包含 autoRecord 布尔值的JSON对象
+         */
+        post("/updateAllAutoRecord") {
+            val requestBody = call.receiveText()
+            val json =
+                com.google.gson.Gson().fromJson(requestBody, com.google.gson.JsonObject::class.java)
+            Db.get().ruleDao().updateAllAutoRecord(json?.get("autoRecord")?.asBoolean ?: false)
+            call.respond(ResultModel.ok("OK"))
+        }
     }
 } 

@@ -132,6 +132,23 @@ object RuleManageAPI {
     }
 
     /**
+     * 批量更新所有规则的自动记账标记（全局开关切换时调用）
+     *
+     * @param autoRecord 是否自动记账
+     */
+    suspend fun updateAllAutoRecord(autoRecord: Boolean) = withContext(Dispatchers.IO) {
+
+        runCatchingExceptCancel {
+            LocalNetwork.post<String>(
+                "rule/updateAllAutoRecord",
+                Gson().toJson(mapOf("autoRecord" to autoRecord))
+            ).getOrThrow()
+        }.getOrElse {
+            Logger.e("updateAllAutoRecord error: ${it.message}", it)
+        }
+    }
+
+    /**
      * 获取app列表
      */
     suspend fun apps(): JsonObject = withContext(Dispatchers.IO) {

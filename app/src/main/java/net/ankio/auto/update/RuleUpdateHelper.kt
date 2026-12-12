@@ -205,9 +205,10 @@ object RuleUpdateHelper {
 
             RuleManageAPI.system(ruleModel.name)?.let { sysRule ->
                 ruleModel.id = sysRule.id
-                ruleModel.autoRecord = sysRule.autoRecord
                 ruleModel.enabled = sysRule.enabled
             }
+            // 规则更新遵循全局开关策略：自动标记由 autoRecordBill 决定
+            ruleModel.autoRecord = PrefManager.autoRecordBill
 
             loading?.setText(
                 context.getString(

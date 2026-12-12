@@ -72,6 +72,10 @@ interface RuleDao {
     @Update
     suspend fun update(rule: RuleModel)
 
+    //批量更新所有规则的自动记账标记（全局开关切换时使用）
+    @Query("UPDATE RuleModel SET autoRecord = :autoRecord")
+    suspend fun updateAllAutoRecord(autoRecord: Boolean)
+
     @Query("DELETE FROM RuleModel WHERE id = :id")
     suspend fun delete(id: Int)
 

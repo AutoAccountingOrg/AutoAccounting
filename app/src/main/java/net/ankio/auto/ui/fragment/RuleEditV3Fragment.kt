@@ -39,6 +39,7 @@ import net.ankio.auto.ui.dialog.BottomSheetDialogBuilder
 import net.ankio.auto.ui.theme.DynamicColors
 import net.ankio.auto.ui.utils.LoadingUtils
 import net.ankio.auto.ui.utils.ToastUtils
+import net.ankio.auto.utils.PrefManager
 import org.ezbook.server.db.model.AppDataModel
 import org.ezbook.server.db.model.RuleModel
 import org.ezbook.server.tools.DataConvert
@@ -104,6 +105,8 @@ class RuleEditV3Fragment : BaseWebViewFragment<FragmentRuleV3EditBinding>() {
                 this.type = appData.type.name
                 this.creator = "user"
                 this.systemRuleName = "rule_${System.currentTimeMillis()}"
+                // 新建规则默认跟随全局开关
+                this.autoRecord = PrefManager.autoRecordBill
             }
 
             val testData = DataConvert.convert(appData.data)
