@@ -145,6 +145,9 @@ object TransferRecognizer {
         // 合并商户和商品信息
         BillMerger.mergeShopInfo(currentBill, transferBill)
 
+        // 合并手续费/优惠（与去重合并保持一致，避免转账合并丢掉 fee）
+        BillMerger.mergeFeeInfo(currentBill, transferBill)
+
         // 设置去重关系并清空分类
         currentBill.groupId = transferBill.id
         currentBill.cateName = ""

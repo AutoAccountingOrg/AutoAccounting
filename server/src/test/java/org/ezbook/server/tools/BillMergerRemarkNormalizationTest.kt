@@ -71,5 +71,26 @@ class BillMergerRemarkNormalizationTest {
         BillMerger.mergeChannelInfo(BillInfoModel(channel = ""), parent)
         assertEquals("支付宝", parent.channel)
     }
+
+    @Test
+    fun mergeFeeInfo_fillsTargetFromSourceWhenTargetIsZero() {
+        val parent = BillInfoModel(fee = 0.0)
+        BillMerger.mergeFeeInfo(BillInfoModel(fee = 1.55), parent)
+        assertEquals(1.55, parent.fee, 0.0)
+    }
+
+    @Test
+    fun mergeFeeInfo_keepsTargetWhenBothNonZero() {
+        val parent = BillInfoModel(fee = 2.0)
+        BillMerger.mergeFeeInfo(BillInfoModel(fee = 3.5), parent)
+        assertEquals(2.0, parent.fee, 0.0)
+    }
+
+    @Test
+    fun mergeFeeInfo_keepsTargetWhenSourceIsZero() {
+        val parent = BillInfoModel(fee = 2.0)
+        BillMerger.mergeFeeInfo(BillInfoModel(fee = 0.0), parent)
+        assertEquals(2.0, parent.fee, 0.0)
+    }
 }
 

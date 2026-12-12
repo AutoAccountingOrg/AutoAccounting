@@ -45,6 +45,7 @@ object BillMerger {
         mergeAccountInfo(sourceBill, targetBill)
         mergeShopInfo(sourceBill, targetBill)
         mergeChannelInfo(sourceBill, targetBill)
+        mergeFeeInfo(sourceBill, targetBill)
     }
 
     /**
@@ -88,15 +89,14 @@ object BillMerger {
     }
 
     /**
-     * 获取已知资产列表（缓存）
+     * 获取已知资产列表。
+     *
+     * 不做缓存：[BillMerger] 是进程级单例，缓存一旦建立便永不失效，
+     * 用户新增或改名资产后 [selectBetterAccount] 仍按旧列表判断"是否在资产中"，
+     * 会一直选错账户直到重启进程。合并只在去重命中时发生，一次 DAO 读取的代价可以接受。
      */
-    private var cachedAssets: List<AssetsModel>? = null
-
     private suspend fun getKnownAssets(): List<AssetsModel> {
-        if (cachedAssets == null) {
-            cachedAssets = Db.get().assetsDao().load()
-        }
-        return cachedAssets ?: emptyList()
+        return Db.get().assetsDao().load()
     }
 
     /**
@@ -147,6 +147,32 @@ object BillMerger {
     fun mergeChannelInfo(source: BillInfoModel, target: BillInfoModel) {
         target.channel = mergeStringField(target.channel, source.channel)
         target.ruleName = mergeStringField(target.ruleName, source.ruleName)
+    }
+
+    /**
+     * 合并手续费/优惠金额（#1392）。
+     *
+     * 同一笔交易的多条通知里通常只有一条带出 fee（如微信通知含优惠、银行动账不含），
+     * 此前合并只处理账户/商户/渠道，fee 被静默丢弃，合并后的账单金额与原始通知对不上。
+     *
+     * 规则：
+     * 1. 目标为 0 时直接补齐来源的值；
+     * 2. 两边都非 0 且不一致时保留目标的（先入库者更贴近用户已确认的语义），仅记日志供取证。
+     *
+     * 注意 fee 的符号决定语义（支出优惠 total = money + fee；还款手续费 total = money - fee），
+     * 因此不能像字符串那样拼接，只能二选一。
+     */
+    fun mergeFeeInfo(source: BillInfoModel, target: BillInfoModel) {
+        if (target.fee != 0.0) {
+            if (source.fee != 0.0 && source.fee != target.fee) {
+                ServerLog.d("手续费合并：两边均非0且不一致，保留目标 fee=${target.fee}，忽略来源 fee=${source.fee}")
+            }
+            return
+        }
+        if (source.fee != 0.0) {
+            target.fee = source.fee
+            ServerLog.d("手续费合并：目标为0，采用来源 fee=${source.fee}")
+        }
     }
 
     /**
