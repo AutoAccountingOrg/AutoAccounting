@@ -306,8 +306,7 @@
         <item quantity="other">已选择 %d 个账单</item>
     </plurals>
     <string name="version_stable">稳定版</string>
-    <string name="version_beta">测试版</string>
-    <string name="version_canary">金丝雀版</string>
+    <string name="version_preview">预览版</string>
     <string name="expend_repayment">债务还款</string>
     <string name="income_repayment">债务收回</string>
     <string name="expend_lending">债务 - 借出</string>

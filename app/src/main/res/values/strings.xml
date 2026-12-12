@@ -321,8 +321,7 @@
         <item quantity="other">Selected %d bills</item>
     </plurals>
     <string name="version_stable">Stable</string>
-    <string name="version_beta">Beta</string>
-    <string name="version_canary">Canary</string>
+    <string name="version_preview">Preview</string>
     <string name="expend_repayment">Debt repayment</string>
     <string name="income_repayment">Debt collection</string>
     <string name="expend_lending">Debt - Lend out</string>

@@ -80,7 +80,9 @@ object VersionCacheHelper {
      */
     fun clearAllVersionCache() {
         // 清除应用版本缓存（所有渠道）
-        listOf("stable", "beta", "alpha").forEach { channel ->
+        // 渠道名必须与 update_channel_values（stable/preview）一致，
+        // 同时清掉历史渠道（beta/canary）的残留缓存，切渠道后不会读到旧版本信息
+        listOf("stable", "preview", "beta", "canary").forEach { channel ->
             CacheManager.remove("app_version_$channel")
         }
         // 清除规则版本缓存

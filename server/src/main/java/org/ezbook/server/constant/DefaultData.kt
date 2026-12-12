@@ -85,7 +85,7 @@ object DefaultData {
     val OCR_BACK_TAP_TRIGGER: Boolean = true                     // 双击背部触发 OCR 默认开启
     val OCR_ACCESSIBILITY_AUTO_TRIGGER: Boolean = true               // 无障碍模式下页面切换自动触发默认开启
     val OCR_SHOW_ANIMATION: Boolean = true                          // OCR识别时显示动画默认开启
-    val OCR_ACCESSIBILITY_KEEP_ALIVE: Boolean = false             // 常驻后台识别默认开启
+    val OCR_ACCESSIBILITY_KEEP_ALIVE: Boolean = false             // 常驻后台识别默认关闭
 
     // -------- 弹窗风格 --------
     val USE_ROUND_STYLE = true                                      // 圆角风格默认开启
@@ -624,7 +624,7 @@ Category Data: 餐饮,交通
     // -------- 更新设置 --------
     val CHECK_APP_UPDATE = true                                     // 应用更新默认开启
     val CHECK_RULE_UPDATE = true                                    // 规则更新默认开启
-    val UPDATE_CHANNEL: String = "Stable"                          // 更新渠道默认稳定版
+    val UPDATE_CHANNEL: String = "stable"                          // 更新渠道默认稳定版（小写，与 update_channel_values 一致）
 
     // -------- 高级功能 --------
     val DEBUG_MODE = false                                          // 调试模式默认关闭

@@ -154,14 +154,12 @@
     <!-- Update channel options -->
     <string-array name="update_channel_texts" translatable="false">
         <item>@string/version_stable</item>
-        <item>@string/version_beta</item>
-        <item>@string/version_canary</item>
+        <item>@string/version_preview</item>
     </string-array>
 
     <string-array name="update_channel_values" translatable="false">
         <item>stable</item>
-        <item>beta</item>
-        <item>canary</item>
+        <item>preview</item>
     </string-array>
 
 

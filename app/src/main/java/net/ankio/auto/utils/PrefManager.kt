@@ -650,9 +650,17 @@ object PrefManager {
         get() = getBoolean(Setting.CHECK_RULE_UPDATE, DefaultData.CHECK_RULE_UPDATE)
         set(value) = putBoolean(Setting.CHECK_RULE_UPDATE, value)
 
-    /** 更新渠道 - 应用更新来源（如 "stable", "beta"） */
+    /**
+     * 更新渠道 - 应用更新来源。
+     *
+     * 读取时自动迁移历史值：beta → stable、canary → preview（幂等，无需单独迁移）。
+     */
     var appChannel: String
-        get() = getString(Setting.UPDATE_CHANNEL, DefaultData.UPDATE_CHANNEL)
+        get() = when (val channel = getString(Setting.UPDATE_CHANNEL, DefaultData.UPDATE_CHANNEL)) {
+            "beta" -> CHANNEL_STABLE
+            "canary" -> CHANNEL_PREVIEW
+            else -> channel
+        }
         set(value) = putString(Setting.UPDATE_CHANNEL, value)
 
     // -------- 高级功能 --------
@@ -912,4 +920,11 @@ object PrefManager {
     var helpDocumentationOpened: Boolean
         get() = getBoolean("help_documentation_opened", false)
         set(value) = putBoolean("help_documentation_opened", value)
+
+    // -------- 更新渠道常量 --------
+    /** 更新渠道：稳定版（正常发布的版本，对应 GitHub 非预发布 Release） */
+    const val CHANNEL_STABLE = "stable"
+
+    /** 更新渠道：预览版（canary 版本，对应 GitHub 最新 Canary 预发布） */
+    const val CHANNEL_PREVIEW = "preview"
 }
