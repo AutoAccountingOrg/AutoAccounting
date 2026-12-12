@@ -38,7 +38,8 @@ object AnalysisUtils {
                 XposedLogger.d("AnalysisUtils: duplicate skip, pkg=$manifestAppPackage, type=$type")
                 return@withIO
             }
-            mD5HashTable.put(data)
+            // put/contains 内部都会再做一次 MD5，必须传入同一个键，否则去重永远命中不了
+            mD5HashTable.put(hash)
 
             val whitelist = DataUtils.configString(Setting.DATA_FILTER, DefaultData.DATA_FILTER)
                 .split(",").filter { it.isNotEmpty() }
