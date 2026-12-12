@@ -16,4 +16,10 @@
 package net.ankio.auto.update
 
 
-data class UpdateModel(val log: String, val date: String, val version: String)
+data class UpdateModel(
+    val log: String,
+    val date: String,
+    val version: String,
+    /** APK 下载地址（已经镜像加速），规则更新等无下载链接场景为空串 */
+    val downloadUrl: String = ""
+)

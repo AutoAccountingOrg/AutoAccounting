@@ -60,7 +60,9 @@ object VersionUtils {
         return UpdateModel(
             jsonObject.get("log").asString,
             jsonObject.get("date").asString,
-            jsonObject.get("version").asString
+            jsonObject.get("version").asString,
+            // downloadUrl 仅应用更新接口返回（规则接口没有），缺失时安全降级为空串
+            jsonObject.get("downloadUrl")?.asString ?: ""
         )
     }
 }

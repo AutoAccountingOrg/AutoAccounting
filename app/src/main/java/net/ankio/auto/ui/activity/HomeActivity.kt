@@ -54,7 +54,7 @@ class HomeActivity : BaseActivity() {
                 .setUpdateModel(model)
                 .setRuleTitle(getString(R.string.app))
                 .setOnClickUpdate {
-                    CustomTabsHelper.launchUrl(AppUpdateHelper.buildApkUrl(model.version).toUri())
+                    CustomTabsHelper.launchUrl(AppUpdateHelper.apkUrl(model).toUri())
                 }
                 .show()
         }

@@ -195,6 +195,7 @@ dependencies {
 
     // Html转换
     implementation(libs.html.ktx)
+    implementation(libs.markdownj.core)
 
     // gson
     implementation(libs.gson)
