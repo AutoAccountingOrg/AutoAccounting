@@ -1,11 +1,12 @@
 /*
- * theme demo app（AnkioTomas/theme 子模块的 app 模块）在宿主工程中的构建脚本。
+ * theme demo app（android-kotlin-ui/theme 子模块的 app 模块）在宿主工程中的构建脚本。
  * 与 theme.gradle.kts 同理：子模块自身使用 AGP 9，宿主仍是 AGP 8，
  * 这里用宿主的 libs 重新声明构建配置，源码直接取自子模块 theme/app。
  * 目的是让 demo app 出现在宿主右上角的 Run 配置里，可直接运行/调试。
  */
 plugins {
     alias(libs.plugins.androidApplication)
+    alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.composeCompiler)
 }
 
