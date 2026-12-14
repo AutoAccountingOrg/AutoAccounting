@@ -112,6 +112,7 @@ object DefaultData {
     val API_KEY: String = ""                                       // API密钥默认值
     val API_URI: String = ""                                       // API地址默认值
     val API_MODEL: String = ""                                     // API模型默认值
+    val AI_THINKING_OFF: Boolean = true                            // 默认关闭思考模式（记账解析无需长思考，更快更省）
 
     // -------- 提示词管理 --------
     /** AI账单识别提示词 - 从原始数据中提取账单信息 */

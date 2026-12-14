@@ -3,8 +3,8 @@ package org.ezbook.server.ai
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
-import org.ezbook.server.ai.providers.BigModelProvider
-import org.ezbook.server.ai.providers.GeminiProvider
+
+
 import org.ezbook.server.constant.Setting
 import org.ezbook.server.db.model.SettingModel
 import org.ezbook.server.server.RouteTestBase
@@ -88,7 +88,7 @@ class AiProvidersTest : RouteTestBase() {
     }
 
     @Test fun gemini() = runBlocking {
-        val p = GeminiProvider()
+        val p = ai.getProvider("Gemini")
         mock.enqueue(MockResponse().setBody("""{"candidates":[{"content":{"parts":[{"text":"答案"}]}}]}"""))
         assertEquals("答案", ai.request("s", "u", p, image = "data:image/jpeg;base64,QUJD").getOrThrow())
         val req = mock.takeRequest()
@@ -114,7 +114,7 @@ class AiProvidersTest : RouteTestBase() {
     }
 
     @Test fun bigModel() = runBlocking {
-        val p = BigModelProvider()
+        val p = ai.getProvider("智谱清言")
         assertFalse(p.getAvailableModels().isEmpty())
         mock.enqueue(openAiOk("智谱"))
         assertEquals("智谱", ai.request("s", "u", p, image = "AAAA").getOrThrow())
@@ -126,5 +126,34 @@ class AiProvidersTest : RouteTestBase() {
         mock.enqueue(MockResponse().setResponseCode(429).setBody("""{"error":{"code":"1302","message":"限流"}}"""))
         val e = ai.request("s", "u", p).exceptionOrNull()
         assertTrue(e?.message.orEmpty(), e?.message.orEmpty().contains("限流"))
+    }
+
+    @Test fun thinkOffParamsPerProvider() = runBlocking {
+        // DeepSeek：thinking.type=disabled 合入请求体
+        val ds = ai.getProvider("DeepSeek")
+        mock.enqueue(openAiOk("ok"))
+        assertEquals("ok", ai.request("s", "u", ds).getOrThrow())
+        assertTrue(
+            mock.takeRequest().body.readUtf8().contains("\"type\":\"disabled\"")
+        )
+        // 开关关闭 → 不发送关思考参数
+        set(Setting.AI_THINKING_OFF, "false")
+        mock.enqueue(openAiOk("ok"))
+        assertEquals("ok", ai.request("s", "u", ds).getOrThrow())
+        assertFalse(mock.takeRequest().body.readUtf8().contains("thinking"))
+        set(Setting.AI_THINKING_OFF, "true")
+    }
+
+    @Test fun thinkOffRejectedByEndpointRetriesWithout() = runBlocking {
+        // Kimi：首次带参返回 400 → 去参重试成功；之后本进程内不再发送
+        val kimi = ai.getProvider("Kimi")
+        mock.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"message":"bad param"}}"""))
+        mock.enqueue(openAiOk("重试成功"))
+        assertEquals("重试成功", ai.request("s", "u", kimi).getOrThrow())
+        assertTrue(mock.takeRequest().body.readUtf8().contains("thinking"))
+
+        mock.enqueue(openAiOk("再次"))
+        assertEquals("再次", ai.request("s", "u", kimi).getOrThrow())
+        assertFalse(mock.takeRequest().body.readUtf8().contains("thinking"))
     }
 }

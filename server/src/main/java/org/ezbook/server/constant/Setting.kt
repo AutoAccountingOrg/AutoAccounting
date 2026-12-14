@@ -118,7 +118,7 @@ object Setting {
     const val API_KEY = "api_key"                                  // API密钥
     const val API_URI: String = "api_uri"                          // API地址
     const val API_MODEL: String = "api_model"                      // API模型
-    const val AI_LOCAL_MODEL_PATH: String = "ai_local_model_path"  // 本地LLM模型文件路径（.litertlm）
+    const val AI_THINKING_OFF: String = "ai_thinking_off"          // 关闭思考模式（按provider写法发送关思考参数）
 
     // -------- 提示词管理 --------
     const val AI_BILL_RECOGNITION_PROMPT: String = "ai_bill_recognition_prompt" // 自定义AI账单识别Prompt

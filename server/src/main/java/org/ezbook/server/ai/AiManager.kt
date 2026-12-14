@@ -15,21 +15,16 @@
 
 package org.ezbook.server.ai
 
-import android.content.Context
 import net.ankio.ai.AiConfigSource
 import net.ankio.ai.AiEnv
-import net.ankio.ai.LOCAL_PROVIDER_NAME
 import net.ankio.ai.providers.BaseAIProvider
 import org.ezbook.server.Server
 import org.ezbook.server.tools.SettingUtils
 
-/** 本地模型 provider 展示名（转发 :ai 模块常量，供宿主 UI 复用）。 */
-const val LOCAL_PROVIDER_NAME = net.ankio.ai.LOCAL_PROVIDER_NAME
-
 /**
  * AI 管理器（server 门面）。
  *
- * Provider 注册表与在线/本地请求逻辑已拆至 [:ai](https://github.com/AnkioTomas/ai)
+ * Provider 注册表与在线/本地请求逻辑已拆至 [:ai](https://github.com/android-kotlin-ui/ai)
  * 子模块（[net.ankio.ai.AiManager]）；这里保留同名单例与旧 API，
  * 把 [SettingUtils] 的设置存储适配为 [AiConfigSource] 注入。
  */
@@ -92,6 +87,5 @@ private object SettingAiConfigSource : AiConfigSource {
     override suspend fun apiKey(): String = SettingUtils.apiKey("")
     override suspend fun apiUri(fallback: String): String = SettingUtils.apiUri(fallback)
     override suspend fun apiModel(fallback: String): String = SettingUtils.apiModel(fallback)
-    override suspend fun localModelPath(): String = SettingUtils.aiLocalModelPath()
-    override val context: Context get() = Server.application
+    override suspend fun thinkingOff(): Boolean = SettingUtils.aiThinkingOff()
 }
