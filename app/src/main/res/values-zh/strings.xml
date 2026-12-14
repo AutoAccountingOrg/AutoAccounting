@@ -573,6 +573,8 @@
     <string name="ai_token_hint">API 令牌</string>
     <string name="ai_get_token">获取令牌</string>
     <string name="ai_local_model_path">模型文件</string>
+    <string name="ai_thinking_off">关闭思考模式</string>
+    <string name="ai_download">下载</string>
 
     <string name="action_run">运行</string>
     <string name="ai_assist">AI 辅助</string>

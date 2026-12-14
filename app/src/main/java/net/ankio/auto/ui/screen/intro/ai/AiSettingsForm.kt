@@ -17,6 +17,7 @@ package net.ankio.auto.ui.screen.intro.ai
 
 import androidx.compose.animation.AnimatedVisibility
 import net.ankio.theme.compat.ThemeSecondaryButton
+import net.ankio.theme.compat.ThemeSwitch
 import net.ankio.auto.ui.screen.common.RowDivider
 import net.ankio.auto.ui.screen.common.DesignCard
 import androidx.compose.ui.platform.testTag
@@ -62,7 +63,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import net.ankio.auto.BuildConfig
 import net.ankio.auto.R
-import org.ezbook.server.ai.LOCAL_PROVIDER_NAME
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.compat.ThemeIcon
 import net.ankio.theme.compat.ThemeIconButton
@@ -97,8 +97,8 @@ fun AiSettingsForm(
         onTokenChange = { vm.updateToken(it) },
         onApiUriChange = { vm.updateApiUri(it) },
         onModelChange = { vm.updateModel(it) },
-        localModelPath = vm.localModelPath,
-        onLocalModelPathChange = { vm.updateLocalModelPath(it) },
+        thinkingOff = vm.thinkingOff,
+        onThinkingOffChange = { vm.updateThinkingOff(it) },
         onProviderDropdownOpen = { vm.refreshProvidersIfNeeded() },
         onFetchModels = { vm.fetchModels() },
         onTestTextAi = { vm.testTextAi() },
@@ -124,8 +124,8 @@ internal fun AiSettingsFormContent(
     onTokenChange: (String) -> Unit,
     onApiUriChange: (String) -> Unit,
     onModelChange: (String) -> Unit,
-    localModelPath: String = "",
-    onLocalModelPathChange: (String) -> Unit = {},
+    thinkingOff: Boolean = true,
+    onThinkingOffChange: (Boolean) -> Unit = {},
     onProviderDropdownOpen: () -> Unit,
     onFetchModels: () -> Unit,
     onTestTextAi: () -> Unit,
@@ -142,14 +142,15 @@ internal fun AiSettingsFormContent(
                         emptyText = stringResource(R.string.ai_provider_empty))
                 }
                 RowDivider(0.dp)
-                // 本地模型：展示模型文件路径输入（默认 filesDir/llm/model.litertlm）
-                if (provider == LOCAL_PROVIDER_NAME) {
-                    FormRow(stringResource(R.string.ai_local_model_path), AiFormTags.LOCAL_MODEL) {
-                        InlineField(localModelPath, onLocalModelPathChange, "llm/model.litertlm",
-                            modifier = Modifier.weight(1f))
-                    }
-                    RowDivider(0.dp)
+                // 关闭思考模式：各家 provider 按自己认的写法发送关思考参数（参考 moon）
+                FormRow(stringResource(R.string.ai_thinking_off), AiFormTags.THINKING_OFF) {
+                    ThemeSwitch(
+                        checked = thinkingOff,
+                        onCheckedChange = onThinkingOffChange,
+                        modifier = Modifier.testTag(AiFormTags.THINKING_OFF),
+                    )
                 }
+                RowDivider(0.dp)
                 FormRow(stringResource(R.string.setting_bill_one_api_uri), AiFormTags.URI) {
                     InlineField(apiUri, onApiUriChange, "https://", keyboard = KeyboardType.Uri)
                 }
@@ -208,7 +209,7 @@ internal fun AiSettingsFormContent(
 
 object AiFormTags {
     const val PROVIDER = "ai_form_provider"
-    const val LOCAL_MODEL = "ai_form_local_model"
+    const val THINKING_OFF = "ai_form_thinking_off"
     const val URI = "ai_form_uri"
     const val TOKEN = "ai_form_token"
     const val MODEL = "ai_form_model"

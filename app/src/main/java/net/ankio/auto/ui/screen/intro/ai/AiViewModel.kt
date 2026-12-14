@@ -45,8 +45,8 @@ class AiViewModel : ViewModel() {
         private set
     var model by mutableStateOf(PrefManager.apiModel)
         private set
-    /** 本地 LLM 模型文件路径（provider 为「本地模型」时使用） */
-    var localModelPath by mutableStateOf(PrefManager.localModelPath)
+    /** 关闭思考模式：按 provider 写法发送关思考参数（参考 moon） */
+    var thinkingOff by mutableStateOf(PrefManager.aiThinkingOff)
         private set
 
     var providerList by mutableStateOf<List<String>>(emptyList())
@@ -87,8 +87,8 @@ class AiViewModel : ViewModel() {
         model = value
     }
 
-    fun updateLocalModelPath(value: String) {
-        localModelPath = value
+    fun updateThinkingOff(value: Boolean) {
+        thinkingOff = value
     }
 
     private suspend fun loadProviderInfo(providerName: String) {
@@ -194,7 +194,7 @@ class AiViewModel : ViewModel() {
                 testResult = if (validate != null && !validate(response)) AiTestResult.VisionUnsupported(short)
                 else AiTestResult.Success(short)
                 // 注意：不能在 PrefManager.apply 内赋值，apiUri/token 会被解析为 PrefManager 自身字段
-                persist(AiSavedConfig(provider, token, apiUri, model, localModelPath))
+                persist(AiSavedConfig(provider, token, apiUri, model, thinkingOff))
                 PrefManager.featureAiAvailable = true
             } else {
                 PrefManager.featureAiAvailable = false
@@ -215,7 +215,7 @@ private fun savedConfig() =
         PrefManager.apiKey,
         PrefManager.apiUri,
         PrefManager.apiModel,
-        PrefManager.localModelPath
+        PrefManager.aiThinkingOff
     )
 
 private fun persist(c: AiSavedConfig) {
@@ -223,7 +223,7 @@ private fun persist(c: AiSavedConfig) {
     PrefManager.apiKey = c.apiKey
     PrefManager.apiUri = c.apiUri
     PrefManager.apiModel = c.model
-    PrefManager.localModelPath = c.localModelPath
+    PrefManager.aiThinkingOff = c.thinkingOff
 }
 
 /** 已保存的 AI 配置 */
@@ -232,7 +232,7 @@ internal data class AiSavedConfig(
     val apiKey: String,
     val apiUri: String,
     val model: String,
-    val localModelPath: String = "",
+    val thinkingOff: Boolean = true,
 )
 
 /**
@@ -246,7 +246,7 @@ internal fun resolveFormValues(saved: AiSavedConfig, providerName: String, info:
     return if (saved.provider == providerName) {
         saved.copy(apiUri = saved.apiUri.ifBlank { defUri }, model = saved.model.ifBlank { defModel })
     } else {
-        AiSavedConfig(providerName, "", defUri, defModel, saved.localModelPath)
+        AiSavedConfig(providerName, "", defUri, defModel, saved.thinkingOff)
     }
 }
 

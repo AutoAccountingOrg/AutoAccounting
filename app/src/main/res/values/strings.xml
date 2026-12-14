@@ -610,6 +610,8 @@
     <string name="ai_token_hint">API Token</string>
     <string name="ai_get_token">Get Token</string>
     <string name="ai_local_model_path">Model File</string>
+    <string name="ai_thinking_off">Thinking Off</string>
+    <string name="ai_download">Download</string>
 
     <!-- Usage chip section -->
 
