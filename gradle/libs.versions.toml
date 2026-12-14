@@ -15,7 +15,6 @@ browser = "1.10.0"
 constraintlayout = "2.2.1"
 # JitPack: https://jitpack.io/#equationl/paddleocr4android（子模块 ncnnandroidppocr）
 paddleocr4android = "v1.3.0"
-mediapipeGenai = "0.10.35"
 swiperefreshlayout = "1.2.0"
 recyclerviewSelection = "1.1.0"
 
@@ -99,7 +98,6 @@ androidx-activity = { group = "androidx.activity", name = "activity", version.re
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 paddleocr4android = { module = "com.github.equationl.paddleocr4android:ncnnandroidppocr", version.ref = "paddleocr4android" }
-mediapipe-tasks-genai = { module = "com.google.mediapipe:tasks-genai", version.ref = "mediapipeGenai" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
 
 # UI Components

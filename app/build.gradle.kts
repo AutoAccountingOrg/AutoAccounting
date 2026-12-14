@@ -1,6 +1,7 @@
 
 plugins {
     alias(libs.plugins.androidApplication)
+    alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.composeCompiler)
     // alias(libs.plugins.autoresconfig) // AGP 9.x compat
 }
@@ -29,7 +30,11 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
     namespace = "net.ankio.auto"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
 
     defaultConfig {

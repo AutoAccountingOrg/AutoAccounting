@@ -1,13 +1,18 @@
 /* ---------- plugins ---------- */
 plugins {
     alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.ksp)
 }
 
 /* ---------- Android config ---------- */
 android {
     namespace = "org.ezbook.server"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         minSdk = 24
