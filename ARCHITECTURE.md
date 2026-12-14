@@ -53,11 +53,12 @@ AutoAccounting 是一个基于 Xposed 的自动化记账模块，通过规则引
 | `:client` | net.ankio.auto.client | Library | 29 | HTTP Client + 共享数据模型 |
 | `:hook` | net.ankio.auto.hook | Library | 29 | Xposed 钩子 + 记账 App 适配 |
 | `:ocr` | net.ankio.ocr | Library | 29 | PaddleOCR 封装 |
+| `:ai` | net.ankio.ai | Library (Git 子模块) | 30 | LLM provider 注册表（在线） |
 | `:tap` | net.ankio.tap | Library | 29 | 手势点击 (Columbus/Samsung) |
 | `:test` | (java-library) | JVM Library | - | 纯 JVM 测试共享库 |
 | `:theme` | (Git 子模块) | Library | - | UI 主题封装 |
 | `:shell` | (Git 子模块) | Library | - | Shell 命令工具 |
-| `:xposedlib` | (Git 子模块) | Library | - | Dex 类查找 + Xposed 辅助能力 |
+| `:xposed` | (Git 子模块) | Library | - | Dex 类查找 + Xposed 辅助能力 |
 
 ---
 
@@ -224,7 +225,7 @@ HookerManifest (入口)
 
 :hook
 ├── implementation(:client, :server, :theme)
-├── :xposedlib (Git 子模块)
+├── :xposed (Git 子模块)
 ├── compileOnly(xposed)
 └── OkHttp, Gson, xmltojson
 
@@ -241,9 +242,10 @@ HookerManifest (入口)
 
 | 子模块 | 仓库 | 职责 |
 |--------|------|------|
-| `:theme` | AnkioTomas/theme | UI 主题封装 + 组件库 |
-| `:shell` | AnkioTomas/shell | Shell 命令工具 |
-| `:xposedlib` | AnkioTomas/XposedLib | Dex 类查找 + Xposed 辅助 |
+| `:theme` | android-kotlin-ui/theme | UI 主题封装 + 组件库 |
+| `:shell` | android-kotlin-ui/shell | Shell 命令工具 |
+| `:xposed` | android-kotlin-ui/xposed | Dex 类查找 + Xposed 辅助 |
+| `:ai` | android-kotlin-ui/ai | LLM provider 注册表（在线） |
 
 ---
 
