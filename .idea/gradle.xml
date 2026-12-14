@@ -10,17 +10,20 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/XposedLib/lib" />
+            <option value="$PROJECT_DIR$/ai/app" />
+            <option value="$PROJECT_DIR$/ai/lib" />
             <option value="$PROJECT_DIR$/app" />
             <option value="$PROJECT_DIR$/client" />
             <option value="$PROJECT_DIR$/hook" />
             <option value="$PROJECT_DIR$/ocr" />
             <option value="$PROJECT_DIR$/server" />
+            <option value="$PROJECT_DIR$/shell/app" />
             <option value="$PROJECT_DIR$/shell/lib" />
             <option value="$PROJECT_DIR$/tap" />
             <option value="$PROJECT_DIR$/test" />
             <option value="$PROJECT_DIR$/theme/app" />
             <option value="$PROJECT_DIR$/theme/lib" />
+            <option value="$PROJECT_DIR$/xposed/lib" />
           </set>
         </option>
       </GradleProjectSettings>
