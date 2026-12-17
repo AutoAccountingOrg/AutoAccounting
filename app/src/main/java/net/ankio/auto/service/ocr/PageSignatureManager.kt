@@ -21,8 +21,7 @@ import org.json.JSONArray
 /**
  * 页面特征管理器
  *
- * 负责：存储、匹配、内容指纹生成。
- * 匹配逻辑：包名 + activity（空=任意）+ 指纹（空=不校验，否则相似度阈值）
+ * 存储和匹配截图时采集的页面签名。
  */
 object PageSignatureManager {
 
@@ -61,16 +60,14 @@ object PageSignatureManager {
      * 匹配条件：包名 + activity + 结构指纹
      * 签名中 structureFingerprint 为空时退化为 pkg+activity 匹配（兼容旧数据）
      */
-    fun matches(
-        packageName: String,
-        activityName: String,
-        structureFingerprint: String = "",
-    ): Boolean = getAll().any { sig ->
-        sig.packageName == packageName &&
-                sig.activityName == activityName &&
-                (sig.structureFingerprint.isBlank() || sig.structureFingerprint == structureFingerprint)
+    internal fun matches(
+        page: PageSignature,
+        signatures: List<PageSignature> = getAll(),
+    ): Boolean = page.isValid() && signatures.any { sig ->
+        sig.isValid() && sig.packageName == page.packageName &&
+                sig.activityName == page.activityName &&
+                (sig.structureFingerprint.isBlank() || sig.structureFingerprint == page.structureFingerprint)
     }
-
 
     private fun save(list: List<PageSignature>) {
         val arr = JSONArray()

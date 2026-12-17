@@ -27,6 +27,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import net.ankio.auto.service.AnalysisUtils
 import net.ankio.auto.service.CoreService
+import net.ankio.auto.service.OcrService
+import net.ankio.auto.service.ocr.OcrWindow
+import net.ankio.auto.service.ocr.PageSignature
 import net.ankio.auto.service.ocr.PageSignatureManager
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.utils.PrefManager
@@ -53,20 +56,13 @@ class SelectToSpeakService : AccessibilityService() {
         var instance: SelectToSpeakService? = null
             private set
 
-        /** 最近一次检测到的前台应用包名 */
         @Volatile
-        var topPackage: String? = null
-            private set
-
-        /** 最近一次检测到的 Activity 类名（TYPE_WINDOW_STATE_CHANGED 时 event.className） */
-        @Volatile
-        var topActivity: String? = null
-            private set
+        private var page: PageSignature? = null
+        val topPackage get() = page?.packageName
+        val topActivity get() = page?.activityName
+        val structFp get() = page?.structureFingerprint
 
         var lastContentFingerprint: String? = null
-
-        var structFp: String? = null
-
     }
 
     /** 内容变化防抖：最后一次变化后 500ms 执行，保证一定会执行 */
@@ -74,56 +70,7 @@ class SelectToSpeakService : AccessibilityService() {
         processContentChange()
     }
 
-    private fun filterPkg(pkg: String?): Boolean {
-        if (pkg.isNullOrEmpty()) {
-            Logger.d("Package name is null or empty, skip")
-            return false
-        }
-
-        val p = pkg.lowercase()
-
-        // 1. 过滤标准 Android 系统组件
-        if (p == "android" || p.startsWith("com.android.")) {
-            Logger.d("Filter out Android system package: $pkg")
-            return false
-        }
-
-        // 2. 过滤常见的厂商系统/设置组件
-        if (p.contains("systemui") || p.contains("settings")) {
-            Logger.d("Filter out system/settings package: $pkg")
-            return false
-        }
-
-        // 3. 过滤桌面 (Launcher)
-
-        val androidLauncherList = listOf<String>(
-            "com.google.android.apps.nexuslauncher",   // Google Pixel (Pixel Launcher)
-            "com.sec.android.app.launcher",             // 三星 (One UI Home)
-            "com.miui.home",                            // 小米/红米 (MIUI/HyperOS)
-            "com.huawei.android.launcher",              // 华为 (HarmonyOS/EMUI)
-            "com.hihonor.android.launcher",             // 荣耀 (MagicOS)
-            "com.oppo.launcher",                        // OPPO (ColorOS)
-            "com.bbk.launcher2",                        // vivo/iQOO (OriginOS - 早期及核心)
-            "com.vivo.launcher",                        // vivo (部分海外版或新机型)
-            "net.oneplus.launcher",                     // 一加 (氢OS/早期氧OS)
-            "com.meizu.flyme.launcher",                 // 魅族 (Flyme)
-            "com.motorola.launcher3",                   // 摩托罗拉
-            "com.sonyericsson.home",                    // 索尼 (Xperia Home)
-            "com.android.launcher3",                    // AOSP/原生安卓/类原生
-            "com.android.launcher2",                    // 极老旧安卓原生版本
-            "com.htc.launcher",                         // HTC (Sense)
-            "com.lge.launcher",                         // LG
-            "com.transsion.hilauncher",                 // 传音 (Tecno/Infinix)
-            "com.nothing.launcher"                      // Nothing Phone
-        )
-
-        if (androidLauncherList.any { p.contains(it) }) {
-            Logger.d("Filter out known launcher package: $pkg")
-            return false
-        }
-
-        return true
-    }
+    private fun filterPkg(pkg: String?) = OcrWindow.accepts(pkg, packageName)
 
     suspend fun getTopPackage(): String? = withTimeout(10_000L) {
         if (topPackage.isNullOrEmpty()) {
@@ -135,13 +82,12 @@ class SelectToSpeakService : AccessibilityService() {
             }
             val rootNode = rootInActiveWindow
             if (rootNode != null) {
-                val packageName = rootNode.packageName?.toString()
-                if (filterPkg(packageName)) {
-                    Logger.i("Top package from active window: $packageName")
-                    topPackage = packageName
-                    return@withTimeout packageName
-                }
+                val pkg = rootNode.packageName?.toString()
                 rootNode.recycle()
+                if (pkg != null && filterPkg(pkg)) {
+                    page = OcrWindow.update(page, pkg, null)
+                    return@withTimeout pkg
+                }
             }
             return@withTimeout null
         }
@@ -173,8 +119,7 @@ class SelectToSpeakService : AccessibilityService() {
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
-                topPackage = pkg
-                topActivity = event.className?.toString()?.takeIf { it.isNotBlank() }
+                page = OcrWindow.update(page, pkg, event.className?.toString())
                 Logger.d("[OcrTopApp] cache updated: topPackage=$pkg topActivity=$topActivity")
             }
 
@@ -191,14 +136,10 @@ class SelectToSpeakService : AccessibilityService() {
 
     /** 防抖后的实际处理：收集结构指纹进行匹配，内容指纹去重 */
     private fun processContentChange() {
-        val pkg = topPackage ?: return
-        val activity = topActivity ?: ""
-        // 收集视图结构指纹用于精确匹配页面
-        val structFp = collectStructureFingerprint()
-        if (!PageSignatureManager.matches(pkg, activity, structFp)) {
-            Logger.d("Page not matched: pkg=$pkg, activity=$activity, structFp=$structFp")
-            return
-        }
+        val snapshot = capturePage() ?: return
+        if (!PageSignatureManager.matches(snapshot)) return
+        val pkg = snapshot.packageName
+        val activity = snapshot.activityName
 
         val rawText = collectPageText(maxDepth = 50)
         if (rawText.isBlank()) {
@@ -216,7 +157,7 @@ class SelectToSpeakService : AccessibilityService() {
             Logger.i("OCR auto-trigger: pkg=$pkg, activity=$activity")
             val intent = Intent(this, CoreService::class.java).apply {
                 putExtra("intentType", IntentType.OCR.name)
-                putExtra("manual", true)
+                putExtra(OcrService.EXTRA_REMEMBERED_PAGE, pkg)
             }
             startService(intent)
         }
@@ -244,17 +185,18 @@ class SelectToSpeakService : AccessibilityService() {
      * - id: viewIdResourceName 最后一段（如 btn_submit）
      * - name: contentDescription 归一化后（数字替换为 #，截断 30 字符）
      */
-    fun collectStructureFingerprint(): String {
-        val root = rootInActiveWindow
-        if (root == null) {
-            Logger.d("rootInActiveWindow is null, cannot collect structure")
-            return ""
+    fun capturePage(): PageSignature? {
+        val root = rootInActiveWindow ?: return null
+        try {
+            val pkg = root.packageName?.toString() ?: return null
+            if (!filterPkg(pkg)) return null
+            val window = OcrWindow.update(page, pkg, null)
+            return window.copy(structureFingerprint = buildStructureSkeleton(root, 0, 5))
+                .also { page = it }
+        } finally {
+            root.recycle()
         }
-        val skeleton = buildStructureSkeleton(root, 0, 5)
-        root.recycle()
-        return skeleton
     }
-
 
     /**
      * 打印 Tree 层次结构（含 class、id、name），用于调试
@@ -328,7 +270,7 @@ class SelectToSpeakService : AccessibilityService() {
 
     /**
      * 从当前窗口无障碍树收集文本（最多 [maxDepth] 层）
-     * 用于生成内容指纹，供 [PageSignatureManager.matches] 模糊匹配
+     * 用于生成内容指纹，避免重复触发 OCR
      *
      * 策略：
      * 1. 常规遍历收集原生控件文本
@@ -418,7 +360,7 @@ class SelectToSpeakService : AccessibilityService() {
         super.onDestroy()
         Logger.d("Accessibility service destroyed")
         instance = null
-        topPackage = null
-        topActivity = null
+        contentChangeDebounce.cancel()
+        page = null
     }
 }

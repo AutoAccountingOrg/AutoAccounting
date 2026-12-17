@@ -23,6 +23,7 @@ import net.ankio.auto.service.api.ICoreService
 import net.ankio.auto.service.api.IService
 import net.ankio.auto.service.ocr.OcrTools
 import net.ankio.auto.service.ocr.OcrViews
+import net.ankio.auto.service.ocr.PageSignature
 import net.ankio.auto.service.ocr.PageSignatureManager
 import net.ankio.auto.service.overlay.SaveProgressView
 import net.ankio.auto.storage.Logger
@@ -76,8 +77,9 @@ class OcrService : ICoreService() {
 
         if (intent?.getStringExtra("intentType") == IntentType.OCR.name) {
             coreService.lifecycleScope.launch {
-                val manual = intent.getBooleanExtra("manual", false)
-                triggerOcr(manual)
+                val rememberedPackage = intent.getStringExtra(EXTRA_REMEMBERED_PAGE)
+                val manual = rememberedPackage == null && intent.getBooleanExtra("manual", false)
+                triggerOcr(manual, rememberedPackage)
             }
         }
 
@@ -135,7 +137,7 @@ class OcrService : ICoreService() {
      * 支持多种触发方式：双击背部、Intent、磁贴等
      * 所有异常和状态通过顶部横幅展示。
      */
-    private suspend fun triggerOcr(manual: Boolean) {
+    private suspend fun triggerOcr(manual: Boolean, rememberedPackage: String?) {
         if (ocrDoing) {
             Logger.d("[TapBack→OCR] skip: pipeline busy (ocrDoing=true) manual=$manual")
             return
@@ -175,22 +177,7 @@ class OcrService : ICoreService() {
             return
         }
 
-        val packageName = when {
-            manual -> pkg
-            pkg in PrefManager.appWhiteList -> pkg
-            else -> {
-                Logger.d(
-                    "[TapBack→OCR] skip: package not in whitelist pkg=$pkg manual=$manual " +
-                            "(double-tap only runs OCR for whitelisted apps)",
-                )
-                ocrDoing = false
-                return
-            }
-        }
-
-        triggerVibration()
-        Logger.i("[TapBack→OCR] proceed: pkg=$packageName manual=$manual")
-        executeOcrFlow(packageName, manual)
+        executeOcrFlow(pkg, manual, rememberedPackage)
     }
 
     /**
@@ -200,12 +187,26 @@ class OcrService : ICoreService() {
      * 所有错误和结果均通过横幅展示，不使用 Toast。
      * @param manual 是否手动触发，手动且识别成功时弹窗询问是否记住此页面
      */
-    private fun executeOcrFlow(packageName: String, manual: Boolean = false) {
+    private fun executeOcrFlow(topPackage: String, manual: Boolean, rememberedPackage: String?) {
 
         coreService.lifecycleScope.launch {
             val startTime = System.currentTimeMillis()
             try {
-                val structFp = SelectToSpeakService.structFp ?: ""
+                // 在主线程从同一棵窗口树采集，异步识别结束后不再读取前台状态。
+                val page = SelectToSpeakService.instance?.capturePage()
+                val packageName = page?.packageName ?: topPackage
+                if (rememberedPackage != null) {
+                    // 收起通知栏后页面可能已切换，只有仍匹配的页面可以跳过应用白名单。
+                    if (page == null || page.packageName != rememberedPackage ||
+                        !PrefManager.ocrAccessibilityAutoTrigger || !PageSignatureManager.matches(page)
+                    ) return@launch
+                } else if (!manual && packageName !in PrefManager.appWhiteList) {
+                    Logger.d("[TapBack→OCR] skip: package not in whitelist pkg=$packageName")
+                    return@launch
+                }
+
+                triggerVibration()
+                Logger.i("[TapBack→OCR] proceed: pkg=$packageName manual=$manual")
                 // 1. 先在IO线程截图（视觉模式返回图片Base64，规则模式返回OCR文本）
                 val useVision = PrefManager.aiVisionRecognition
                 val data = withContext(Dispatchers.IO) { performOcrCapture(useVision) }
@@ -239,9 +240,8 @@ class OcrService : ICoreService() {
                     val moneyText = String.format("¥%.2f", billData.billInfoModel.money)
 
                     ocrView.showSuccess(coreService, moneyText) {
-                        if (PrefManager.ocrAccessibilityAutoTrigger) {
-                            val activityName = SelectToSpeakService.topActivity ?: ""
-                            showRememberPageDialog(structFp, packageName, activityName)
+                        if (manual && page != null && PrefManager.ocrAccessibilityAutoTrigger) {
+                            showRememberPageDialog(page)
                         }
                     }
                 } else {
@@ -265,24 +265,12 @@ class OcrService : ICoreService() {
      * 展示记住页面弹窗
      * 若已有匹配规则则不再弹窗。Service 环境下 BaseSheetDialog 自动使用悬浮窗模式
      */
-    private fun showRememberPageDialog(
-        structFp: String,
-        packageName: String,
-        activityName: String,
-    ) {
-        if (PageSignatureManager.matches(packageName, activityName, structFp)) return
+    private fun showRememberPageDialog(page: PageSignature) {
+        if (!page.isValid() || PageSignatureManager.matches(page)) return
         coreService.lifecycleScope.launch {
-            withContext(Dispatchers.Main) {
-                RememberPageDialog.show(
-                    context = coreService,
-                    packageName = packageName,
-                    activityName = activityName,
-                    structureFingerprint = structFp,
-                )
-            }
+            RememberPageDialog.show(coreService, page)
         }
     }
-
 
     /**
      * 执行屏幕截图，可选 OCR 识别
@@ -460,6 +448,7 @@ class OcrService : ICoreService() {
     }
 
     companion object : IService {
+        const val EXTRA_REMEMBERED_PAGE = "rememberedPagePackage"
 
         /** 服务启动状态 */
         var serverStarted = false

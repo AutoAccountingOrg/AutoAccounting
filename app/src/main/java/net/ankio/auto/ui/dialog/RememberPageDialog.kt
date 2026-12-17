@@ -34,33 +34,22 @@ object RememberPageDialog {
      * 展示记住页面弹窗
      *
      * @param context 上下文（Activity/Service 均可，Service 时自动悬浮窗）
-     * @param packageName 包名
-     * @param activityName Activity 类名
-     * @param ruleName 匹配规则名
+     * @param page 截图时采集的页面签名
      */
-    fun show(
-        context: Context,
-        packageName: String,
-        activityName: String,
-        structureFingerprint: String = "",
-    ) {
-        if (packageName.isBlank()) return
+    fun show(context: Context, page: PageSignature) {
+        if (!page.isValid()) return
 
-        val displayName =
-            activityName.ifBlank { context.getString(R.string.ocr_remember_page_activity_unknown) }
-        val message = context.getString(R.string.ocr_remember_page_message, displayName)
+        val activity = page.activityName.ifBlank {
+            context.getString(R.string.ocr_remember_page_activity_unknown)
+        }
+        val message = page.packageName + "\n" +
+                context.getString(R.string.ocr_remember_page_message, activity)
 
         BaseSheetDialog.create<BottomSheetDialogBuilder>(context)
             .setTitleInt(R.string.ocr_remember_page_title)
             .setMessage(message)
             .setPositiveButton(R.string.ocr_remember_page_confirm) { _, _ ->
-                PageSignatureManager.add(
-                    PageSignature(
-                        packageName = packageName,
-                        activityName = activityName,
-                        structureFingerprint = structureFingerprint,
-                    )
-                )
+                PageSignatureManager.add(page)
                 ToastUtils.info(context.getString(R.string.ocr_remember_page_success))
             }
             .setNegativeButton(android.R.string.cancel, null)

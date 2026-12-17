@@ -32,6 +32,9 @@ data class PageSignature(
     val structureFingerprint: String = "",
     val addedAt: Long = System.currentTimeMillis()
 ) {
+    fun isValid(): Boolean = packageName.isNotBlank() &&
+            (activityName.isNotBlank() || structureFingerprint.isNotBlank())
+
     /** 唯一标识：包名:Activity:结构指纹 */
     fun key(): String {
         val base = if (activityName.isBlank()) packageName else "$packageName:$activityName"
