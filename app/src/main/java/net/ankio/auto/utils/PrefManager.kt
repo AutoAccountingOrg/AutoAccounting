@@ -32,6 +32,7 @@ import net.ankio.auto.storage.Logger
 import net.ankio.auto.xposed.XposedModule
 import org.ezbook.server.constant.DefaultData
 import org.ezbook.server.constant.Setting
+import java.io.File
 
 
 /**
@@ -84,6 +85,32 @@ object PrefManager {
 
     /** 配置存储实例 - 由 MMKV 提供底层存储 */
     private val pref: MMKV = createMmkvPreferences()
+
+    internal fun backupMmkv(directory: File) {
+        pref.sync()
+        check(MMKV.backupAllToDirectory(directory.absolutePath) > 0) { "MMKV 备份失败" }
+        validateMmkvBackup(directory)
+    }
+
+    internal fun validateMmkvBackup(directory: File) {
+        check(File(directory, SETTINGS_STORE_ID).length() > 0 &&
+                File(directory, "$SETTINGS_STORE_ID.crc").length() > 0 &&
+                MMKV.isFileValid(SETTINGS_STORE_ID, directory.absolutePath)
+        ) { "MMKV 配置备份不完整或校验失败" }
+    }
+
+    internal fun restoreMmkv(directory: File) {
+        // 由 MMKV 在锁内替换映射文件，避免重启前其他调用访问已关闭的实例。
+        pref.clearMemoryCache()
+        check(MMKV.restoreAllFromDirectory(directory.absolutePath) > 0) { "MMKV 恢复失败" }
+        pref.sync()
+    }
+
+    internal fun resetForLegacyRestore() {
+        // 同时移除迁移标记。当前进程可能缓存了旧 XML，留到重启后再导入。
+        pref.clearAll()
+        pref.sync()
+    }
 
     private fun createMmkvPreferences(): MMKV {
         val mmkv = MMKV.mmkvWithID(SETTINGS_STORE_ID, MMKV.MULTI_PROCESS_MODE)

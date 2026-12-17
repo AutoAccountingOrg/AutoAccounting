@@ -30,6 +30,7 @@ import net.ankio.auto.storage.CacheManager
 import net.ankio.auto.storage.Logger
 import net.ankio.auto.storage.ZipUtils
 import net.ankio.auto.ui.utils.LoadingUtils
+import net.ankio.auto.utils.PrefManager
 import net.ankio.auto.utils.SystemUtils
 import java.io.File
 import java.io.FileOutputStream
@@ -99,6 +100,8 @@ class BackupFileManager(private val context: Context) {
             // 验证备份文件
             loading?.setText(context.getString(R.string.restore_validating))
             validateBackup(backupDir)
+            // 损坏的配置快照应在导入数据库前报错，避免只恢复一半。
+            PreferenceSnapshot(backupDir).validate(PrefManager::validateMmkvBackup)
 
             // 恢复数据库
             loading?.setText(context.getString(R.string.restore_database))
@@ -239,78 +242,53 @@ class BackupFileManager(private val context: Context) {
         }
     }
 
-    /**
-     * 备份用户配置（shared_prefs）
-     *
-     * 只备份用户不可再生的配置数据。cache、app_webview、日志等运行时数据由 App 自动重建，
-     * 一并打包只会让备份文件无限膨胀，故不再全量快照 dataDir。
-     */
     private fun backupDataDirectory(backupDir: File) {
-        try {
-            val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-            if (!prefsDir.exists()) {
-                Logger.w("shared_prefs 不存在，跳过配置备份")
-                return
-            }
-
-            // 保留 data_dir/shared_prefs 结构，兼容旧备份的恢复路径
-            val targetPrefsDir = File(backupDir, "data_dir/shared_prefs")
-            prefsDir.copyRecursively(targetPrefsDir, overwrite = true)
-            Logger.d("配置备份完成: ${targetPrefsDir.absolutePath}")
-        } catch (e: Exception) {
-            Logger.w("配置备份失败: ${e.message}")
-        }
+        PreferenceSnapshot(backupDir).backup(
+            File(context.applicationInfo.dataDir, "shared_prefs"),
+            PrefManager::backupMmkv,
+        )
     }
 
-    /**
-     * 恢复用户配置（shared_prefs）
-     *
-     * 只覆盖 shared_prefs，不再清空并重建整个 dataDir——那样会删除 App 当前的运行时目录，
-     * 既危险又无必要。旧备份的 data_dir 里也含 shared_prefs，同样能正确恢复。
-     */
     private fun restoreDataDirectory(backupDir: File) {
-        try {
-            val snapshotPrefsDir = File(backupDir, "data_dir/shared_prefs")
-            if (!snapshotPrefsDir.exists()) {
-                Logger.w("备份中没有 shared_prefs，尝试兼容恢复旧版配置文件")
-                restoreLegacyPreferences(backupDir)
-                return
-            }
+        PreferenceSnapshot(backupDir).restore(
+            File(context.applicationInfo.dataDir, "shared_prefs"),
+            PrefManager::restoreMmkv,
+            PrefManager::resetForLegacyRestore,
+        )
+    }
+}
 
-            val targetPrefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-            targetPrefsDir.mkdirs()
-            snapshotPrefsDir.copyRecursively(targetPrefsDir, overwrite = true)
-            Logger.d("配置恢复完成")
-        } catch (e: Exception) {
-            Logger.w("配置恢复失败: ${e.message}")
-        }
+/** 保留旧版目录布局，MMKV 文件读写交给原生接口处理。 */
+internal class PreferenceSnapshot(backupDir: File) {
+    private val mmkv = File(backupDir, "data_dir/files/mmkv")
+    private val prefs = File(backupDir, "data_dir/shared_prefs")
+    private val legacy = File(backupDir, "settings.xml")
+
+    fun backup(source: File, backupMmkv: (File) -> Unit) {
+        check(mmkv.mkdirs() || mmkv.isDirectory) { "无法创建 MMKV 备份目录" }
+        backupMmkv(mmkv)
+        if (source.isDirectory) source.copyRecursively(prefs, overwrite = true)
     }
 
-    /**
-     * 兼容旧备份：仅恢复 settings.xml
-     */
-    private fun restoreLegacyPreferences(backupDir: File) {
-        try {
-            val backupPrefsFile = File(backupDir, "settings.xml")
+    fun validate(validateMmkv: (File) -> Unit) {
+        if (mmkv.exists()) validateMmkv(mmkv)
+    }
 
-            if (backupPrefsFile.exists()) {
-                val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-                if (!prefsDir.exists()) {
-                    prefsDir.mkdirs()
-                }
-
-                val settingsFile = File(prefsDir, "settings.xml")
-                backupPrefsFile.copyTo(settingsFile, overwrite = true)
-
-                // 清理备份文件
-                backupPrefsFile.delete()
-
-                Logger.d("配置文件恢复完成")
-            } else {
-                Logger.w("备份中无配置文件，跳过恢复")
-            }
-        } catch (e: Exception) {
-            Logger.w("配置文件恢复失败: ${e.message}")
+    fun restore(target: File, restoreMmkv: (File) -> Unit, resetForMigration: () -> Unit) {
+        if (prefs.isDirectory) prefs.copyRecursively(target, overwrite = true)
+        if (mmkv.isDirectory) {
+            restoreMmkv(mmkv)
+            return
         }
+
+        // 仅在确实恢复了 settings.xml 时清除现有设置。
+        if (!File(prefs, "settings.xml").isFile) {
+            if (!legacy.isFile) return
+            legacy.copyTo(File(target, "settings.xml"), overwrite = true)
+        }
+        // Android 会优先读取残留的 .bak，不能让旧文件覆盖刚恢复的设置。
+        val staleBackup = File(target, "settings.xml.bak")
+        check(!staleBackup.exists() || staleBackup.delete()) { "无法清理旧配置备份" }
+        resetForMigration()
     }
 }
