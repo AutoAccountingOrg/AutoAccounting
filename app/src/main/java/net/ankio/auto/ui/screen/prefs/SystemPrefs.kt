@@ -17,7 +17,6 @@ package net.ankio.auto.ui.screen.prefs
 
 import android.content.Context
 import net.ankio.auto.R
-import net.ankio.auto.util.LangList
 import net.ankio.auto.utils.PrefManager
 import androidx.core.text.HtmlCompat
 import java.util.Locale
@@ -44,7 +43,7 @@ object SystemPrefs {
         ),
     )
 
-    fun languageOptions(ctx: Context): List<Pair<String, String>> = LangList.LOCALES.map { tag ->
+    fun languageOptions(ctx: Context): List<Pair<String, String>> = listOf("SYSTEM", "en", "zh").map { tag ->
         if (tag == "SYSTEM") ctx.getString(R.string.lang_follow_system) to tag
         else {
             val l = Locale.forLanguageTag(tag)
