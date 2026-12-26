@@ -166,7 +166,7 @@ object BillTool {
                     }
                     syncedCount++
                 } catch (e: Exception) {
-                    Logger.e("同步账单失败: ${bill.id}", e)
+                    Logger.e("Bill sync failed: ${bill.id}", e)
                     // 继续同步其他账单，不因单个失败而中断
                 }
             }
@@ -229,7 +229,7 @@ object BillTool {
     }
 
     fun saveBill(bill: BillInfoModel, onComplete: (() -> Unit)? = null) {
-        Logger.d("保存账单: ${bill.id}")
+        Logger.d("Save bill: ${bill.id}")
 
         // 更新状态
         bill.state = BillState.Edited
@@ -248,17 +248,17 @@ object BillTool {
                         // 阈值大于0，检查未同步账单数量
                         val unsyncedBills = BillAPI.sync()
                         val unsyncedCount = unsyncedBills.size
-                        Logger.d("未同步账单数量: $unsyncedCount, 阈值: $threshold")
+                        Logger.d("Unsynced bills: count=$unsyncedCount, threshold=$threshold")
 
                         // 如果未同步账单数量达到阈值，触发批量同步
                         if (unsyncedCount >= threshold) {
-                            Logger.d("未同步账单达到阈值，触发批量同步")
+                            Logger.d("Unsynced bills reached threshold, trigger batch sync")
                             syncBills()
                         }
                         // 否则延迟同步，不立即同步
                     }
                 }
-                Logger.d("账单保存成功: ${bill.id}")
+                Logger.d("Bill saved: ${bill.id}")
 
                 // 在UI线程执行回调
                 App.launch {
@@ -275,7 +275,7 @@ object BillTool {
                     onComplete?.invoke()
                 }
             } catch (e: Exception) {
-                Logger.e("账单保存失败: ${e.message}")
+                Logger.e("Failed to save bill: ${e.message}")
                 App.launch {
                     onComplete?.invoke() // 即使失败也要执行回调
                 }

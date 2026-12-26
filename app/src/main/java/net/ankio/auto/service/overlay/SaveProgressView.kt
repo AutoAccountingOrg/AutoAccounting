@@ -83,9 +83,9 @@ class SaveProgressView {
 
             runCatching {
                 windowManager?.addView(floatView, layoutParams)
-                Logger.d("保活悬浮窗已创建并显示")
+                Logger.d("Keep-alive window created and shown")
             }.onFailure {
-                Logger.e("添加保活悬浮窗失败: ${it.message}")
+                Logger.e("Failed to add keep-alive window: ${it.message}")
                 // 创建失败不增加引用计数，直接返回
                 floatView = null
                 windowManager = null
@@ -96,7 +96,7 @@ class SaveProgressView {
         if (WorkMode.isXposed()) {
             service.launch {
                 delay(10_000)
-                Logger.w("保活悬浮窗安全超时到期，强制清理")
+                Logger.w("Keep-alive window reached safety timeout, force cleanup")
                 forceCloseInternal()
             }
             }
@@ -123,9 +123,9 @@ class SaveProgressView {
                 } else {
                     windowManager?.removeView(view)
                 }
-                Logger.d("保活悬浮窗已被强制关闭")
+                Logger.d("Keep-alive window force closed")
             }.onFailure {
-                Logger.e("强制关闭保活悬浮窗失败: ${it.message}")
+                Logger.e("Failed to force close keep-alive window: ${it.message}")
             }
         }
         floatView = null

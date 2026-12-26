@@ -91,7 +91,7 @@ object RegexRuleTool {
     suspend fun generateRegexRule(billData: String, existingRegex: String = ""): JsonObject? {
         // 检查输入是否有效
         if (billData.isBlank()) {
-            Logger.w("账单数据为空")
+            Logger.w("Bill data is empty")
             return null
         }
 

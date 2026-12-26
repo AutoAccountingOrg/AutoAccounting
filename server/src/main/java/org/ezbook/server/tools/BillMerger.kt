@@ -181,7 +181,7 @@ object BillMerger {
 
         // 记录决策路径，方便现场取证
         ServerLog.d(
-            "账户合并选择: src='$source'(known=$sourceKnown,len=${source.length}), " +
+            "Account merge choice: src='$source'(known=$sourceKnown,len=${source.length}), " +
                     "tgt='$target'(known=$targetKnown,len=${target.length}), " +
                     "choose='$decision'"
         )
@@ -233,13 +233,13 @@ object BillMerger {
      * 保存账单分组到数据库（父子账单均已写入合并后的字段）。
      */
     suspend fun saveBillGroup(currentBill: BillInfoModel, parentBill: BillInfoModel) {
-        ServerLog.d("保存账单分组：parent=${parentBill.id}, child=${currentBill.id}, groupId=${currentBill.groupId}")
-        ServerLog.d("父账单合并后数据：accountFrom=${parentBill.accountNameFrom}, accountTo=${parentBill.accountNameTo}, shop=${parentBill.shopName}")
+        ServerLog.d("Save bill group: parent=${parentBill.id}, child=${currentBill.id}, groupId=${currentBill.groupId}")
+        ServerLog.d("Parent bill merged: accountFrom=${parentBill.accountNameFrom}, accountTo=${parentBill.accountNameTo}, shop=${parentBill.shopName}")
         Db.get().billInfoDao().run {
             update(parentBill)
             update(currentBill)
         }
-        ServerLog.d("账单分组保存完成")
+        ServerLog.d("Bill group saved")
     }
 
     /**
@@ -358,7 +358,7 @@ object BillMerger {
             val applicationInfo = packageManager.getApplicationInfo(packageName, 0)
             packageManager.getApplicationLabel(applicationInfo).toString()
         }.onFailure {
-            ServerLog.e("获取应用名称失败：${it.message}", it)
+            ServerLog.e("Failed to get app name: ${it.message}", it)
         }.getOrDefault(packageName)
     }
 
@@ -390,7 +390,7 @@ object BillMerger {
             val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
             sdf.format(date)
         } catch (e: Exception) {
-            ServerLog.e("格式化时间失败：${e.message}", e)
+            ServerLog.e("Failed to format time: ${e.message}", e)
             ""
         }
     }

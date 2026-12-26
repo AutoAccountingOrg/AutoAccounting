@@ -116,7 +116,7 @@ fun Route.bookRoutes() {
             val json =
                 com.google.gson.Gson().fromJson(requestBody, com.google.gson.JsonObject::class.java)
             val id = json?.get("id")?.asLong ?: 0
-            ServerLog.d("删除账本：$id")
+            ServerLog.d("Delete book: $id")
             Db.get().bookNameDao().delete(id)
             call.respond(ResultModel.ok(0))
         }

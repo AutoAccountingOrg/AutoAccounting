@@ -34,16 +34,16 @@ class ExceptionHandler private constructor(private val context: Context) :
 
 
         // 日志拼接，支持递归 cause
-        private fun buildExceptionLog(e: Throwable, label: String = "主线程异常"): String {
+        private fun buildExceptionLog(e: Throwable, label: String = "Main thread exception"): String {
             val sb = StringBuilder()
-            sb.append("【$label】\n")
-            sb.append("App版本: ${BuildConfig.VERSION_NAME}\n")
-            sb.append("版本号: ${BuildConfig.VERSION_CODE}\n")
-            sb.append("设备型号: ${Build.MODEL}\n")
-            sb.append("系统版本: ${Build.VERSION.RELEASE}\n")
-            sb.append("品牌: ${Build.BRAND}\n")
+            sb.append("[$label]\n")
+            sb.append("App version: ${BuildConfig.VERSION_NAME}\n")
+            sb.append("Version code: ${BuildConfig.VERSION_CODE}\n")
+            sb.append("Device: ${Build.MODEL}\n")
+            sb.append("Android version: ${Build.VERSION.RELEASE}\n")
+            sb.append("Brand: ${Build.BRAND}\n")
             sb.append(
-                "异常时间: ${
+                "Time: ${
                     SimpleDateFormat(
                         "yyyy-MM-dd HH:mm:ss",
                         Locale.getDefault()
@@ -80,7 +80,7 @@ class ExceptionHandler private constructor(private val context: Context) :
         t: Thread,
         e: Throwable,
     ) {
-        val msg = buildExceptionLog(e, "主线程未捕获异常")
+        val msg = buildExceptionLog(e, "Uncaught exception on main thread")
         Logger.e("Handler UncaughtException", e)
         saveLogToLocal(context, msg)
         // Bugly 上报

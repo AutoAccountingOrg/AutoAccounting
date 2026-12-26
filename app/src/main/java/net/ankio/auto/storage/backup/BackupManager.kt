@@ -94,7 +94,7 @@ class BackupManager(private val context: Context) {
         val backupFile = File(context.cacheDir, filename)
 
         return@withIO try {
-            Logger.i("开始本地备份")
+            Logger.i("Local backup started")
 
             // 打包数据
             fileManager.packData(backupFile.absolutePath)
@@ -108,13 +108,13 @@ class BackupManager(private val context: Context) {
             // 清理旧备份，保持用户配置的文件数量
             cleanupLocalBackups()
 
-            Logger.i("本地备份完成: $filename")
+            Logger.i("Local backup finished: $filename")
             BackupResult.Success(filename)
 
         } catch (e: PermissionException) {
             // 权限错误
             backupFile.delete()
-            Logger.e("本地备份失败：权限不足", e)
+            Logger.e("Local backup failed: permission denied", e)
             BackupResult.Failure(
                 message = e.message ?: context.getString(R.string.backup_error_permission),
                 throwable = e
@@ -122,7 +122,7 @@ class BackupManager(private val context: Context) {
         } catch (e: Exception) {
             // 其他错误
             backupFile.delete()
-            Logger.e("本地备份失败", e)
+            Logger.e("Local backup failed", e)
             BackupResult.Failure(
                 message = when {
                     e.message?.contains("无法创建") == true -> context.getString(R.string.backup_error_create_file)
@@ -156,7 +156,7 @@ class BackupManager(private val context: Context) {
         }
 
         return@withIO try {
-            Logger.i("开始WebDAV备份")
+            Logger.i("WebDAV backup started")
             
             // 显示打包进度
             withMain {
@@ -173,11 +173,11 @@ class BackupManager(private val context: Context) {
 
             getWebDAVManager().upload(backupFile, filename).getOrThrow()
 
-            Logger.i("WebDAV备份完成: $filename")
+            Logger.i("WebDAV backup finished: $filename")
             BackupResult.Success(filename)
 
         } catch (e: Exception) {
-            Logger.e("WebDAV备份失败", e)
+            Logger.e("WebDAV backup failed", e)
             BackupResult.Failure(
                 message = when {
                     // 检查 HTTP 异常的状态码
@@ -334,7 +334,7 @@ class BackupManager(private val context: Context) {
             // 删除超出保留数量的旧文件
             if (backupFiles.size > keepCount) {
                 val filesToDelete = backupFiles.drop(keepCount)
-                Logger.d("清理本地备份: 保留${keepCount}个，删除${filesToDelete.size}个旧文件")
+                Logger.d("Clean local backups: keep=${keepCount}, delete=${filesToDelete.size}")
                 var deletedCount = 0
                 filesToDelete.forEach { (name, fileUri) ->
                     try {
@@ -342,13 +342,13 @@ class BackupManager(private val context: Context) {
                             deletedCount++
                         }
                     } catch (e: Exception) {
-                        Logger.w("删除本地备份文件失败: $name - ${e.message}")
+                        Logger.w("Failed to delete local backup: $name - ${e.message}")
                     }
                 }
-                Logger.d("清理完成: 成功删除${deletedCount}个文件")
+                Logger.d("Local backups cleaned: deleted=${deletedCount}")
             }
         } catch (e: Exception) {
-            Logger.w("清理本地备份失败: ${e.message}")
+            Logger.w("Failed to clean local backups: ${e.message}")
         }
     }
 
@@ -381,12 +381,12 @@ class BackupManager(private val context: Context) {
          */
         private fun performAutoBackup() {
             if (!PrefManager.autoBackup) {
-                Logger.d("自动备份已关闭")
+                Logger.d("Auto backup is disabled")
                 return
             }
 
 
-            Logger.i("开始自动备份")
+            Logger.i("Auto backup started")
 
             // 在协程中执行备份操作
             App.launch {
@@ -403,16 +403,16 @@ class BackupManager(private val context: Context) {
                         is BackupResult.Success -> {
                             // 更新最后备份时间
                             PrefManager.lastBackupTime = System.currentTimeMillis()
-                            Logger.i("自动备份完成: ${result.data}")
+                            Logger.i("Auto backup finished: ${result.data}")
                         }
 
                         is BackupResult.Failure -> {
-                            Logger.e("自动备份失败: ${result.message}", result.throwable)
+                            Logger.e("Auto backup failed: ${result.message}", result.throwable)
                         }
                     }
 
                 } catch (e: Exception) {
-                    Logger.e("自动备份异常", e)
+                    Logger.e("Auto backup error", e)
                 }
             }
         }

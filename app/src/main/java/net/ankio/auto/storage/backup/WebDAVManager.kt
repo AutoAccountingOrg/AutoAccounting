@@ -50,15 +50,15 @@ class WebDAVManager {
     suspend fun upload(file: File, filename: String): Result<Unit> = withContext(Dispatchers.IO) {
 
         runCatchingExceptCancel {
-            Logger.d("备份路径: $backupUrl")
+            Logger.d("Backup url: $backupUrl")
             requestUtils.mkcol(backupUrl).getOrNull()
             requestUtils.put("$backupUrl/$filename", file).getOrThrow()
-            Logger.d("上传成功: $filename")
+            Logger.d("Upload finished: $filename")
             // 上传成功后自动清理旧备份，保持用户配置的文件数量
             cleanupOldBackups()
             Unit
         }.onFailure {
-            Logger.e("上传失败: ${it.message}", it)
+            Logger.e("Upload failed: ${it.message}", it)
         }
     }
 
@@ -70,8 +70,8 @@ class WebDAVManager {
         withContext(Dispatchers.IO) {
             runCatchingExceptCancel {
                 requestUtils.download("$backupUrl/$filename", targetFile).getOrThrow()
-                Logger.d("下载成功: $filename")
-            }.onFailure { Logger.e("下载失败: ${it.message}", it) }
+                Logger.d("Download finished: $filename")
+            }.onFailure { Logger.e("Download failed: ${it.message}", it) }
         }
 
     /**
@@ -83,7 +83,7 @@ class WebDAVManager {
             val files = requestUtils.dir(backupUrl).getOrThrow()
             files.filter { it.endsWith("." + BackupFileManager.SUFFIX) }
                 .maxByOrNull { it }
-        }.onFailure { Logger.w("获取最新备份失败: ${it.message}") }
+        }.onFailure { Logger.w("Failed to get latest backup: ${it.message}") }
     }
 
     /**
@@ -98,13 +98,13 @@ class WebDAVManager {
                 .sortedDescending()
             if (backupFiles.size > keepCount) {
                 val filesToDelete = backupFiles.drop(keepCount)
-                Logger.d("清理WebDAV备份: 保留${keepCount}个，删除${filesToDelete.size}个旧文件")
+                Logger.d("Clean WebDAV backups: keep=${keepCount}, delete=${filesToDelete.size}")
                 var deletedCount = 0
                 filesToDelete.forEach { filename -> if (deleteFile(filename).isSuccess) deletedCount++ }
-                Logger.d("清理完成: 成功删除${deletedCount}个文件")
+                Logger.d("WebDAV backups cleaned: deleted=${deletedCount}")
             }
             Unit
-        }.onFailure { Logger.w("清理旧备份失败: ${it.message}") }
+        }.onFailure { Logger.w("Failed to clean old backups: ${it.message}") }
     }
 
     /**
@@ -115,6 +115,6 @@ class WebDAVManager {
         runCatchingExceptCancel {
             requestUtils.delete("$backupUrl/$filename").getOrThrow()
             Unit
-        }.onFailure { Logger.w("删除文件失败: $filename - ${it.message}") }
+        }.onFailure { Logger.w("Failed to delete file: $filename - ${it.message}") }
     }
 }

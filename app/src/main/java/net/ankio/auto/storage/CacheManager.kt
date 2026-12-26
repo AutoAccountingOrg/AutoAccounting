@@ -73,7 +73,7 @@ object CacheManager {
                 fis.readBytes()
             }
         } catch (e: IOException) {
-            Logger.e("读取缓存失败: ${file.name}", e)
+            Logger.e("Failed to read cache: ${file.name}", e)
             null
         }
     }

@@ -130,16 +130,16 @@ object LocalNetwork {
         runCatchingExceptCancel {
             streamClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    Logger.e("流式请求失败: ${response.code}")
+                    Logger.e("Stream request failed: code=${response.code}")
                     onEvent("error", "HTTP ${response.code}")
                     return@withContext
                 }
 
 
-                Logger.d("流式请求成功，开始读取数据流")
+                Logger.d("Stream request succeeded, start reading")
                 val source = response.body?.source()
                 if (source == null) {
-                    Logger.e("响应体为空")
+                    Logger.e("Response body is empty")
                     onEvent("error", "Empty response body")
                     return@withContext
                 }
@@ -154,19 +154,19 @@ object LocalNetwork {
                             continue // 跳过空行
                         }
 
-                        Logger.d("读取第${lineCount}行: $line")
+                        Logger.d("Read line ${lineCount}: $line")
 
                         // 处理SSE格式的数据
                         when {
                             line.startsWith("data: ") -> {
                                 val data = line.substring(6) // 移除"data: "前缀
-                                Logger.d("处理数据: ${data.take(100)}...")
+                                Logger.d("Handle data: ${data.take(100)}...")
 
                                 if (data == "[DONE]") {
-                                    Logger.d("收到完成信号")
+                                    Logger.d("Done signal received")
                                     break
                                 } else if (data == "[START]") {
-                                    Logger.d("SSE连接已建立")
+                                    Logger.d("SSE connection established")
                                 } else {
                                     onEvent("message", data)
                                 }
@@ -174,27 +174,27 @@ object LocalNetwork {
 
                             line.startsWith("event: ") -> {
                                 val eventType = line.substring(7) // 移除"event: "前缀
-                                Logger.d("事件类型: $eventType")
+                                Logger.d("Event type: $eventType")
                             }
 
                             line.startsWith("id: ") -> {
                                 val id = line.substring(4) // 移除"id: "前缀
-                                Logger.d("事件ID: $id")
+                                Logger.d("Event id: $id")
                             }
 
                             else -> {
-                                Logger.d("未知SSE行: $line")
+                                Logger.d("Unknown SSE line: $line")
                             }
                         }
                     }
-                    Logger.d("流式响应处理完成，共读取${lineCount}行")
+                    Logger.d("Stream finished: lines=${lineCount}")
                 }.onFailure {
-                    Logger.e("读取流式响应失败: ${it.message}", it)
+                    Logger.e("Failed to read stream: ${it.message}", it)
                     onEvent("error", it.message ?: "Unknown error")
                 }
             }
         }.onFailure {
-            Logger.e("创建流式请求失败: ${it.message}", it)
+            Logger.e("Failed to create stream request: ${it.message}", it)
             onEvent("error", it.message ?: "Unknown error")
         }
     }

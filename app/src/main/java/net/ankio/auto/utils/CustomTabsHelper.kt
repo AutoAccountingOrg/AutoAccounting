@@ -36,7 +36,7 @@ object CustomTabsHelper {
             builder.build().launchUrl(context, finalUri)
             true
         }.getOrElse { e ->
-            Logger.e("CustomTabs启动失败: ${e.message}", e)
+            Logger.e("Failed to launch CustomTabs: ${e.message}", e)
             false
         }
     }
@@ -72,7 +72,7 @@ object CustomTabsHelper {
             context.startActivity(intent)
             true
         }.getOrElse { e ->
-            Logger.e("浏览器启动失败: ${e.message}", e)
+            Logger.e("Failed to launch browser: ${e.message}", e)
             false
         }
     }
@@ -93,7 +93,7 @@ object CustomTabsHelper {
         runCatching {
             SystemUtils.copyToClipboard(url)
         }.onFailure { e ->
-            Logger.e("复制到剪贴板失败: ${e.message}", e)
+            Logger.e("Failed to copy to clipboard: ${e.message}", e)
         }
     }
 }

@@ -168,7 +168,7 @@ private suspend fun executeTask(taskId: Long) {
     val dao = Db.get().analysisTaskDao()
 
     runCatchingExceptCancel {
-        ServerLog.d("AI分析任务开始执行，ID: $taskId")
+        ServerLog.d("AI analysis task started: id=$taskId")
         val task = dao.getById(taskId) ?: return
 
         // AI功能总开关或AI月度摘要关闭时，直接标记失败并返回
@@ -180,18 +180,18 @@ private suspend fun executeTask(taskId: Long) {
                 errorMessage = message
                 updateTime = System.currentTimeMillis()
             })
-            ServerLog.d("AI分析任务被跳过：$message, ID: $taskId")
+            ServerLog.d("AI analysis task skipped: id=$taskId, reason=$message")
             return
         }
 
         // 更新状态为处理中
         dao.updateStatus(taskId, AnalysisTaskStatus.PROCESSING)
         dao.updateProgress(taskId, 10)
-        ServerLog.d("AI分析任务进入处理中，ID: $taskId")
+        ServerLog.d("AI analysis task processing: id=$taskId")
 
         // 获取账单摘要、样本与结构化数据，减少AI解析歧义
         val dataSummary = SummaryService.generateSummary(task.startTime, task.endTime, task.title)
-        ServerLog.d("AI分析摘要已生成，ID: $taskId")
+        ServerLog.d("AI analysis summary generated: id=$taskId")
 
         if (dataSummary.isEmpty()) {
             error("AI分析失败: 收支数据为空")
@@ -216,10 +216,10 @@ $dataSummary
 
         // 调用AI生成分析报告
         var aiResult = AiManager.getInstance().request(SettingUtils.aiSummaryPrompt(), userInput)
-        ServerLog.d("AI请求已返回，ID: $taskId, success=${aiResult.isSuccess}")
+        ServerLog.d("AI response received: id=$taskId, success=${aiResult.isSuccess}")
         // 结果不是合法 JSON 时重试一次（本地/小模型偶发括号缺失）
         if (aiResult.isSuccess && extractJsonObject(aiResult.getOrNull()) == null && looksLikeJson(aiResult.getOrNull())) {
-            ServerLog.w("AI分析结果不是合法 JSON，重试一次，ID: $taskId")
+            ServerLog.w("AI analysis result is not valid JSON, retry once: id=$taskId")
             aiResult = AiManager.getInstance().request(SettingUtils.aiSummaryPrompt(), userInput)
         }
 
@@ -239,7 +239,7 @@ $dataSummary
                     updateTime = System.currentTimeMillis()
                 })
 
-                ServerLog.d("AI分析任务完成，ID: $taskId")
+                ServerLog.d("AI analysis task finished: id=$taskId")
             } else {
                 error("AI返回内容为空")
             }
@@ -248,7 +248,7 @@ $dataSummary
         }
 
     }.onFailure { e ->
-        ServerLog.e("执行AI分析任务失败，ID: $taskId", e)
+        ServerLog.e("AI analysis task failed: id=$taskId", e)
         dao.updateStatus(taskId, AnalysisTaskStatus.FAILED)
         val task = dao.getById(taskId)
         if (task != null) {
@@ -268,10 +268,10 @@ private fun resumePendingTasks() {
         delay(3000)
         val dao = Db.get().analysisTaskDao()
         val pendingTasks = dao.getByStatus(AnalysisTaskStatus.PENDING)
-        ServerLog.d("待处理任务恢复检查，数量=${pendingTasks.size}")
+        ServerLog.d("Check pending tasks to resume: count=${pendingTasks.size}")
         if (pendingTasks.isEmpty()) return@withIO
         pendingTasks.forEach { task ->
-            ServerLog.d("恢复执行待处理任务，ID: ${task.id}")
+            ServerLog.d("Resume pending task: id=${task.id}")
             executeTask(task.id)
         }
     }

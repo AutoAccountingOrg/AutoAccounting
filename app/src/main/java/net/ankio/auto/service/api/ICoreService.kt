@@ -59,7 +59,7 @@ abstract class ICoreService {
             try {
                 block()
             } catch (e: CancellationException) {
-                Logger.d("服务已取消: ${e.message}")
+                Logger.d("Service cancelled: ${e.message}")
             }
         }
     }

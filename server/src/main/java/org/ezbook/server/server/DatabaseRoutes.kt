@@ -92,7 +92,7 @@ fun Route.databaseRoutes(context: Context) {
                 runCatching { file.delete() }
 
             }.onFailure {
-                ServerLog.e("数据库导出失败：${it.message}", it)
+                ServerLog.e("Database export failed: ${it.message}", it)
                 call.respond(ResultModel.error(500, "Database export failed: ${it.message}"))
             }
         }
@@ -108,7 +108,7 @@ fun Route.databaseRoutes(context: Context) {
             runCatchingExceptCancel {
                 handleImport(call)
             }.onFailure {
-                ServerLog.e("数据库导入失败：${it.message}", it)
+                ServerLog.e("Database import failed: ${it.message}", it)
                 call.respond(ResultModel.error(500, "Database import failed: ${it.message}"))
             }
         }
@@ -117,7 +117,7 @@ fun Route.databaseRoutes(context: Context) {
             runCatchingExceptCancel {
                 handleImport(call)
             }.onFailure {
-                ServerLog.e("数据库导入失败：${it.message}", it)
+                ServerLog.e("Database import failed: ${it.message}", it)
                 call.respond(ResultModel.error(500, "Database import failed: ${it.message}"))
             }
         }
@@ -133,7 +133,7 @@ fun Route.databaseRoutes(context: Context) {
                 Db.clear(context)
                 call.respond(ResultModel.ok("Database cleared"))
             }.onFailure {
-                ServerLog.e("清空数据库失败：${it.message}", it)
+                ServerLog.e("Failed to clear database: ${it.message}", it)
                 call.respond(ResultModel.error(500, "Database clear failed: ${it.message}"))
             }
         }

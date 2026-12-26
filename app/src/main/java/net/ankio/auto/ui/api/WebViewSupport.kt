@@ -55,7 +55,7 @@ object WebViewSupport {
                 if (ready) return
                 ready = true
                 evaluateJavascript(themeScript(isDark)) { visibility = View.VISIBLE }
-                Logger.d("[WebView] Material 3 颜色已注入")
+                Logger.d("[WebView] Material 3 colors injected")
                 onReady()
             }
         }

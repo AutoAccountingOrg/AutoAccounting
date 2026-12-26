@@ -17,7 +17,7 @@ class BillExportWorker(context: Context, params: WorkerParameters) : CoroutineWo
         return result.fold(
             onSuccess = {
                 Logger.d(
-                    "账单导出完成: day=$day states=${it.stateCounts} pulled=${it.pulled} " +
+                    "Bill export finished: day=$day states=${it.stateCounts} pulled=${it.pulled} " +
                         "posted=${it.posted} failed=0 elapsed_ms=${SystemClock.elapsedRealtime() - started}"
                 )
                 Result.success()
@@ -25,7 +25,7 @@ class BillExportWorker(context: Context, params: WorkerParameters) : CoroutineWo
             onFailure = { error ->
                 val failure = error as? BillExportFailure
                 Logger.e(
-                    "账单导出失败: day=$day states=${failure?.stateCounts.orEmpty()} " +
+                    "Bill export failed: day=$day states=${failure?.stateCounts.orEmpty()} " +
                         "posted=${failure?.posted ?: 0} failed=1 " +
                         "error=${failure?.kind ?: "unknown"} " +
                         "elapsed_ms=${SystemClock.elapsedRealtime() - started}"

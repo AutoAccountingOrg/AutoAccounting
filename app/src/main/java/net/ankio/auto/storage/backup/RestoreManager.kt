@@ -72,12 +72,12 @@ class RestoreManager(private val context: Context) {
                 inputStream.close()
             }
 
-            Logger.i("本地恢复完成")
+            Logger.i("Local restore finished")
             // BackupFileManager 已经处理了重启逻辑
             BackupResult.Success(Unit)
 
         } catch (e: Exception) {
-            Logger.e("本地恢复失败", e)
+            Logger.e("Local restore failed", e)
             BackupResult.Failure(
                 message = when {
                     e.message?.contains("无法打开") == true ->
@@ -132,7 +132,7 @@ class RestoreManager(private val context: Context) {
                 fileManager.unpackData(targetFile)
             }.getOrThrow()
 
-            Logger.i("WebDAV恢复完成")
+            Logger.i("WebDAV restore finished")
             withMain {
                 loadingUtils?.close()
             }
@@ -140,7 +140,7 @@ class RestoreManager(private val context: Context) {
             BackupResult.Success(Unit)
 
         } catch (e: Exception) {
-            Logger.e("WebDAV恢复失败", e)
+            Logger.e("WebDAV restore failed", e)
             withMain {
                 loadingUtils?.close()
             }

@@ -99,7 +99,7 @@ class AnalysisDetailPage : ComposePage() {
                 val file = newShareFile()
                 withContext(Dispatchers.IO) { file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
                 shareFile(file)
-            }.onFailure { Logger.e("分享失败", it) }
+            }.onFailure { Logger.e("Share failed", it) }
             loading.close()
         }
     }
@@ -112,7 +112,7 @@ class AnalysisDetailPage : ComposePage() {
                 val file = newShareFile()
                 withContext(Dispatchers.IO) { file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
                 shareFile(file)
-            }.onFailure { Logger.e("分享失败", it); ToastUtils.error(getString(R.string.analysis_generating_image) + ": ${it.message}") }
+            }.onFailure { Logger.e("Share failed", it); ToastUtils.error(getString(R.string.analysis_generating_image) + ": ${it.message}") }
         }
     }
 

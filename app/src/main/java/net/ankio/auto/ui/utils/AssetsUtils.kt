@@ -114,16 +114,16 @@ object AssetsUtils {
     ): String {
         // 1. 首先尝试通过卡号匹配
         val number = Regex("\\d+").find(raw)?.value ?: ""
-        Logger.d("识别到卡号：$number")
+        Logger.d("Card number detected: $number")
         if (number.isNotEmpty()) {
             list.find { it.name.contains(number.trim()) }?.let { asset ->
-                Logger.d("找到对应数据：${asset.name}")
+                Logger.d("Asset matched by card number: ${asset.name}")
                 return asset.name
             }
         }
 
         // 2. 如果卡号匹配失败，进行文本相似度匹配
-        Logger.d("未通过卡号找到数据，开始使用文本匹配查找。")
+        Logger.d("No asset matched by card number, fall back to text matching")
 
         // 预处理输入文本
         val cleanInput = raw.cleanText(number)
@@ -133,7 +133,7 @@ object AssetsUtils {
 
         list.forEach { asset ->
             val cleanAssetName = asset.name.cleanText()
-            Logger.d("尝试匹配：$cleanInput => $cleanAssetName")
+            Logger.d("Try match: $cleanInput => $cleanAssetName")
 
             val similarity = calculateConsecutiveSimilarity(cleanAssetName, cleanInput)
 
@@ -141,7 +141,7 @@ object AssetsUtils {
             if (similarity >= bestMatch.similarity && similarity > 0) {
                 val length = cleanAssetName.length
                 val diff = length - similarity
-                Logger.d("相似度（$cleanInput,${asset.name}）：$similarity，差异：$diff")
+                Logger.d("Similarity($cleanInput, ${asset.name}): similarity=$similarity, diff=$diff")
                 if (diff < bestMatch.diff) {
                     if (similarity == 2 && cleanInput.startsWith("中国")) return@forEach
                     bestMatch = BestMatch(asset.name, similarity, diff)
@@ -175,7 +175,7 @@ object AssetsUtils {
 
     private suspend fun handleEmptyMapping(accountName: String): String? {
         val list = AssetsMapAPI.list(1, 10000)
-        Logger.d("处理空映射：账户名=$accountName，匹配列表=$list")
+        Logger.d("Handle empty mapping: account=$accountName, candidates=$list")
         return list.firstOrNull { it.regex && accountName.contains(it.name) }?.mapName
     }
     /**
@@ -194,7 +194,7 @@ object AssetsUtils {
             val mapName = AssetsMapAPI.getByName(billInfoModel.accountNameFrom)
             val assetName = AssetsAPI.getByName(billInfoModel.accountNameFrom)
 
-            Logger.d("资产映射：账单=$billInfoModel，映射名=$mapName，资产名=$assetName")
+            Logger.d("Asset mapping: bill=$billInfoModel, mapName=$mapName, asset=$assetName")
             if (assetName == null) {
                 if (mapName == null) {
                     if (!listOf(BillType.IncomeLending, BillType.IncomeRepayment).contains(
@@ -218,7 +218,7 @@ object AssetsUtils {
         if (billInfoModel.accountNameTo.isNotEmpty()) {
             val mapName = AssetsMapAPI.getByName(billInfoModel.accountNameTo)
             val assetName = AssetsAPI.getByName(billInfoModel.accountNameTo)
-            Logger.d("资产映射：账单=$billInfoModel，映射名=$mapName，资产名=$assetName")
+            Logger.d("Asset mapping: bill=$billInfoModel, mapName=$mapName, asset=$assetName")
             if (assetName == null) {
                 if (mapName == null) {
                     if (!listOf(BillType.ExpendLending, BillType.ExpendRepayment).contains(

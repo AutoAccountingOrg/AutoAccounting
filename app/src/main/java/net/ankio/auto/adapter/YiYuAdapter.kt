@@ -139,7 +139,7 @@ class YiYuAdapter : IAppAdapter {
         }
 
         val uri = url.toString().toUri()
-        Logger.i("目标应用uri：$uri")
+        Logger.i("Target app uri: $uri")
 
         // 4) 通过隐式 Intent 拉起一羽记账
         val intent = Intent(Intent.ACTION_VIEW, uri).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }

@@ -116,7 +116,7 @@ object AiAPI {
         model: String? = null
     ) = withContext(Dispatchers.IO) {
         try {
-            Logger.d("开始流式AI请求")
+            Logger.d("AI stream request started")
             val payload = mutableMapOf(
                 "system" to systemPrompt,
                 "user" to userPrompt
@@ -127,41 +127,41 @@ object AiAPI {
             model?.takeIf { it.isNotEmpty() }?.let { payload["model"] = it }
 
             val body = Gson().toJson(payload)
-            Logger.d("请求体: ${body.take(200)}...")
+            Logger.d("Request body: ${body.take(200)}...")
 
             LocalNetwork.postStream("/ai/request/stream", body) { event, data ->
-                Logger.d("收到SSE事件: event=$event, data=${data.take(100)}...")
+                Logger.d("SSE event received: event=$event, data=${data.take(100)}...")
                 when (event) {
                     "message" -> {
                         // 处理标准SSE消息
                         if (data == "[DONE]") {
-                            Logger.d("流式请求完成")
+                            Logger.d("AI stream request finished")
                             onComplete()
                         } else if (data.startsWith("{\"type\":\"connected\"}")) {
-                            Logger.d("SSE连接已建立")
+                            Logger.d("SSE connection established")
                         } else {
-                            Logger.d("收到数据块: ${data.take(50)}...")
+                            Logger.d("Data block received: ${data.take(50)}...")
                             onChunk(data)
                         }
                     }
 
                     "chunk" -> {
-                        Logger.d("收到chunk数据: ${data.take(50)}...")
+                        Logger.d("Chunk received: ${data.take(50)}...")
                         onChunk(data)
                     }
 
                     "done" -> {
-                        Logger.d("流式请求完成")
+                        Logger.d("AI stream request finished")
                         onComplete()
                     }
 
                     "error" -> {
-                        Logger.e("流式请求错误: $data")
+                        Logger.e("AI stream request error: $data")
                         onError(data)
                     }
 
                     else -> {
-                        Logger.d("未知事件类型: $event, 数据: $data")
+                        Logger.d("Unknown event: event=$event, data=$data")
                     }
                 }
             }

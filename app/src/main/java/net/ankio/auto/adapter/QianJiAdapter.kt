@@ -119,7 +119,7 @@ class QianJiAdapter : IAppAdapter {
         val intent = Intent(Intent.ACTION_VIEW, uriBuilder.toString().toUri()).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
-        Logger.i("目标应用uri：${uriBuilder}")
+        Logger.i("Target app uri: ${uriBuilder}")
         // Xposed 下由 Hook 在钱迹写库成功后标已同步；非 Xposed 没有回执，只能拉起成功即标记
         SystemUtils.startActivityIfResolvable(intent, name) {
             if (!WorkMode.isXposedOrLSPatch()) {

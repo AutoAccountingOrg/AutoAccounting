@@ -33,7 +33,7 @@ class ErrorActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val detail = intent?.getStringExtra("msg") ?: getString(R.string.unknown_error)
         val summary = errorSummary(detail, getString(R.string.unknown_error))
-        Logger.e("ErrorActivity显示错误页面", Exception(summary))
+        Logger.e("ErrorActivity shows error page", Exception(summary))
         setContent {
             AutoTheme { ThemeSurface { ErrorScreen(summary, detail, onRestart = SystemUtils::restart) } }
         }

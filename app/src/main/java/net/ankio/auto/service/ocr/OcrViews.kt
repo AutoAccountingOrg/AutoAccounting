@@ -239,7 +239,7 @@ class OcrViews {
                     windowManager?.removeViewImmediate(view)
                 }
             } catch (e: Exception) {
-                Logger.w("移除OCR状态横幅失败: ${e.message}")
+                Logger.w("Failed to remove OCR status banner: ${e.message}")
             }
         }
         host?.destroy()

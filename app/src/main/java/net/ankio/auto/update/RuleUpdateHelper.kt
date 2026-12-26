@@ -161,7 +161,7 @@ object RuleUpdateHelper {
                 PrefManager.ruleUpdate = updateModel.date
                 withMain { ToastUtils.info(R.string.update_success) }
             } catch (e: Exception) {
-                Logger.e("更新规则错误", e)
+                Logger.e("Rule update failed", e)
                 withMain { ToastUtils.error(R.string.update_error) }
             } finally {
                 withMain { loading?.close() }

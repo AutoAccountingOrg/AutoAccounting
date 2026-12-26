@@ -74,7 +74,7 @@ class SystemPreferencePage : PrefsPage() {
                 ToastUtils.info(R.string.clear_success)
                 SystemUtils.restart()
             } catch (e: Exception) {
-                Logger.e("清除数据库失败", e)
+                Logger.e("Failed to clear database", e)
                 ToastUtils.error(getString(R.string.clear_database_failed, e.message))
             } finally {
                 loading.close()

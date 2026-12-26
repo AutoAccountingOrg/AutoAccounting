@@ -30,10 +30,10 @@ object ServerLog : BaseLogger() {
     override fun logcatFormater(
         priority: LogLevel, file: String, line: Int, msg: String, tr: Throwable?
     ): String {
-        var prefix = "[ 自动记账S ]"
-        if (line != -1) prefix = "$prefix($file:$line) "
+        var prefix = "[ Auto:Server ]"
+        if (line != -1) prefix = "$prefix($file:$line)"
 
-        return prefix + "$msg\n${tr?.stackTrace?.joinToString("\n") ?: ""}".trimEnd()
+        return "$prefix $msg\n${tr?.stackTrace?.joinToString("\n") ?: ""}".trimEnd()
     }
 
     override fun logModelFormater(

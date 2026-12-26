@@ -93,7 +93,7 @@ class BackupFileManager(private val context: Context) {
             // 解压文件
             loading?.setText(context.getString(R.string.restore_extracting))
             ZipUtils.unzip(file.absolutePath, backupDir.absolutePath) {
-                Logger.d("解压进度: $it")
+                Logger.d("Unzip progress: $it")
             }
             file.delete()
 
@@ -184,7 +184,7 @@ class BackupFileManager(private val context: Context) {
         indexFile.delete()
 
         val backupInfo = Gson().fromJson(json, JsonObject::class.java)
-        Logger.d("备份文件信息: $backupInfo")
+        Logger.d("Backup file info: $backupInfo")
 
         // 检查版本兼容性
         val version = backupInfo.get("version").asInt
@@ -210,7 +210,7 @@ class BackupFileManager(private val context: Context) {
         shrinkDatabaseForImport(dbFile)
         val requestUtils = RequestsUtils()
         val result = requestUtils.put("${LocalNetwork.baseUrl}/db/import", dbFile)
-        Logger.d("数据库导入结果: $result")
+        Logger.d("Database import result: $result")
     }
 
     /**
@@ -234,9 +234,9 @@ class BackupFileManager(private val context: Context) {
                 db.execSQL("DELETE FROM LogModel")
                 db.execSQL("VACUUM")
             }
-            Logger.d("导入前数据库瘦身完成: ${dbFile.length()} bytes")
+            Logger.d("Database slimmed before import: ${dbFile.length()} bytes")
         }.onFailure {
-            Logger.w("导入前数据库瘦身失败，将按原始大小传输: ${it.message}")
+            Logger.w("Failed to slim database before import, transfer at original size: ${it.message}")
         }
     }
 
@@ -249,9 +249,9 @@ class BackupFileManager(private val context: Context) {
     private fun backupDataDirectory(backupDir: File) {
         try {
             val copied = PreferencesSnapshot.backup(File(context.applicationInfo.dataDir), backupDir)
-            if (copied) Logger.d("配置备份完成") else Logger.w("shared_prefs 不存在，跳过配置备份")
+            if (copied) Logger.d("Preferences backup finished") else Logger.w("shared_prefs not found, skip preferences backup")
         } catch (e: Exception) {
-            Logger.w("配置备份失败: ${e.message}")
+            Logger.w("Preferences backup failed: ${e.message}")
         }
     }
 
@@ -264,9 +264,9 @@ class BackupFileManager(private val context: Context) {
     private fun restoreDataDirectory(backupDir: File) {
         try {
             val result = PreferencesSnapshot.restore(backupDir, File(context.applicationInfo.dataDir))
-            Logger.d("配置恢复结果: $result")
+            Logger.d("Preferences restore result: $result")
         } catch (e: Exception) {
-            Logger.w("配置恢复失败: ${e.message}")
+            Logger.w("Preferences restore failed: ${e.message}")
         }
     }
 }

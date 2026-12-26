@@ -49,13 +49,13 @@ object TransferRecognizer {
             billInfoModel.type != BillType.Expend &&
             billInfoModel.type != BillType.Transfer
         ) {
-            ServerLog.d("转账识别：账单类型不支持，跳过")
+            ServerLog.d("Transfer detection skipped: unsupported bill type")
             return null
         }
 
         // 检查是否启用转账识别
         if (!SettingUtils.featureAssetManager() || !SettingUtils.autoTransferRecognition()) {
-            ServerLog.d("转账识别：未启用，跳过")
+            ServerLog.d("Transfer detection disabled, skip")
             return null
         }
 
@@ -65,7 +65,7 @@ object TransferRecognizer {
         val startTime = billInfoModel.time - timeWindowMillis
         val endTime = billInfoModel.time + timeWindowMillis
 
-        ServerLog.d("转账识别：查询 id=${billInfoModel.id}, 金额=${billInfoModel.money}, 类型=${billInfoModel.type}, 时间窗口=${timeThresholdSeconds}秒")
+        ServerLog.d("Transfer candidate query: id=${billInfoModel.id}, money=${billInfoModel.money}, type=${billInfoModel.type}, window=${timeThresholdSeconds}s")
 
         /**
          *      * 1. Income + Expend → Transfer（账户间转账）
@@ -129,7 +129,7 @@ object TransferRecognizer {
         currentBill: BillInfoModel,
         transferBill: BillInfoModel
     ) {
-        ServerLog.d("转账处理：合并 parentId=${transferBill.id}(${transferBill.type}), currentId=${currentBill.id}(${currentBill.type})")
+        ServerLog.d("Transfer merge: parentId=${transferBill.id}(${transferBill.type}), currentId=${currentBill.id}(${currentBill.type})")
 
         // 合并前先规范化账户位置：
         // Income 的 accountNameFrom 实际是转入账户，需要移到 accountNameTo
@@ -154,7 +154,7 @@ object TransferRecognizer {
         // 更新数据库
         BillMerger.saveBillGroup(currentBill, transferBill)
 
-        ServerLog.d("转账处理：合并完成，父账单类型=${transferBill.type}")
+        ServerLog.d("Transfer merge finished: parentType=${transferBill.type}")
     }
 
     /**
@@ -167,7 +167,7 @@ object TransferRecognizer {
      */
     internal fun normalizeAccountPosition(bill: BillInfoModel) {
         if (bill.type == BillType.Income && bill.accountNameTo.isEmpty() && bill.accountNameFrom.isNotEmpty()) {
-            ServerLog.d("规范化账户位置：Income 账单 ${bill.id}，将 accountNameFrom='${bill.accountNameFrom}' 移到 accountNameTo")
+            ServerLog.d("Normalize account position: income bill ${bill.id}, move accountNameFrom='${bill.accountNameFrom}' to accountNameTo")
             bill.accountNameTo = bill.accountNameFrom
             bill.accountNameFrom = ""
         }

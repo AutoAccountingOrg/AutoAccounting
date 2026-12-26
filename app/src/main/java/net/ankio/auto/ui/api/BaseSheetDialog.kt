@@ -91,8 +91,8 @@ abstract class BaseSheetDialog(context: Context) : LifecycleOwner, DefaultLifecy
             invokeOnCompletion { e ->
                 when (e) {
                     null -> Unit
-                    is CancellationException -> Logger.d("Dialog协程已取消: ${e.message}")
-                    else -> Logger.e("Dialog协程执行异常: ${javaClass.simpleName}", e)
+                    is CancellationException -> Logger.d("Dialog coroutine cancelled: ${e.message}")
+                    else -> Logger.e("Dialog coroutine error: ${javaClass.simpleName}", e)
                 }
             }
         }
@@ -119,23 +119,23 @@ abstract class BaseSheetDialog(context: Context) : LifecycleOwner, DefaultLifecy
 
     open fun show(cancel: Boolean = false) {
         if (hostLifecycleOwner.lifecycle.currentState == Lifecycle.State.DESTROYED) {
-            Logger.w("无法显示对话框：宿主生命周期已销毁")
+            Logger.w("Cannot show dialog: host lifecycle destroyed")
             return
         }
         (ctx as? Activity)?.let {
             if (it.isFinishing || it.isDestroyed) {
-                Logger.w("无法显示对话框：Activity 未运行")
+                Logger.w("Cannot show dialog: activity is not running")
                 return
             }
         }
-        Logger.d("显示对话框 - 悬浮窗模式: $isOverlay, 可取消: $cancel")
+        Logger.d("Show dialog: overlay=$isOverlay, cancelable=$cancel")
         // 仅在显示期间观察宿主（关闭时移除），避免已关闭的弹窗被宿主生命周期长期持有
         hostObservation.attach()
         sheet.cancelable = cancel
         sheet.shape = if (roundStyle()) ThemeSheetShape.FullyRounded else ThemeSheetShape.TopRounded
         runCatching { sheet.show { this@BaseSheetDialog.Content() } }
             .onFailure {
-                Logger.e("显示对话框失败", it)
+                Logger.e("Failed to show dialog", it)
                 hostObservation.detach()
             }
     }

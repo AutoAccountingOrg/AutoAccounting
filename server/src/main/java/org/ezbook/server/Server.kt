@@ -88,7 +88,7 @@ class Server(private val context: Application) {
          * 统一的协程异常处理器：防止单个异常导致整个作用域崩溃
          */
         private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-            ServerLog.e("协程执行异常: ${throwable.message}", throwable)
+            ServerLog.e("Coroutine error: ${throwable.message}", throwable)
         }
 
         /** 全局协程作用域 - 使用 SupervisorJob 防止异常传播 */

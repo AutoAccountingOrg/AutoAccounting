@@ -89,7 +89,7 @@ class XiaoXinAdapter : IAppAdapter {
         val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
-        Logger.i("目标应用uri：$url")
+        Logger.i("Target app uri: $url")
         SystemUtils.startActivityIfResolvable(intent, name) {
             AppAdapterManager.markSynced(billInfoModel)
         }

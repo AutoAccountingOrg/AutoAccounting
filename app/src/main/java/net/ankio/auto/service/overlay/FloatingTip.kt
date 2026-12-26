@@ -74,7 +74,7 @@ class FloatingTip(
     fun updateContent(bill: BillInfoModel) {
         val s = state ?: return
         if (!isVisible()) return
-        Logger.d("更新浮动提示内容: ${bill.id}")
+        Logger.d("Update floating tip: bill=${bill.id}")
         s.model = modelOf(bill, s.position)
     }
 
@@ -85,7 +85,7 @@ class FloatingTip(
      * @param onEvent 事件回调（点击、长按、超时）
      */
     fun show(bill: BillInfoModel, onEvent: (Event) -> Unit) {
-        Logger.d("为账单显示浮动提示: ${bill.id}")
+        Logger.d("Show floating tip: bill=${bill.id}")
         dismiss()
 
         val position = TipPosition.of(PrefManager.floatGravityPosition)
@@ -103,8 +103,8 @@ class FloatingTip(
         val created = OverlayComposeView(context) {
             FloatTipContent(
                 tipState,
-                onClick = { Logger.d("提示被点击"); finish(Event.Click) },
-                onLongClick = { Logger.d("提示被长按"); finish(Event.LongClick) },
+                onClick = { Logger.d("Floating tip clicked"); finish(Event.Click) },
+                onLongClick = { Logger.d("Floating tip long-clicked"); finish(Event.LongClick) },
             )
         }
         host = created
@@ -118,7 +118,7 @@ class FloatingTip(
             }
 
             override fun onFinish() {
-                Logger.d("倒计时结束，显示编辑器")
+                Logger.d("Countdown finished, show editor")
                 finish(Event.Timeout)
             }
         }
@@ -169,10 +169,10 @@ class FloatingTip(
 
                 view.visibility = View.VISIBLE
                 countDownTimer?.start()
-                Logger.d("提示窗口显示成功")
+                Logger.d("Floating tip window shown")
             }
         } catch (e: Exception) {
-            Logger.e("添加提示窗口失败", e)
+            Logger.e("Failed to add floating tip window", e)
             dismiss()
             // 失败时视为超时路径：直接回调上层使用其既有策略
             onEvent(Event.Timeout)
@@ -191,9 +191,9 @@ class FloatingTip(
         runCatching {
             if (created.view.isAttachedToWindow) {
                 windowManager.removeViewImmediate(created.view)
-                Logger.d("提示窗口移除成功")
+                Logger.d("Floating tip window removed")
             }
-        }.onFailure { Logger.w("移除提示窗口失败: ${it.message}") }
+        }.onFailure { Logger.w("Failed to remove floating tip window: ${it.message}") }
         created.destroy()
     }
 

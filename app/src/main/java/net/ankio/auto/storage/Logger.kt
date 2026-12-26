@@ -92,10 +92,10 @@ object Logger : BaseLogger() {
     override fun logcatFormater(
         priority: LogLevel, file: String, line: Int, msg: String, tr: Throwable?
     ): String {
-        var prefix = "[ 自动记账A ]"
-        if (line != -1) prefix = "$prefix($file:$line) "
+        var prefix = "[ Auto:App ]"
+        if (line != -1) prefix = "$prefix($file:$line)"
 
-        return prefix + "$msg\n${tr?.stackTrace?.joinToString("\n") ?: ""}".trimEnd()
+        return "$prefix $msg\n${tr?.stackTrace?.joinToString("\n") ?: ""}".trimEnd()
     }
 
     override fun logModelFormater(
@@ -129,19 +129,19 @@ object Logger : BaseLogger() {
 
         // 获取规则版本
         val ruleVersion = runCatching {
-            net.ankio.auto.utils.PrefManager.ruleVersion.ifEmpty { "未知" }
-        }.getOrElse { "获取失败" }
+            net.ankio.auto.utils.PrefManager.ruleVersion.ifEmpty { "unknown" }
+        }.getOrElse { "unavailable" }
 
         return buildString {
             appendLine("=".repeat(60))
-            appendLine("自动记账日志文件")
+            appendLine("AutoAccounting log")
             appendLine("=".repeat(60))
-            appendLine("导出时间: $timestamp")
-            appendLine("应用版本: $appVersion")
-            appendLine("规则版本: $ruleVersion")
-            appendLine("服务版本: ${server?.data}")
-            appendLine("安卓版本: $androidVersion")
-            appendLine("设备信息: $deviceInfo")
+            appendLine("Exported at: $timestamp")
+            appendLine("App version: $appVersion")
+            appendLine("Rule version: $ruleVersion")
+            appendLine("Server version: ${server?.data}")
+            appendLine("Android version: $androidVersion")
+            appendLine("Device: $deviceInfo")
             appendLine("=".repeat(60))
             appendLine()
         }

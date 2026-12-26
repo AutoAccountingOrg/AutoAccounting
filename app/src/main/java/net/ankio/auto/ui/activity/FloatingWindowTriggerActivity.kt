@@ -53,19 +53,19 @@ class FloatingWindowTriggerActivity : ComponentActivity() {
         }
 
         val type = intent.getStringExtra(INTENT_TYPE_KEY)
-        Logger.i("处理Intent: 类型=$type")
+        Logger.i("Handle intent: type=$type")
 
         // https://stackoverflow.com/questions/46173460/why-does-settings-candrawoverlays-method-in-android-8-returns-false-when-use
         // 应该是安卓的历史遗留问题
         // 取消悬浮窗权限检查，直接在服务里面catch权限异常进行跳转
 
         // 3. 确保服务就绪后启动服务
-        Logger.i("服务就绪，启动CoreService")
+        Logger.i("Service ready, start CoreService")
         try {
             CoreService.start(this, intent)
-            Logger.i("成功启动CoreService")
+            Logger.i("CoreService started")
         } catch (e: Exception) {
-            Logger.e("启动服务失败: ${e.message}", e)
+            Logger.e("Failed to start service: ${e.message}", e)
         } finally {
             exitActivity()
         }

@@ -52,16 +52,16 @@ class CategoryTool {
         categories: List<CategoryModel>
     ): String? {
         val prompt = getPrompt()
-        ServerLog.d("分类匹配请求：dataType=$dataType")
+        ServerLog.d("Category match request: dataType=$dataType")
 
         val categoryPaths = categoryPaths(categories)
         if (categoryPaths.isEmpty()) {
-            ServerLog.d("当前账本和账单类型没有可用分类，跳过AI分类")
+            ServerLog.d("No category available for current book and bill type, skip AI category match")
             return null
         }
         val fallback = fallbackCategory(categoryPaths)
         // 记录分类候选规模
-        ServerLog.d("分类候选统计：total=${categoryPaths.size}")
+        ServerLog.d("Category candidates: total=${categoryPaths.size}")
         // 组装上下文信息，帮助 AI 进行语义分类
         val user = """
 Input:
@@ -79,23 +79,23 @@ Input:
         """.trimIndent()
 
         // 调用 AI 进行分类选择
-        ServerLog.d("调用AI进行分类匹配...")
+        ServerLog.d("Request AI category match")
 
         val response = runCatchingExceptCancel {
             val resp = AiManager.getInstance().request(prompt, user).getOrThrow()
             if (resp.isEmpty()) {
                 // AI 无返回
-                ServerLog.d("AI分类返回空响应")
+                ServerLog.d("AI category match returned empty response")
             }
             resp
         }.getOrElse {
-            ServerLog.d("AI分类请求失败，使用当前账本的兜底分类")
+            ServerLog.d("AI category match failed, use fallback category of current book")
             return fallback
         }
 
         val selected = resolveCategoryPath(response, categories)
         if (selected == null) {
-            ServerLog.d("AI分类结果不在当前账本候选中，使用兜底分类")
+            ServerLog.d("AI category is not a candidate of current book, use fallback category")
         }
         return selected ?: fallback
     }

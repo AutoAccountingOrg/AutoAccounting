@@ -83,7 +83,7 @@ fun Route.billRoutes() {
                 Long.MAX_VALUE
             }
 
-            ServerLog.d("获取分组账单列表：year=$year, month=$month, type=$type, hasKeyword=${keyword.isNotEmpty()}")
+            ServerLog.d("List grouped bills: year=$year, month=$month, type=$type, hasKeyword=${keyword.isNotEmpty()}")
 
             // 获取整月数据（不分页）
             val bills = Db.get().billInfoDao().getBillsByTimeRange(startTime, endTime)
@@ -172,7 +172,7 @@ fun Route.billRoutes() {
             val json =
                 com.google.gson.Gson().fromJson(requestBody, com.google.gson.JsonObject::class.java)
             val id = json?.get("id")?.asLong ?: 0
-            ServerLog.d("删除账单：$id")
+            ServerLog.d("Delete bill: $id")
             Db.get().billInfoDao().deleteId(id)
             Db.get().billInfoDao().deleteGroup(id)
             call.respond(ResultModel.ok(0))

@@ -43,13 +43,13 @@ object BillManager {
      *         注意：返回的父账单分类信息已被清空，需要调用方重新分类
      */
     suspend fun groupBillInfo(billInfoModel: BillInfoModel): BillInfoModel? {
-        ServerLog.d("账单处理：开始，bill=${billInfoModel.id}, money=${billInfoModel.money}, type=${billInfoModel.type}")
+        ServerLog.d("Bill processing started: bill=${billInfoModel.id}, money=${billInfoModel.money}, type=${billInfoModel.type}")
 
         var current = billInfoModel
         // 优先检查转账识别
         val transferBill = TransferRecognizer.recognize(current)
         if (transferBill != null) {
-            ServerLog.d("账单处理：识别到转账账单，parentId=${transferBill.id}, currentId=${current.id}")
+            ServerLog.d("Transfer bill detected: parentId=${transferBill.id}, currentId=${current.id}")
             TransferRecognizer.process(current, transferBill)
             current = transferBill
             return current
@@ -58,11 +58,11 @@ object BillManager {
         // 检查重复账单
         val duplicateBill = DuplicateDetector.detect(current)
         if (duplicateBill != null) {
-            ServerLog.d("账单处理：识别到重复账单，parentId=${duplicateBill.id}, currentId=${current.id}")
+            ServerLog.d("Duplicate bill detected: parentId=${duplicateBill.id}, currentId=${current.id}")
             return duplicateBill
         }
 
-        ServerLog.d("账单处理：未匹配到重复或转账账单")
+        ServerLog.d("No duplicate or transfer bill matched")
         return null
     }
 

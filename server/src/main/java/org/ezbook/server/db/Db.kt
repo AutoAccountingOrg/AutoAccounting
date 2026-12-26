@@ -117,7 +117,7 @@ object Db {
                     name.endsWith(".db")
                 ) {
                     if (file.delete()) {
-                        ServerLog.d("已清理历史备份临时文件：${file.absolutePath}")
+                        ServerLog.d("Stale backup temp file removed: ${file.absolutePath}")
                     }
                 }
             }
@@ -126,11 +126,11 @@ object Db {
             val stagingFile = context.getDatabasePath("db_backup.db")
             if (stagingFile.exists()) {
                 if (stagingFile.delete()) {
-                    ServerLog.d("已清理导入阶段临时文件：${stagingFile.absolutePath}")
+                    ServerLog.d("Import staging file removed: ${stagingFile.absolutePath}")
                 }
             }
         }.onFailure { e ->
-            ServerLog.e("清理历史备份临时文件失败：${e.message}", e)
+            ServerLog.e("Failed to remove stale backup temp files: ${e.message}", e)
         }
     }
 
@@ -156,9 +156,9 @@ object Db {
 
             // 使用VACUUM INTO进行安全备份，无需关闭数据库
             db.openHelper.writableDatabase.execSQL("VACUUM INTO '${dbNewFile.absolutePath}'")
-            ServerLog.d("数据库已安全复制到：${dbNewFile.absolutePath}")
+            ServerLog.d("Database copied to: ${dbNewFile.absolutePath}")
         }.onFailure { e ->
-            ServerLog.e("数据库VACUUM复制失败，回退到文件复制：${e.message}", e)
+            ServerLog.e("Database VACUUM copy failed, fall back to file copy: ${e.message}", e)
             // 如果VACUUM INTO失败，回退到文件复制（但仍需要同步）
             val originalDbFile = context.getDatabasePath(DATABASE_NAME)
             if (originalDbFile.exists()) {
@@ -178,7 +178,7 @@ object Db {
                 copy.execSQL("VACUUM")
             }
         }.onFailure { e ->
-            ServerLog.e("清理备份副本日志失败：${e.message}", e)
+            ServerLog.e("Failed to clear logs in backup copy: ${e.message}", e)
         }
 
         return dbNewFile
@@ -213,7 +213,7 @@ object Db {
             runCatchingExceptCancel {
                 // 复制导入文件
                 file.copyTo(dbFile, overwrite = true)
-                ServerLog.d("数据库导入成功：${dbFile.absolutePath}")
+                ServerLog.d("Database imported: ${dbFile.absolutePath}")
 
                 // 删除备份文件
                 if (backupFile.exists()) {
@@ -228,7 +228,7 @@ object Db {
                 throw e
             }
         }.onFailure { e ->
-            ServerLog.e("数据库导入失败：${e.message}", e)
+            ServerLog.e("Database import failed: ${e.message}", e)
             throw e
         }.also {
             // 重新初始化数据库
@@ -257,12 +257,12 @@ object Db {
             filesToDelete.forEach { file ->
                 if (file.exists()) {
                     file.delete()
-                    ServerLog.d("删除文件：${file.absolutePath}")
+                    ServerLog.d("File deleted: ${file.absolutePath}")
                 }
             }
-            ServerLog.d("数据库清空成功")
+            ServerLog.d("Database cleared")
         }.onFailure { e ->
-            ServerLog.e("清空数据库失败：${e.message}", e)
+            ServerLog.e("Failed to clear database: ${e.message}", e)
             throw e
         }.also {
             // 重新初始化数据库

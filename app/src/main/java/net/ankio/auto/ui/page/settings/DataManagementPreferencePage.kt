@@ -103,14 +103,14 @@ class DataManagementPreferencePage : PrefsPage() {
                     when {
                         list.isFailure -> {
                             ToastUtils.error(DataManagementPrefs.webdavErrorMessage(requireContext(), list.exceptionOrNull()))
-                            Logger.e("获取WebDAV备份列表失败", list.exceptionOrNull())
+                            Logger.e("Failed to list WebDAV backups", list.exceptionOrNull())
                         }
                         latest != null -> toast(restoreManager.restoreFromWebDAV(requireActivity() as HomeActivity, latest), R.string.restore_success)
                         else -> ToastUtils.error(getString(R.string.backup_not_found))
                     }
                 } catch (e: Exception) {
                     ToastUtils.error(DataManagementPrefs.webdavErrorMessage(requireContext(), e))
-                    Logger.e("WebDAV恢复失败", e)
+                    Logger.e("WebDAV restore failed", e)
                 }
             }
         }

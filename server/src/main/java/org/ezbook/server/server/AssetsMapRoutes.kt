@@ -180,22 +180,22 @@ private data class DeleteRequest(
  */
 private suspend fun reapplyAssetMappingToHistoryData() {
 
-    ServerLog.d("开始重新应用资产映射到最近3个月的历史数据")
+    ServerLog.d("Reapply asset mapping to bills of the last 3 months")
 
     val db = Db.get()
 
     // 计算3个月前的时间戳
     val threeMonthsAgo = calculateThreeMonthsAgo()
-    ServerLog.d("处理时间范围: ${Date(threeMonthsAgo)} 至今")
+    ServerLog.d("Time range: ${Date(threeMonthsAgo)} to now")
 
     val totalBills = db.billInfoDao().getRecentBillsCount(threeMonthsAgo)
     val batchSize = 100 // 每批处理100条记录
     var processedCount = 0
 
-    ServerLog.d("最近3个月账单数量: $totalBills")
+    ServerLog.d("Bills of the last 3 months: count=$totalBills")
 
     if (totalBills == 0) {
-        ServerLog.d("没有找到最近3个月的账单，操作结束")
+        ServerLog.d("No bills in the last 3 months, stop")
         return
     }
     val assetsMap = AssetsMap()
@@ -221,15 +221,15 @@ private suspend fun reapplyAssetMappingToHistoryData() {
 
                 processedCount++
             } catch (e: Exception) {
-                ServerLog.e("处理账单 ${bill.id} 时出错: ${e.message}")
+                ServerLog.e("Failed to process bill ${bill.id}: ${e.message}")
             }
         }
 
         // 每处理一批后记录进度
-        ServerLog.d("已处理账单: $processedCount / $totalBills")
+        ServerLog.d("Bills processed: $processedCount / $totalBills")
     }
 
-    ServerLog.d("资产映射重新应用完成，共处理最近3个月的 $processedCount 条账单")
+    ServerLog.d("Asset mapping reapplied: count=$processedCount")
 
 
 }

@@ -73,7 +73,7 @@ class SummaryViewModel(
             try {
                 load(start, end, summaryPeriodName(start, end))?.let { js("window.setJson(${Gson().toJson(it)})") }
             } catch (e: Exception) {
-                Logger.e("加载消费分析数据失败", e)
+                Logger.e("Failed to load consumption analysis", e)
             }
             loading = false
         }

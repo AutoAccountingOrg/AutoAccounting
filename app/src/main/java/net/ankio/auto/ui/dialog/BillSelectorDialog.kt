@@ -56,7 +56,7 @@ class BillSelectorDialog internal constructor(context: Context) : ComposeSheetDi
         withTimeoutOrNull(30_000L) {
             var list: List<BookBillModel>
             while (true) {
-                list = runCatching { BookBillAPI.list(hash) }.onFailure { Logger.e("加载账单数据失败", it) }.getOrElse { emptyList() }
+                list = runCatching { BookBillAPI.list(hash) }.onFailure { Logger.e("Failed to load bills", it) }.getOrElse { emptyList() }
                 if (list.isNotEmpty()) break
                 delay(500)
             }
