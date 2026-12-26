@@ -16,8 +16,8 @@
 package net.ankio.auto.xposed.hooks.bluetooth
 
 import net.ankio.auto.hook.BuildConfig
-import net.ankio.auto.xposed.core.api.HookerManifest
-import net.ankio.auto.xposed.core.api.PartHooker
+import net.ankio.xposed.lib.hook.api.HookerManifest
+import net.ankio.xposed.lib.hook.api.PartHooker
 import net.ankio.auto.xposed.hooks.common.CommonHooker
 import net.ankio.xposed.lib.dex.model.Clazz
 

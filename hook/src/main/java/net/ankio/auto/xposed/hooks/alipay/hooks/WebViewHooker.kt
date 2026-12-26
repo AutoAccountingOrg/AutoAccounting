@@ -16,15 +16,15 @@
 package net.ankio.auto.xposed.hooks.alipay.hooks
 
 import android.webkit.ValueCallback
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
-import net.ankio.auto.xposed.core.utils.CoroutineUtils
+import net.ankio.xposed.lib.hook.hook.Hooker
+import net.ankio.xposed.lib.hook.utils.CoroutineUtils
 import org.ezbook.server.constant.DataType
 import kotlin.time.Duration.Companion.milliseconds
 

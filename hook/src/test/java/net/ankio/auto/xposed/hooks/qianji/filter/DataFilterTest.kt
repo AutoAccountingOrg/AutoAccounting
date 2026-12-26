@@ -1,9 +1,9 @@
 package net.ankio.auto.xposed.hooks.qianji.filter
 
 import com.mutangtech.qianji.filter.filters.DateFilter
-import net.ankio.auto.xposed.core.api.HookerManifest
-import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.api.HookerManifest
+import net.ankio.xposed.lib.hook.api.PartHooker
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import net.ankio.xposed.lib.dex.model.Clazz
 import net.ankio.xposed.lib.dex.result.ClazzResult
 import org.junit.Assert.assertEquals

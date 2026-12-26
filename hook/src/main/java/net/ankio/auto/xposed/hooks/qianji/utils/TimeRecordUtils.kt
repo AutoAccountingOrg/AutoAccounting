@@ -15,7 +15,7 @@
 
 package net.ankio.auto.xposed.hooks.qianji.utils
 
-import net.ankio.auto.xposed.core.api.HookerClazz
+import net.ankio.xposed.lib.hook.api.HookerClazz
 import net.ankio.xposed.lib.dex.model.Clazz
 import net.ankio.xposed.lib.dex.model.ClazzMethod
 

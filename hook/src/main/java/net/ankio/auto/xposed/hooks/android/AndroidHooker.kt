@@ -15,8 +15,8 @@
 
 package net.ankio.auto.xposed.hooks.android
 
-import net.ankio.auto.xposed.core.api.HookerManifest
-import net.ankio.auto.xposed.core.api.PartHooker
+import net.ankio.xposed.lib.hook.api.HookerManifest
+import net.ankio.xposed.lib.hook.api.PartHooker
 import net.ankio.auto.xposed.hooks.android.hooks.NotificationHooker
 import net.ankio.xposed.lib.dex.model.Clazz
 
@@ -28,8 +28,6 @@ class AndroidHooker : HookerManifest() {
     override val systemApp: Boolean
         get() = true
 
-
-    override var applicationName: String = ""
 
     override fun hookLoadPackage() {
     }

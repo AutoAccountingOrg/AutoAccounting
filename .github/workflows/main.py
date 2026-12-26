@@ -15,7 +15,12 @@ try:
 except Exception:
     py_markdown = None
 
-flavors = ['release']  # 项目只有一个标准构建版本
+# 两个安装包：Gradle flavor -> (dist 里的文件名, 网盘和 Telegram 的文件名后缀, 给用户看的说明)
+# legacy 沿用旧文件名：已安装的旧版本 App 从 {tag}-release.apk 更新
+flavors = {
+    'legacy': ('app-release-signed.apk', 'release', 'Legacy，旧版 Xposed API 82，不确定就选它'),
+    'modern': ('app-modern-signed.apk', 'modern', 'Modern，新版 Xposed API 102，需要框架支持'),
+}
 
 # 所有 HTTP 请求的统一请求头
 DEFAULT_HEADERS = {"x-cf-user": "ankio"}
@@ -87,9 +92,9 @@ def get_commits_since_tag(tag):
     return commitItems
 
 def get_and_set_version(channel,workspace):
-    with open(workspace + '/app/build.gradle.kts') as file:
+    with open(workspace + '/build.gradle.kts') as file:
         content = file.read()
-    versionName = re.search(r'val appVersionName = "(.*)"', content).group(1)
+    versionName = re.search(r'val appVersionName by extra\("(.*)"\)', content).group(1)
     print(f"versionName: {versionName}")
     
     # 获取版本代码 (需要先计算)
@@ -99,8 +104,8 @@ def get_and_set_version(channel,workspace):
     # 新的版本号
     tagVersionName = f"{versionName}-{channel}.{datetime.datetime.now().strftime('%Y%m%d_%H%M')}"
     # 替换 versionName
-    content = re.sub(r'val appVersionName = "(.*)"', f'val appVersionName = "{tagVersionName}"', content)
-    with open(workspace+'/app/build.gradle.kts', 'w') as file:
+    content = re.sub(r'val appVersionName by extra\("(.*)"\)', f'val appVersionName by extra("{tagVersionName}")', content)
+    with open(workspace+'/build.gradle.kts', 'w') as file:
         file.write(content)
     return tagVersionName, versionCode
 
@@ -160,8 +165,9 @@ def write_logs(logs,workspace,channel,tag,repo,restart):
     with open(workspace + '/dist/README.md', 'w', encoding='utf-8') as file:
         file.write("# 下载地址\n")
         # 对tag进行编码
-        file.write(f" - [Github 下载](https://github.com/{repo}/releases/download/{tag}/app-release-signed.apk)\n")
-        file.write(f" - [网盘下载](https://cloud.ankio.net/%E8%87%AA%E5%8A%A8%E8%AE%B0%E8%B4%A6/%E8%87%AA%E5%8A%A8%E8%AE%B0%E8%B4%A6/%E7%89%88%E6%9C%AC%E6%9B%B4%E6%96%B0/{channel}/{tag}-release.apk)\n")
+        for name, suffix, description in flavors.values():
+            file.write(f" - {description}：[Github 下载](https://github.com/{repo}/releases/download/{tag}/{name})、"
+                       f"[网盘下载](https://cloud.ankio.net/%E8%87%AA%E5%8A%A8%E8%AE%B0%E8%B4%A6/%E8%87%AA%E5%8A%A8%E8%AE%B0%E8%B4%A6/%E7%89%88%E6%9C%AC%E6%9B%B4%E6%96%B0/{channel}/{tag}-{suffix}.apk)\n")
         if restart:
             file.write("# 重启提示\n")
             file.write(" - 由于修改了Android Framework部分，需要重新启动生效。\n")
@@ -179,38 +185,19 @@ def run_command_live(command):
         print(f"命令执行失败: {' '.join(command)}")
         sys.exit(1 )
 
-def build_apk(workspace, version_name, version_code):
+def build_apk(workspace):
     print("开始构建 APK")
-    gradlew_path = os.path.join(workspace, 'gradlew')
-    
-    # 构建标准 release 版本
-    assemble_task = "assembleRelease"
-    print(f"开始构建: {assemble_task}")
-    run_command_live([gradlew_path, assemble_task])
+    run_command_live([os.path.join(workspace, 'gradlew'), "assembleRelease"])
 
-    # 根据 archivesBaseName 构造实际的文件名
-    actual_apk_name = f"app-{version_name}({version_code}).apk"
-    apk_source_path = os.path.join(workspace, 'app', 'build', 'outputs', 'apk', 'release', actual_apk_name)
-    apk_dest_path = os.path.join(workspace, "dist", 'app-release.apk')
-    
-    print(f"查找 APK 文件: {apk_source_path}")
-    if not os.path.exists(apk_source_path):
-        # 如果按预期名称找不到，尝试查找目录中的 APK 文件
-        apk_dir = os.path.join(workspace, 'app', 'build', 'outputs', 'apk', 'release')
+    for flavor, (name, _, _) in flavors.items():
+        apk_dir = os.path.join(workspace, 'app', 'build', 'outputs', 'apk', flavor, 'release')
         apk_files = [f for f in os.listdir(apk_dir) if f.endswith('.apk')]
-        if apk_files:
-            actual_apk_name = apk_files[0]
-            apk_source_path = os.path.join(apk_dir, actual_apk_name)
-            print(f"找到 APK 文件: {actual_apk_name}")
-        else:
-            print(f"错误: 在 {apk_dir} 中找不到 APK 文件")
+        if len(apk_files) != 1:
+            print(f"错误: {apk_dir} 中应当只有一个 APK，实际为 {apk_files}")
             sys.exit(1)
-    
-    subprocess.run(['cp', apk_source_path, apk_dest_path], check=True)
-    print(f"APK 文件已保存到: {apk_dest_path}, 开始签名")
-    sign_apk(apk_dest_path, workspace)
+        sign_apk(os.path.join(apk_dir, apk_files[0]), os.path.join(workspace, 'dist', name), workspace)
 
-def sign_apk(absolute_path,workspace):
+def sign_apk(absolute_path, sign_apk_file, workspace):
     androidHome = os.getenv('ANDROID_HOME')
     if not androidHome:
         print("ANDROID_HOME 环境变量未设置")
@@ -218,7 +205,6 @@ def sign_apk(absolute_path,workspace):
     version  = os.getenv("BUILD_TOOLS_VERSION") or '29.0.3'
     buildTools = os.path.join(androidHome, 'build-tools',version)
     apkSigner = os.path.join(buildTools, 'apksigner')
-    sign_apk_file = absolute_path.replace('.apk', '-signed.apk')
     subprocess.run([
         apkSigner, 'sign',
         '--ks', workspace+'/.github/workflows/key',
@@ -354,29 +340,25 @@ def publish_to_github(repo, tag_name, release_name, release_body, file_path, pre
         release_id = release_info['id']
         release_url = release_info['html_url']
         print(f"Release created successfully: {release_url}")
-        # 上传单个 APK 文件
-        path = file_path + "app-release-signed.apk"
-        # 读取文件内容
-        with open(path, 'rb') as file:
-            file_data = file.read()  # 读取文件的二进制内容
-        # 上传文件
         upload_url = release_info['upload_url'].split('{')[0]  # 去掉 URL 中的占位符
-        file_name = os.path.basename(path)
-        upload_response = requests.post(
-            upload_url + f"?name={file_name}",
-            headers={
-                **DEFAULT_HEADERS,
-                "Authorization": f"token {token}",
-                "Accept": "application/vnd.github.v3+json",
-                "Content-Type": "application/octet-stream"  # 明确指定上传内容类型
-            },
-            data=file_data  # 使用 data 参数传递文件的二进制内容
-        )
+        for file_name, _, _ in flavors.values():
+            with open(file_path + file_name, 'rb') as file:
+                file_data = file.read()  # 读取文件的二进制内容
+            upload_response = requests.post(
+                upload_url + f"?name={file_name}",
+                headers={
+                    **DEFAULT_HEADERS,
+                    "Authorization": f"token {token}",
+                    "Accept": "application/vnd.github.v3+json",
+                    "Content-Type": "application/octet-stream"  # 明确指定上传内容类型
+                },
+                data=file_data  # 使用 data 参数传递文件的二进制内容
+            )
 
-        if upload_response.status_code == 201:
-            print(f"File uploaded successfully: {upload_response.json()['browser_download_url']}")
-        else:
-            print(f"Failed to upload file: {upload_response.status_code}, {upload_response.text}")
+            if upload_response.status_code == 201:
+                print(f"File uploaded successfully: {upload_response.json()['browser_download_url']}")
+            else:
+                print(f"Failed to upload file: {upload_response.status_code}, {upload_response.text}")
     else:
         print(f"Failed to create release: {response.status_code}, {response.text}")
 
@@ -389,7 +371,7 @@ def publish_to_pan(workspace, tag, channel):
     """发布文件到网盘，失败不影响主要发布流程"""
     # 按优先级排序：APK最重要，index.json次之，README.md最后
     files_to_upload = [
-        (workspace + "/dist/app-release-signed.apk", f"/{tag}-release.apk"),
+        *[(f"{workspace}/dist/{name}", f"/{tag}-{suffix}.apk") for name, suffix, _ in flavors.values()],
         (workspace + "/dist/index.json", "/index.json"),
         (workspace + "/dist/README.md", "/README.md")
     ]
@@ -442,28 +424,26 @@ def send_apk_with_changelog(workspace, title):
     
     # 尝试上传 APK 文件
     file_ids = []
-    file_path = os.path.join(workspace, 'dist', 'app-release-signed.apk')
-    new_name = f"{title}-release.apk"
     upload_success = False
     
     try:
-        with open(file_path, "rb") as apk_file:
-            response = requests.post(
-                f"{base_url}/sendDocument",
-                data={
-                    "chat_id": "@ezbook_archives",
-                    "caption": "" # 空的说明文本
-                },
-                files={"document": (new_name, apk_file)},
-                headers=DEFAULT_HEADERS
-            )
+        for name, suffix, _ in flavors.values():
+            with open(os.path.join(workspace, 'dist', name), "rb") as apk_file:
+                response = requests.post(
+                    f"{base_url}/sendDocument",
+                    data={
+                        "chat_id": "@ezbook_archives",
+                        "caption": "" # 空的说明文本
+                    },
+                    files={"document": (f"{title}-{suffix}.apk", apk_file)},
+                    headers=DEFAULT_HEADERS
+                )
             response.raise_for_status()
-            file_id = response.json()['result']['document']['file_id']
-            file_ids.append(file_id)
-            upload_success = True
-            print(f"成功上传 release 版本到归档频道")
+            file_ids.append(response.json()['result']['document']['file_id'])
+            print(f"成功上传 {suffix} 版本到归档频道")
+        upload_success = True
     except Exception as e:
-        print(f"警告: 上传 release 版本时出错: {str(e)}")
+        print(f"警告: 上传安装包时出错: {str(e)}")
         print("将降级为纯文本消息")
     
     # 尝试发送媒体组（如果上传成功）
@@ -582,7 +562,7 @@ def main(repo):
     restart = get_changed_files_since_tag(tag)
     logs = build_logs(commits,workspace)
     log_data = write_logs(logs,workspace,channel,tagVersionName,repo,restart)
-    build_apk(workspace, tagVersionName, versionCode)
+    build_apk(workspace)
     
     # 按优先级执行发布流程：
     # 1. GitHub发布（最重要，用户主要下载源）

@@ -25,8 +25,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.ankio.auto.hook.BuildConfig
 import net.ankio.auto.http.api.LogAPI
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.auto.xposed.core.utils.remoteSetting
+import net.ankio.xposed.lib.log.Logger
 import org.ezbook.server.constant.LogLevel
+import org.ezbook.server.constant.Setting
 import org.ezbook.server.db.model.LogModel
 import org.ezbook.server.log.BaseLogger
 
@@ -36,6 +38,14 @@ import org.ezbook.server.log.BaseLogger
  */
 object XposedLogger : BaseLogger() {
     var app = "unknown"
+
+    /** 接收 `:xposed` 库的日志；两边的 `e(msg, tr)` 默认参数冲突，不能直接让本类实现 [Logger] */
+    val libLogger = object : Logger {
+        override fun d(msg: String) = this@XposedLogger.d(msg, null)
+        override fun i(msg: String) = this@XposedLogger.i(msg, null)
+        override fun w(msg: String) = this@XposedLogger.w(msg, null)
+        override fun e(msg: String, tr: Throwable?) = this@XposedLogger.e(msg, tr)
+    }
 
     private val scope = CoroutineScope(SupervisorJob())
 
@@ -60,8 +70,8 @@ object XposedLogger : BaseLogger() {
         msg: String,
         tr: Throwable?
     ): String {
-        var prefix = "[ 自动记账X ][ $app ]"
-        if (line != -1) prefix = "$prefix($file:$line) "
+        var prefix = "[ Auto:Hook ][ $app ]"
+        if (line != -1) prefix = "$prefix($file:$line)"
         return "$prefix $msg\n${tr?.stackTrace?.joinToString("\n") ?: ""}".trimEnd()
     }
 
@@ -79,5 +89,13 @@ object XposedLogger : BaseLogger() {
         scope.launch { actor.send(model) }
     }
 
-    override fun isDebugMode(): Boolean = AppRuntime.isDebugMode()
+    // 服务未启动或被拦截时按调试模式处理，用户才能靠 Xposed 日志反馈问题
+    override fun isDebugMode(): Boolean = runBlocking {
+        remoteSetting(Setting.DEBUG_MODE, "true").toBoolean()
+    }
+
+    // 库的日志要多经过 Logger.Companion 和 libLogger 两层转发，它们不是真正的调用方
+    override fun isLoggerFrame(className: String): Boolean =
+        super.isLoggerFrame(className) ||
+                Logger::class.java.isAssignableFrom(Class.forName(className))
 }

@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import net.ankio.auto.xposed.hooks.qianji.helper.AssetDbHelper
 import net.ankio.auto.xposed.hooks.qianji.helper.BillDbHelper
 import net.ankio.auto.xposed.hooks.qianji.impl.BaseSubmitAssetPresenterImpl
@@ -55,7 +55,7 @@ abstract class BaseDebt {
     ): QjAssetAccountModel = suspendCancellableCoroutine { cont ->
         // 构建账本数据
         val json = JSONObject(billModel)
-        XposedLogger.i("submit asset, account=${assetAccount.getName()}, book=${book.getName()}")
+        XposedLogger.i("Submit asset, account=${assetAccount.getName()}, book=${book.getName()}")
 
         // 创建Presenter并设置视图代理，基于 onSubmitFinished 回调做结果决策
         val presenter = BaseSubmitAssetPresenterImpl.newInstance()

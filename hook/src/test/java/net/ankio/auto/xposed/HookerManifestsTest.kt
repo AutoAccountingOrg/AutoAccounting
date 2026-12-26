@@ -3,10 +3,10 @@ package net.ankio.auto.xposed
 import android.app.Application
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
-import net.ankio.auto.xposed.core.api.HookerManifest
+import net.ankio.xposed.lib.hook.api.HookerManifest
 import net.ankio.auto.xposed.core.ui.ColorUtils
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.VersionUtils
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.VersionUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -27,8 +27,7 @@ class HookerManifestsTest {
         manifests.forEach { m ->
             assertTrue(m.javaClass.simpleName, m.packageName.isNotBlank() && m.appName.isNotBlank())
             assertTrue(m.javaClass.simpleName, m.minVersion >= 0)
-            // 系统进程（android）没有 Application 类，其余必须声明
-            assertTrue(m.javaClass.simpleName, m.systemApp || m.applicationName.isNotBlank())
+            assertEquals("规则名不可重复", m.rules.size, m.rules.map { it.name }.toSet().size)
         }
     }
 
@@ -47,7 +46,7 @@ class HookerManifestsTest {
         override val packageName = "net.ankio.test"
         override val appName = "test"
         override fun hookLoadPackage() {}
-        override var partHookers: MutableList<net.ankio.auto.xposed.core.api.PartHooker> = mutableListOf()
+        override var partHookers: MutableList<net.ankio.xposed.lib.hook.api.PartHooker> = mutableListOf()
         override var rules: MutableList<net.ankio.xposed.lib.dex.model.Clazz> = mutableListOf()
     }.apply { minVersion = min }
 

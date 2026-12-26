@@ -108,6 +108,13 @@
 |   [Beta](https://cloud.ankio.net/%E8%87%AA%E5%8A%A8%E8%AE%B0%E8%B4%A6/%E8%87%AA%E5%8A%A8%E8%AE%B0%E8%B4%A6/%E7%89%88%E6%9C%AC%E6%9B%B4%E6%96%B0/Beta)   |  测试版本，已通过小规模测试，具备高可用性，但仍可能存在 BUG  |
 | [Stable](https://cloud.ankio.net/%E8%87%AA%E5%8A%A8%E8%AE%B0%E8%B4%A6/%E8%87%AA%E5%8A%A8%E8%AE%B0%E8%B4%A6/%E7%89%88%E6%9C%AC%E6%9B%B4%E6%96%B0/Stable) |           稳定版本，只修复 bug            |
 
+每个版本有两个安装包，功能相同，可以互相覆盖安装：
+
+| 安装包 | 适用框架 |
+|:---|:---|
+| `版本号-release.apk`（legacy，Xposed API 82） | LSPosed、LSPatch 等支持旧版 API 的框架；不用 Xposed（OCR 模式）或不确定时也选它 |
+| `版本号-modern.apk`（modern，libxposed API 102） | 支持 libxposed API 101 及以上的框架 |
+
 ## 🔍 常见问题自查
 
 > [!TIP]

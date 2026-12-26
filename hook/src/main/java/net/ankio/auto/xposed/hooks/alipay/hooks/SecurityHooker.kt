@@ -17,8 +17,8 @@ package net.ankio.auto.xposed.hooks.alipay.hooks
 
 import android.content.Context
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.hook.Hooker
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 
 
 /**

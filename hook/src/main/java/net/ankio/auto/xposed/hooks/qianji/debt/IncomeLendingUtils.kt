@@ -18,7 +18,7 @@ package net.ankio.auto.xposed.hooks.qianji.debt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ankio.auto.xposed.core.logger.XposedLogger
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import net.ankio.auto.xposed.hooks.qianji.impl.AssetPreviewPresenterImpl
 import net.ankio.auto.xposed.hooks.qianji.impl.BookManagerImpl
 import net.ankio.auto.xposed.hooks.qianji.models.QjAssetAccountModel
@@ -40,7 +40,7 @@ class IncomeLendingUtils :
         val isNewAssets = isNewAssets(accountFrom)
         val book = BookManagerImpl.getBookByName(billModel.bookName)
 
-        XposedLogger.d(" lending ${billModel.money} ${billModel.accountNameFrom} -> ${billModel.accountNameTo}")
+        XposedLogger.d("Lending ${billModel.money} ${billModel.accountNameFrom} -> ${billModel.accountNameTo}")
 
         // 更新loan
         updateLoan(billModel, accountFrom, isNewAssets)
@@ -51,7 +51,7 @@ class IncomeLendingUtils :
             // 构建账单
             val bill = updateBill(billModel, 6, book, accountFrom, accountTo)
 
-            XposedLogger.d(" bill id=${bill.getBillid()}")
+            XposedLogger.d("Bill id=${bill.getBillid()}")
 
             saveBill(bill)
         }
@@ -91,7 +91,7 @@ class IncomeLendingUtils :
     ) = withContext(Dispatchers.IO) {
         // 债务
         val loan = if (isNewAssets) createLoan(billModel.time) else accountFrom.getLoanInfo()
-        XposedLogger.d(" loan created")
+        XposedLogger.d("Loan created")
         // {"a":0,"b":"2024-07-17","c":"","e":-12.0,"f":0.0}
         // f=TotalPay 已还金额
         // e=money 待还金额

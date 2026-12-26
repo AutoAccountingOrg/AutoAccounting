@@ -15,12 +15,12 @@
 
 package net.ankio.auto.xposed.hooks.qianji.impl
 
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.ankio.auto.xposed.core.api.HookerClazz
+import net.ankio.xposed.lib.hook.api.HookerClazz
 import net.ankio.auto.xposed.core.logger.XposedLogger
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import net.ankio.auto.xposed.hooks.qianji.helper.AssetDbHelper
 import net.ankio.auto.xposed.hooks.qianji.models.QjBillModel
 import org.ezbook.server.db.model.BillInfoModel
@@ -50,18 +50,18 @@ object RefundPresenterImpl : HookerClazz() {
             .split(Regex("\\s*,\\s*"))
             .firstOrNull()
         if (billId.isNullOrBlank()) {
-            XposedLogger.i(" refund bill id missing, extendData=${billInfo.extendData}")
+            XposedLogger.i("Refund bill id missing, extendData=${billInfo.extendData}")
             return@withContext
         }
         // 先获取账单列表
         val bills = SearchPresenterImpl.getLast10DayLists(billInfo.bookName)
-        XposedLogger.d(" get bills, count=${bills.size}")
+        XposedLogger.d("Get bills, count=${bills.size}")
         //查找退款的账单
         val bill = bills.firstOrNull {
             it != null && QjBillModel.fromObject(it).getBillid() == billId.toLong()
         }?.let { QjBillModel.fromObject(it) }
         if (bill == null) {
-            XposedLogger.i(" refund bill not found, id=$billId")
+            XposedLogger.i("Refund bill not found, id=$billId")
             return@withContext
         }
         bill.set_id(null)

@@ -44,12 +44,24 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        flavorDimensions += "version"
-
-
-
         ndk {
             abiFilters.add("arm64-v8a")
+        }
+    }
+
+    // legacy：旧版 Xposed API 82；modern：新版 libxposed API 102。
+    // applicationId 相同，用户按自己的框架装其中一个，互相覆盖安装时数据保留
+    flavorDimensions += "xposed"
+    productFlavors {
+        create("legacy") {
+            dimension = "xposed"
+            isDefault = true
+            // 旧版本 App 的更新链接固定指向 {版本}-release.apk，不能改
+            buildConfigField("String", "APK_SUFFIX", "\"release\"")
+        }
+        create("modern") {
+            dimension = "xposed"
+            buildConfigField("String", "APK_SUFFIX", "\"modern\"")
         }
     }
 

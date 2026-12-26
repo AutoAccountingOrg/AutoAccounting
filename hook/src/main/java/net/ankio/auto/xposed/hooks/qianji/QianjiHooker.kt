@@ -15,8 +15,8 @@
 
 package net.ankio.auto.xposed.hooks.qianji
 
-import net.ankio.auto.xposed.core.api.HookerManifest
-import net.ankio.auto.xposed.core.api.PartHooker
+import net.ankio.xposed.lib.hook.api.HookerManifest
+import net.ankio.xposed.lib.hook.api.PartHooker
 import net.ankio.auto.xposed.hooks.qianji.activity.AddBillIntentAct
 import net.ankio.auto.xposed.hooks.qianji.activity.MainActivity
 import net.ankio.auto.xposed.hooks.qianji.activity.MainDrawerLayout
@@ -67,7 +67,6 @@ class QianjiHooker : HookerManifest() {
         get() = "钱迹"
     override var minVersion: Long = 951
 
-    override var applicationName = "com.mutangtech.qianji.app.CoreApp"
     override fun hookLoadPackage() {
 
     }

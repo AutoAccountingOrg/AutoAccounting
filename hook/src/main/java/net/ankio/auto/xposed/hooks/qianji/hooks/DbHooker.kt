@@ -18,7 +18,7 @@ package net.ankio.auto.xposed.hooks.qianji.hooks
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
+import net.ankio.xposed.lib.hook.hook.Hooker
 import net.ankio.auto.xposed.core.logger.XposedLogger
 import net.ankio.auto.xposed.hooks.qianji.helper.BillDbHelper
 import net.ankio.auto.xposed.hooks.qianji.models.QjBillModel

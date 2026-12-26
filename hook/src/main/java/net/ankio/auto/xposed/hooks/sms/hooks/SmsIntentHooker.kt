@@ -21,7 +21,7 @@ import android.telephony.SmsMessage
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
+import net.ankio.xposed.lib.hook.hook.Hooker
 import net.ankio.auto.xposed.hooks.sms.utils.SmsMessageUtils
 import org.ezbook.server.constant.DataType
 import java.text.Normalizer

@@ -15,8 +15,8 @@
 
 package net.ankio.auto.xposed.hooks.alipay
 
-import net.ankio.auto.xposed.core.api.HookerManifest
-import net.ankio.auto.xposed.core.api.PartHooker
+import net.ankio.xposed.lib.hook.api.HookerManifest
+import net.ankio.xposed.lib.hook.api.PartHooker
 import net.ankio.auto.xposed.hooks.alipay.hooks.MessageBoxHooker
 import net.ankio.auto.xposed.hooks.alipay.hooks.SecurityHooker
 import net.ankio.auto.xposed.hooks.alipay.hooks.WebViewHooker
@@ -30,7 +30,6 @@ class AliPayHooker : HookerManifest() {
 
     }
 
-    override var applicationName: String = "com.alipay.mobile.quinox.LauncherApplication"
     override var partHookers: MutableList<PartHooker> = mutableListOf(
         MessageBoxHooker(),//支付消息盒子
         //    RedPackageHooker(),//支付宝红包

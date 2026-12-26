@@ -20,14 +20,14 @@ package net.ankio.auto.xposed.hooks.qianji.impl
  * 该类负责获取最近10天的账单列表并同步到自动记账
  */
 import com.google.gson.Gson
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import net.ankio.auto.xposed.core.api.HookerClazz
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.api.HookerClazz
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import org.ezbook.server.tools.MD5HashTable
-import net.ankio.auto.xposed.core.utils.MessageUtils
+import net.ankio.xposed.lib.hook.utils.MessageUtils
 import net.ankio.auto.xposed.hooks.qianji.impl.BxPresenterImpl.convert2Bill
 import net.ankio.auto.xposed.hooks.qianji.filter.BillFlagFilter
 import net.ankio.auto.xposed.hooks.qianji.filter.BookFilter
@@ -136,14 +136,14 @@ object SearchPresenterImpl : HookerClazz() {
                 runCatching {
                     getLast10DayLists(bookName)
                 }.onFailure {
-                    XposedLogger.e(" get bills failed", it)
+                    XposedLogger.e("Get bills failed", it)
                 }.getOrDefault(emptyList<Any>())
             }
 
         val bills = convert2Bill(bxList, Setting.HASH_BILL)
         val sync = Gson().toJson(bills)
         val md5 = MD5HashTable.md5(sync)
-        XposedLogger.d(" sync bills, count=${bills.size}")
+        XposedLogger.d("Sync bills, count=${bills.size}")
         BookBillAPI.put(bills, md5, Setting.HASH_BILL)
         withContext(Dispatchers.Main) {
             MessageUtils.toast("已同步支出账单到自动记账")

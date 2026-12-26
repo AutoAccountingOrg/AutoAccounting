@@ -16,11 +16,11 @@
 package net.ankio.auto.xposed.hooks.qianji.sync
 
 import android.content.Context
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import net.ankio.auto.xposed.core.api.HookerClazz
+import net.ankio.xposed.lib.hook.api.HookerClazz
 import net.ankio.auto.xposed.hooks.qianji.helper.BillDbHelper
 import net.ankio.auto.xposed.hooks.qianji.models.QjBillModel
 import net.ankio.xposed.lib.dex.model.Clazz

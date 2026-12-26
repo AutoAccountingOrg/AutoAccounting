@@ -17,6 +17,7 @@ package net.ankio.auto.xposed.core.utils
 
 import net.ankio.auto.http.api.JsAPI
 import net.ankio.auto.xposed.core.logger.XposedLogger
+import net.ankio.xposed.lib.hook.utils.CoroutineUtils
 import org.ezbook.server.constant.DataType
 import org.ezbook.server.constant.DefaultData
 import org.ezbook.server.constant.Setting
@@ -40,14 +41,14 @@ object AnalysisUtils {
             }
             mD5HashTable.put(data)
 
-            val whitelist = DataUtils.configString(Setting.DATA_FILTER, DefaultData.DATA_FILTER)
+            val whitelist = remoteSetting(Setting.DATA_FILTER, DefaultData.DATA_FILTER)
                 .split(",").filter { it.isNotEmpty() }
             if (whitelist.all { !data.contains(it) }) {
                 XposedLogger.d("AnalysisUtils: whitelist filter, pkg=$manifestAppPackage, type=$type, data=${data}")
                 return@withIO
             }
 
-            val blacklist = DataUtils.configString(
+            val blacklist = remoteSetting(
                 Setting.DATA_FILTER_BLACKLIST,
                 DefaultData.DATA_FILTER_BLACKLIST
             )

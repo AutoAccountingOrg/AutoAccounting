@@ -31,12 +31,12 @@
 -dontobfuscate
 -keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
 
-# 本项目代码：Xposed 入口（assets/xposed_init）与 Hook 经反射加载，服务端模型经 Gson 反射，
+# 本项目代码：Xposed 入口（assets/xposed_init、META-INF/xposed/java_init.list）与 Hook 经反射加载，服务端模型经 Gson 反射，
 # ModuleProbe.active() 被 Hook 替换返回值 —— 整体保留，仅对三方库做 tree-shaking
 -keep class net.ankio.** { *; }
 -keep class org.ezbook.** { *; }
 
-# Xposed API 为 compileOnly，运行时由框架提供
+# Xposed API 为 compileOnly，运行时由框架提供（新版 libxposed 的规则在 :xposed 的 consumer-rules）
 -keep class de.robv.android.xposed.** { *; }
 -dontwarn de.robv.android.xposed.**
 -dontwarn android.app.AndroidAppHelper

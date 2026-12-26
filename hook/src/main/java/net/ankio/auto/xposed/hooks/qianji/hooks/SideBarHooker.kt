@@ -29,10 +29,10 @@ import net.ankio.auto.hook.R
 import net.ankio.auto.xposed.core.logger.XposedLogger
 import net.ankio.auto.http.LocalNetwork
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
-import net.ankio.auto.xposed.core.ui.ViewUtils
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.CoroutineUtils
+import net.ankio.xposed.lib.hook.hook.Hooker
+import net.ankio.xposed.lib.hook.ui.ViewUtils
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.CoroutineUtils
 import net.ankio.auto.xposed.hooks.qianji.activity.MainActivity
 import net.ankio.auto.xposed.hooks.qianji.activity.MainDrawerLayout
 import net.ankio.auto.xposed.hooks.qianji.tools.QianJiUi
@@ -81,7 +81,7 @@ class SideBarHooker : PartHooker() {
                 AppRuntime.attachResource(activity)
                 addSettingMenu(linearLayout, activity)
             }.onFailure { e ->
-                e("add menu failed", e)
+                e("Add menu failed", e)
             }
             true
         }

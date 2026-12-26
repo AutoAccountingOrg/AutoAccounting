@@ -21,7 +21,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import net.ankio.auto.hook.BuildConfig
 import net.ankio.auto.xposed.core.logger.XposedLogger
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import org.ezbook.server.Server
 import android.os.Process
 object AppInstaller {

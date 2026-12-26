@@ -91,11 +91,14 @@ tasks.register<JacocoReport>("jacocoAggregateReport") {
     group = "verification"
     description = "Aggregated unit-test coverage for ${coverageModules.joinToString()}"
     val projs = coverageModules.mapNotNull { findProject(it) }
-    dependsOn(projs.map { "${it.path}:testDebugUnitTest" })
-    executionData.setFrom(projs.map { p -> p.fileTree(p.layout.buildDirectory) { include("outputs/unit_test_code_coverage/debugUnitTest/*.exec", "jacoco/testDebugUnitTest.exec") } })
+    // :app 和 :hook 按 Xposed API 分 legacy / modern，覆盖率取 legacy
+    fun variant(p: Project) = if (p.path == ":app" || p.path == ":hook") "legacyDebug" else "debug"
+    fun variantTask(p: Project) = variant(p).replaceFirstChar { it.uppercase() }
+    dependsOn(projs.map { "${it.path}:test${variantTask(it)}UnitTest" })
+    executionData.setFrom(projs.map { p -> p.fileTree(p.layout.buildDirectory) { include("outputs/unit_test_code_coverage/${variant(p)}UnitTest/*.exec", "jacoco/test${variantTask(p)}UnitTest.exec") } })
     classDirectories.setFrom(projs.map { p ->
         p.fileTree(p.layout.buildDirectory) {
-            include("tmp/kotlin-classes/debug/**", "intermediates/javac/debug/compileDebugJavaWithJavac/classes/**")
+            include("tmp/kotlin-classes/${variant(p)}/**", "intermediates/javac/${variant(p)}/compile${variantTask(p)}JavaWithJavac/classes/**")
             exclude(coverageExcludes)
         }
     })

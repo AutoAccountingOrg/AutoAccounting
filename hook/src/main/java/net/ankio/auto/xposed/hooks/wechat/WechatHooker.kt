@@ -15,12 +15,12 @@
 
 package net.ankio.auto.xposed.hooks.wechat
 
-import de.robv.android.xposed.XposedHelpers
-import net.ankio.auto.xposed.core.api.HookerManifest
-import net.ankio.auto.xposed.core.api.PartHooker
+import net.ankio.xposed.lib.bridge.XposedHelpers
+import net.ankio.xposed.lib.hook.api.HookerManifest
+import net.ankio.xposed.lib.hook.api.PartHooker
 import net.ankio.auto.xposed.core.logger.XposedLogger
-import net.ankio.auto.xposed.core.utils.AppRuntime.application
-import net.ankio.auto.xposed.core.utils.AppRuntime.classLoader
+import net.ankio.xposed.lib.hook.utils.AppRuntime.application
+import net.ankio.xposed.lib.hook.utils.AppRuntime.classLoader
 import net.ankio.auto.xposed.hooks.wechat.hooks.ChatUserHooker
 import net.ankio.auto.xposed.hooks.wechat.hooks.DatabaseHooker
 import net.ankio.auto.xposed.hooks.wechat.hooks.PayToolsHooker
@@ -56,8 +56,6 @@ class WechatHooker : HookerManifest() {
 
     }
 
-
-    override var applicationName = "com.tencent.tinker.loader.app.TinkerApplication"
     override var partHookers: MutableList<PartHooker> = mutableListOf(
         TransferHooker(),
         DatabaseHooker(),

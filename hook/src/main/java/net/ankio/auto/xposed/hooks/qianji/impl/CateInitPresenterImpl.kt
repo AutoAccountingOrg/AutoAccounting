@@ -16,15 +16,15 @@
 package net.ankio.auto.xposed.hooks.qianji.impl
 
 import com.google.gson.Gson
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ankio.auto.http.api.CategoryAPI
 import net.ankio.auto.http.api.SettingAPI
-import net.ankio.auto.xposed.core.api.HookerClazz
+import net.ankio.xposed.lib.hook.api.HookerClazz
 import net.ankio.auto.xposed.core.logger.XposedLogger
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.MessageUtils
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.MessageUtils
 import net.ankio.auto.xposed.hooks.qianji.models.QjCategoryModel
 import net.ankio.xposed.lib.dex.model.Clazz
 import org.ezbook.server.constant.BillType
@@ -94,7 +94,7 @@ object CateInitPresenterImpl : HookerClazz() {
         }
         val sync = Gson().toJson(arrayList)
         val md5 = MD5HashTable.md5(sync)
-        XposedLogger.d(" sync categories, count=${arrayList.size}")
+        XposedLogger.d("Sync categories, count=${arrayList.size}")
         CategoryAPI.put(arrayList, md5)
         withContext(Dispatchers.Main) {
             MessageUtils.toast("已同步分类信息到自动记账")

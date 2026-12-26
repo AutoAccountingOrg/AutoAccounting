@@ -16,16 +16,16 @@
 package net.ankio.auto.xposed.hooks.qianji.impl
 
 import com.google.gson.Gson
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ankio.auto.http.api.SettingAPI
 import net.ankio.auto.http.api.TagAPI
-import net.ankio.auto.xposed.core.api.HookerClazz
+import net.ankio.xposed.lib.hook.api.HookerClazz
 import net.ankio.auto.xposed.core.logger.XposedLogger
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.MessageUtils
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.MessageUtils
 import net.ankio.auto.xposed.hooks.qianji.models.QjTagGroupModel
 import net.ankio.auto.xposed.hooks.qianji.models.QjTagModel
 import net.ankio.xposed.lib.dex.model.Clazz
@@ -279,7 +279,7 @@ object TagRefreshPresenterImpl : HookerClazz() {
         }
         val tagModels = buildTagModels(result.list)
         if (tagModels.isEmpty()) {
-            XposedLogger.w("no tags to sync")
+            XposedLogger.w("No tags to sync")
             return@withContext
         }
         // 幂等：内容哈希一致则跳过同步

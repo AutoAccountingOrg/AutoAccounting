@@ -16,18 +16,18 @@
 package net.ankio.auto.xposed.hooks.qianji.impl
 
 import com.google.gson.Gson
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ankio.auto.http.api.AssetsAPI
 import net.ankio.auto.http.api.SettingAPI
-import net.ankio.auto.xposed.core.api.HookerClazz
-import net.ankio.auto.xposed.core.hook.Hooker
+import net.ankio.xposed.lib.hook.api.HookerClazz
+import net.ankio.xposed.lib.hook.hook.Hooker
 import net.ankio.auto.xposed.core.logger.XposedLogger
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.DataUtils
-import net.ankio.auto.xposed.core.utils.MessageUtils
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.DataUtils
+import net.ankio.xposed.lib.hook.utils.MessageUtils
 import net.ankio.auto.xposed.hooks.qianji.models.QjAssetAccountModel
 import net.ankio.auto.xposed.hooks.qianji.tools.QianJiAssetType
 import net.ankio.xposed.lib.dex.model.Clazz
@@ -128,7 +128,7 @@ class AssetPreviewPresenterImpl private constructor() {
                 !assetAccount.isVisible()  //不可见
                 || assetAccount.isZhaiWuFinished() //债务结束
             ) {
-                XposedLogger.d(" skip hidden asset ${assetAccount.getName()}")
+                XposedLogger.d("Skip hidden asset ${assetAccount.getName()}")
                 return@forEach
             }
 
@@ -159,10 +159,10 @@ class AssetPreviewPresenterImpl private constructor() {
         val md5 = MD5HashTable.md5(sync)
         DataUtils.set("sync_assets", Gson().toJson(assets))
         if (assets.isEmpty()) { //资产为空也不同步
-            XposedLogger.i(" skip sync, assets is empty")
+            XposedLogger.i("Skip sync, assets is empty")
             return@withContext
         }
-        XposedLogger.i(" sync assets, count=${assets.size}")
+        XposedLogger.i("Sync assets, count=${assets.size}")
         AssetsAPI.put(assets, md5)
         withContext(Dispatchers.Main) {
             MessageUtils.toast("已同步资产信息到自动记账")
@@ -194,7 +194,7 @@ class AssetPreviewPresenterImpl private constructor() {
                 }
                 account = findAssetInList(name, sType)
                 if (account == null) {
-                    XposedLogger.w(" asset not found, name=$name")
+                    XposedLogger.w("Asset not found, name=$name")
                 }
             }
 

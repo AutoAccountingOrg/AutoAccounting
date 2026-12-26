@@ -1,5 +1,6 @@
 package net.ankio.auto
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -15,7 +16,8 @@ class ReleaseShrinkConfigTest {
     }
 
     @Test fun xposedEntryIsKept() {
-        val entry = File("../hook/src/main/assets/xposed_init").readText().trim()
+        val entry = File("../hook/src/legacy/assets/xposed_init").readText().trim()
+        assertEquals(entry, File("../hook/src/modern/resources/META-INF/xposed/java_init.list").readText().trim())
         val kept = Regex("""-keep class ([\w.]+)\.\*\* \{ \*; \}""").findAll(rules).map { it.groupValues[1] + "." }.toList()
         assertTrue("$entry not kept by $kept", kept.any { entry.startsWith(it) })
     }

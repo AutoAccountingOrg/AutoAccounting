@@ -58,7 +58,7 @@ AutoAccounting 是一个基于 Xposed 的自动化记账模块，通过规则引
 | `:test` | (java-library) | JVM Library | - | 纯 JVM 测试共享库 |
 | `:theme` | (Git 子模块) | Library | - | UI 主题封装 |
 | `:shell` | (Git 子模块) | Library | - | Shell 命令工具 |
-| `:xposed` | (Git 子模块) | Library | - | Dex 类查找 + Xposed 辅助能力 |
+| `:xposed` | (Git 子模块) | Library | - | Hook 框架 + Dex 类查找 |
 
 ---
 
@@ -225,8 +225,8 @@ HookerManifest (入口)
 
 :hook
 ├── implementation(:client, :server, :theme)
-├── :xposed (Git 子模块)
-├── compileOnly(xposed)
+├── :xposed (Git 子模块) ← Hook 框架，本模块只保留业务 Hook
+├── legacyCompileOnly(de.robv.android.xposed:api) / modernCompileOnly(io.github.libxposed:api)
 └── OkHttp, Gson, xmltojson
 
 :ocr
@@ -244,7 +244,7 @@ HookerManifest (入口)
 |--------|------|------|
 | `:theme` | android-kotlin-ui/theme | UI 主题封装 + 组件库 |
 | `:shell` | android-kotlin-ui/shell | Shell 命令工具 |
-| `:xposed` | android-kotlin-ui/xposed | Dex 类查找 + Xposed 辅助 |
+| `:xposed` | android-kotlin-ui/xposed | Hook 框架 + Dex 类查找 |
 | `:ai` | android-kotlin-ui/ai | LLM provider 注册表（在线） |
 
 ---
@@ -271,7 +271,16 @@ HookerManifest (入口)
 | :ocr | arm64-v8a | arm64-v8a |
 | :hook | — | — |
 
-### 6.3 测试覆盖率
+### 6.3 Xposed API 变体
+
+`:app`、`:hook`、`:xposed` 有 flavor 维度 `xposed`，差异只在 `:xposed` 的 `net.ankio.xposed.lib.bridge` 包和 `:hook` 的入口声明里。
+
+| Flavor | Xposed API | 入口声明 | 发布文件 |
+|--------|-----------|----------|----------|
+| `legacy`（默认） | de.robv.android.xposed 82 | `hook/src/legacy`：Manifest meta-data、`assets/xposed_init` | `{tag}-release.apk` |
+| `modern` | libxposed 102（最低 101） | `hook/src/modern`：`META-INF/xposed/*` | `{tag}-modern.apk` |
+
+### 6.4 测试覆盖率
 
 - **工具：** JaCoCo
 - **覆盖模块：** `:app`, `:hook`, `:client`, `:server`, `:theme`, `:ocr`, `:shell`, `:tap`

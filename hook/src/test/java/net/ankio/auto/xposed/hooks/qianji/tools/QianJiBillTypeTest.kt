@@ -4,8 +4,8 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.google.gson.Gson
 import kotlinx.coroutines.runBlocking
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.DataUtils
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.DataUtils
 import net.ankio.auto.xposed.hooks.qianji.QianjiHooker
 import org.ezbook.server.constant.AssetsType
 import org.ezbook.server.constant.BillType

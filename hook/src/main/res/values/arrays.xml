@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="xposed_scope">
-        <item>android</item>
+        <item>android</item><!-- 系统进程（旧版 LSPosed） -->
+        <item>system</item><!-- 系统进程（Vector 2.2 只认这个名字） -->
         <item>net.ankio.auto</item><!-- 模块自己 -->
         <item>com.mutangtech.qianji</item><!-- 钱迹 -->
 

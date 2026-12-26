@@ -18,9 +18,9 @@ package net.ankio.auto.xposed.hooks.qianji.impl
 import android.content.Context
 import android.content.Intent
 import android.view.View
-import de.robv.android.xposed.XposedHelpers
-import net.ankio.auto.xposed.core.api.HookerClazz
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.bridge.XposedHelpers
+import net.ankio.xposed.lib.hook.api.HookerClazz
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import net.ankio.xposed.lib.dex.model.Clazz
 import net.ankio.xposed.lib.dex.model.ClazzMethod
 import java.lang.reflect.Proxy

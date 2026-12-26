@@ -16,13 +16,13 @@
 package net.ankio.auto.xposed.hooks.qianji.impl
 
 import com.google.gson.Gson
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.ankio.auto.xposed.core.api.HookerClazz
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.api.HookerClazz
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import org.ezbook.server.tools.MD5HashTable
-import net.ankio.auto.xposed.core.utils.MessageUtils
+import net.ankio.xposed.lib.hook.utils.MessageUtils
 import net.ankio.auto.xposed.hooks.qianji.models.QjBillModel
 import org.ezbook.server.constant.Setting
 import org.ezbook.server.db.model.BillInfoModel
@@ -142,10 +142,10 @@ object BxPresenterImpl : HookerClazz() {
         val md5 = MD5HashTable.md5(sync)
         val server = SettingAPI.get(Setting.HASH_BAOXIAO_BILL, "")
         if (server == md5) {
-            XposedLogger.i(" skip sync, MD5 matched")
+            XposedLogger.i("Skip sync, MD5 matched")
             return@withContext
         }
-        XposedLogger.d(" sync reimbursement, count=${bills.size}")
+        XposedLogger.d("Sync reimbursement, count=${bills.size}")
         BookBillAPI.put(bills, md5, Setting.HASH_BAOXIAO_BILL)
         withContext(Dispatchers.Main) {
             MessageUtils.toast("已同步报销账单到自动记账")
@@ -268,7 +268,7 @@ object BxPresenterImpl : HookerClazz() {
      */
     fun convert2Bill(anyBills: List<*>, type: String): ArrayList<BookBillModel> {
         val bills = arrayListOf<BookBillModel>()
-        XposedLogger.d(" convert bills, total=${anyBills.size}")
+        XposedLogger.d("Convert bills, total=${anyBills.size}")
         anyBills.forEach {
             if (it == null) {
                 return@forEach

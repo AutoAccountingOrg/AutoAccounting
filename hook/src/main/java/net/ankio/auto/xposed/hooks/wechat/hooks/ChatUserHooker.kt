@@ -1,7 +1,7 @@
 package net.ankio.auto.xposed.hooks.wechat.hooks
 
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
+import net.ankio.xposed.lib.hook.hook.Hooker
 import net.ankio.auto.xposed.hooks.wechat.models.WechatUserModel
 
 class ChatUserHooker : PartHooker() {

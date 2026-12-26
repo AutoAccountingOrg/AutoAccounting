@@ -20,10 +20,10 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import fr.arnaudguyon.xmltojsonlib.XmlToJson
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.CoroutineUtils
-import net.ankio.auto.xposed.core.utils.DataUtils
+import net.ankio.xposed.lib.hook.hook.Hooker
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.CoroutineUtils
+import net.ankio.xposed.lib.hook.utils.DataUtils
 import net.ankio.auto.xposed.hooks.wechat.models.WechatUserModel
 import org.ezbook.server.constant.DataType
 import org.ezbook.server.constant.DefaultData

@@ -57,7 +57,7 @@ class ExpendRepaymentUtils :
 
         val book = BookManagerImpl.getBookByName(billModel.bookName)
 
-        XposedLogger.d("repayment ${billModel.money} ${billModel.accountNameFrom} -> ${billModel.accountNameTo}")
+        XposedLogger.d("Repayment ${billModel.money} ${billModel.accountNameFrom} -> ${billModel.accountNameTo}")
 
         // 本金不足时拆出利息账单
         val (bill1, bill2) = splitBill(billModel, accountFrom)

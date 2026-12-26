@@ -18,15 +18,32 @@ android {
         consumerProguardFiles("consumer-rules.pro")
     }
 
+    flavorDimensions += "xposed"
+    productFlavors {
+        create("legacy") {
+            dimension = "xposed"
+            isDefault = true
+        }
+        create("modern") { dimension = "xposed" }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
-    }}
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
 
 dependencies {
-    compileOnly(libs.xposed)
+    "legacyCompileOnly"(libs.xposed)
+    "modernCompileOnly"(libs.libxposed.api)
     implementation(libs.core.ktx)
     api(libs.dexlib2)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+    testImplementation(libs.junit)
+    "testModernImplementation"(libs.libxposed.api)
 }

@@ -24,14 +24,13 @@ abstract class BaseLogger : ILogger {
     private val defaultClassName: String = this.javaClass.name
 
     private val callerData: StackTraceElement?
-        get() = Throwable().stackTrace.firstOrNull { element ->
-            // 过滤掉 BaseLogger 类及其子类的方法调用
-            val className = element.className
-            className != BaseLogger::class.java.name &&
-                    className != ILogger.defaultImplName &&
-                    !ILogger::class.java.isAssignableFrom(Class.forName(className))
-        }
+        get() = Throwable().stackTrace.firstOrNull { !isLoggerFrame(it.className) }
 
+    /** 是否为日志类自身的栈帧，定位调用方时跳过 */
+    protected open fun isLoggerFrame(className: String): Boolean =
+        className == BaseLogger::class.java.name ||
+                className == ILogger.defaultImplName ||
+                ILogger::class.java.isAssignableFrom(Class.forName(className))
 
     var extendLoggerPrinter: ((String) -> Unit)? = null
 

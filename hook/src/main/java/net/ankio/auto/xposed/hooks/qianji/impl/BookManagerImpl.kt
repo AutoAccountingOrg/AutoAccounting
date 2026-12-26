@@ -16,13 +16,13 @@
 package net.ankio.auto.xposed.hooks.qianji.impl
 
 import com.google.gson.Gson
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.ankio.auto.xposed.core.api.HookerClazz
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.api.HookerClazz
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import org.ezbook.server.tools.MD5HashTable
-import net.ankio.auto.xposed.core.utils.MessageUtils
+import net.ankio.xposed.lib.hook.utils.MessageUtils
 import net.ankio.auto.xposed.hooks.qianji.models.QjBookModel
 import org.ezbook.server.constant.Setting
 import net.ankio.auto.http.api.BookNameAPI
@@ -137,7 +137,7 @@ object BookManagerImpl : HookerClazz() {
             // 幂等：内容哈希一致且非调试模式则跳过同步
             val sync = Gson().toJson(bookList)
             val md5 = MD5HashTable.md5(sync)
-            XposedLogger.i(" sync books, count=${bookList.size}")
+            XposedLogger.i("Sync books, count=${bookList.size}")
             BookNameAPI.put(bookList, md5)
             withContext(Dispatchers.Main) {
                 MessageUtils.toast("已同步账本信息到自动记账")

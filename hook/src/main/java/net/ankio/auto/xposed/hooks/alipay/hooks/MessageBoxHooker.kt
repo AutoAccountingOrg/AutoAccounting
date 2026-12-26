@@ -17,9 +17,9 @@ package net.ankio.auto.xposed.hooks.alipay.hooks
 
 import com.google.gson.Gson
 import com.google.gson.JsonArray
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
+import net.ankio.xposed.lib.hook.hook.Hooker
 import org.ezbook.server.constant.DataType
 
 class MessageBoxHooker : PartHooker() {
@@ -41,7 +41,7 @@ class MessageBoxHooker : PartHooker() {
             val gson = Gson()
 
             val array = gson.fromJson(result, JsonArray::class.java)
-            d("MessageBoxHooker: Alipay sync message : ${result.take(200)}")
+            d("MessageBoxHooker: Alipay sync message: ${result.take(200)}")
             array.forEach { jsonObject ->
                 val jsonArray = JsonArray().apply { add(jsonObject) }
                 analysisData(DataType.DATA, gson.toJson(jsonArray))

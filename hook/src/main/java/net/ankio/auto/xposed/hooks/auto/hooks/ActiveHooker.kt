@@ -16,7 +16,7 @@
 package net.ankio.auto.xposed.hooks.auto.hooks
 
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
+import net.ankio.xposed.lib.hook.hook.Hooker
 
 class ActiveHooker : PartHooker() {
 

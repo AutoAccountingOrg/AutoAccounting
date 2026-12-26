@@ -17,7 +17,7 @@ package net.ankio.auto.xposed.hooks.common
 
 import net.ankio.auto.hook.BuildConfig
 import net.ankio.auto.xposed.core.logger.XposedLogger
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import org.ezbook.server.Server
 
 object CommonHooker {

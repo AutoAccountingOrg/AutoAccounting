@@ -24,7 +24,8 @@ class ModuleScopeTest {
     @Test fun xposedScopeArrayCoversAllHookedApps() {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val scope = ctx.resources.getStringArray(net.ankio.auto.hook.R.array.xposed_scope).toSet()
-        val missing = XposedModule.get().map { it.packageName }.filter { it !in scope }
+        // 系统进程在 Vector 2.2 里叫 system，只写 android 不会加载
+        val missing = (XposedModule.get().map { it.packageName } + "system").filter { it !in scope }
         assertEquals(emptyList<String>(), missing)
     }
 }

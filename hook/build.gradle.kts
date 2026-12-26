@@ -8,7 +8,8 @@ val appApplicationId: String by rootProject.extra
 
 /**
  * Xposed 钩子：数据源（微信/支付宝/短信/通知/蓝牙）与记账 App 适配（钱迹等）。
- * 由 :app 依赖并打包进同一个 APK；模块声明（meta-data / xposed_init / 作用域）也在本模块。
+ * 由 :app 依赖并打包进同一个 APK。代码两个版本完全相同，只有模块声明分开：
+ * src/legacy（meta-data / xposed_init）与 src/modern（META-INF/xposed）。
  */
 android {
     namespace = "net.ankio.auto.hook"
@@ -23,6 +24,14 @@ android {
         buildConfigField("String", "APPLICATION_ID", "\"$appApplicationId\"")
         buildConfigField("String", "VERSION_NAME", "\"$appVersionName\"")
         buildConfigField("int", "VERSION_CODE", "$appVersionCode")
+    }
+    flavorDimensions += "xposed"
+    productFlavors {
+        create("legacy") {
+            dimension = "xposed"
+            isDefault = true
+        }
+        create("modern") { dimension = "xposed" }
     }
     buildFeatures {
         buildConfig = true
@@ -42,13 +51,15 @@ dependencies {
     implementation(project(":server"))
     implementation(project(":theme"))
     implementation(project(":xposed"))
-    compileOnly(libs.xposed)
+    "legacyCompileOnly"(libs.xposed)
+    "modernCompileOnly"(libs.libxposed.api)
     implementation(libs.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.gson)
     implementation(libs.okhttp)
     implementation(libs.xmltojson)
 
+    "testModernImplementation"(libs.libxposed.api)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

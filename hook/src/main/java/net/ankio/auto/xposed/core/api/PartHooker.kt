@@ -17,19 +17,13 @@ package net.ankio.auto.xposed.core.api
 
 import net.ankio.auto.xposed.core.logger.XposedLogger
 import net.ankio.auto.xposed.core.utils.AnalysisUtils
-import net.ankio.auto.xposed.core.utils.AppRuntime
 import org.ezbook.server.constant.DataType
 import org.ezbook.server.log.ILogger
 
-abstract class PartHooker : ILogger by XposedLogger {
-
-
-    protected val manifest by lazy { AppRuntime.manifest }
+/** 自动记账的功能 Hook：在库的基类上加日志和数据上报。 */
+abstract class PartHooker : net.ankio.xposed.lib.hook.api.PartHooker(), ILogger by XposedLogger {
 
     fun analysisData(type: DataType, data: String) {
         AnalysisUtils.analysisData(manifest.packageName, type, data)
     }
-
-    open fun hook() {}
-
 }

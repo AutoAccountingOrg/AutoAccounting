@@ -20,10 +20,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import kotlinx.coroutines.delay
-import net.ankio.auto.xposed.core.utils.CoroutineUtils
+import net.ankio.xposed.lib.hook.utils.CoroutineUtils
 import net.ankio.auto.http.api.BillAPI
 import net.ankio.auto.xposed.core.logger.XposedLogger
-import net.ankio.auto.xposed.core.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.AppRuntime
 import org.ezbook.server.intent.BillInfoIntent
 
 object UnLockScreen {

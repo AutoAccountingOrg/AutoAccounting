@@ -16,9 +16,9 @@
 package net.ankio.auto.xposed.hooks.wechat.hooks
 
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.DataUtils
+import net.ankio.xposed.lib.hook.hook.Hooker
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.DataUtils
 import net.ankio.auto.xposed.hooks.wechat.models.RemittanceModel
 import net.ankio.auto.xposed.hooks.wechat.models.WechatUserModel
 import org.ezbook.server.constant.DataType
@@ -43,7 +43,7 @@ class TransferHooker : PartHooker() {
             json.put("cachedPayMoney", DataUtils.get("cachedPayMoney"))
             json.put("cachedPayShop", DataUtils.get("cachedPayShop"))
             json.put("t", System.currentTimeMillis())
-            d("Wechat Transfer hook： $json")
+            d("Wechat Transfer hook: $json")
             analysisData(DataType.DATA, json.toString())
         }
     }

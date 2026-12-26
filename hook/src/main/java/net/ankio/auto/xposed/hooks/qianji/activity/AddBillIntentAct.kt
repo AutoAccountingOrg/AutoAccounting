@@ -16,8 +16,8 @@
 package net.ankio.auto.xposed.hooks.qianji.activity
 
 import android.content.Intent
-import de.robv.android.xposed.XposedHelpers
-import net.ankio.auto.xposed.core.api.HookerClazz
+import net.ankio.xposed.lib.bridge.XposedHelpers
+import net.ankio.xposed.lib.hook.api.HookerClazz
 import net.ankio.auto.xposed.hooks.qianji.models.AutoTaskLogModel
 import net.ankio.xposed.lib.dex.model.Clazz
 import net.ankio.xposed.lib.dex.model.ClazzField

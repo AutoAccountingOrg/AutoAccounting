@@ -18,13 +18,13 @@ package net.ankio.auto.xposed.hooks.android.hooks
 import android.app.Notification
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import de.robv.android.xposed.XposedHelpers
+import net.ankio.xposed.lib.bridge.XposedHelpers
 import net.ankio.auto.http.api.SettingAPI
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
+import net.ankio.xposed.lib.hook.hook.Hooker
 import net.ankio.auto.xposed.core.utils.AnalysisUtils
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.CoroutineUtils
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.CoroutineUtils
 import org.ezbook.server.constant.DataType
 import org.ezbook.server.constant.DefaultData
 import org.ezbook.server.constant.Setting
@@ -52,19 +52,19 @@ class NotificationHooker : PartHooker() {
                 runCatching {
                     val pkg = param.args.getOrNull(0) as? String
                     if (pkg == null) {
-                        d(" enqueueNotificationInternal pkg is null, args=${param.args.size}")
+                        d("enqueueNotificationInternal pkg is null, args=${param.args.size}")
                         return@runCatching
                     }
                     val notification = param.args.filterIsInstance<Notification>().firstOrNull()
                     if (notification == null) {
-                        d(" enqueueNotificationInternal notification not found, pkg=$pkg")
+                        d("enqueueNotificationInternal notification not found, pkg=$pkg")
                         return@runCatching
                     }
                     processNotification(pkg, notification)
                 }.onFailure { e("hookEnqueueNotification failed: ${it.message}", it) }
                 null
             }
-            d(" enqueueNotificationInternal hooked")
+            d("enqueueNotificationInternal hooked")
         }.onFailure { e("Failed to hook enqueueNotificationInternal: ${it.message}", it) }
     }
 
@@ -80,7 +80,7 @@ class NotificationHooker : PartHooker() {
                 runCatching {
                     val record = param.args.firstOrNull()
                     if (record == null) {
-                        d(" notifyPosted record is null")
+                        d("notifyPosted record is null")
                         return@runCatching
                     }
                     val sbn = XposedHelpers.getObjectField(
@@ -88,19 +88,19 @@ class NotificationHooker : PartHooker() {
                         "sbn"
                     ) as? android.service.notification.StatusBarNotification
                     if (sbn == null) {
-                        d(" notifyPosted sbn is null")
+                        d("notifyPosted sbn is null")
                         return@runCatching
                     }
                     val notification = sbn.notification
                     if (notification == null) {
-                        d(" notifyPosted notification is null, pkg=${sbn.packageName}")
+                        d("notifyPosted notification is null, pkg=${sbn.packageName}")
                         return@runCatching
                     }
                     processNotification(sbn.packageName, notification)
                 }.onFailure { e("hookNotifyPosted failed: ${it.message}", it) }
                 null
             }
-            d(" notifyCallNotificationEventListenerOnPosted hooked")
+            d("notifyCallNotificationEventListenerOnPosted hooked")
         }.onFailure {
             e(
                 "Failed to hook notifyCallNotificationEventListenerOnPosted: ${it.message}",
@@ -123,7 +123,7 @@ class NotificationHooker : PartHooker() {
 
         val hash = MD5HashTable.md5("$pkg$title$text")
         if (hashTable.contains(hash)) {
-            d(" skip duplicate content, hash=$hash, pkg=$pkg")
+            d("Skip duplicate content, hash=$hash, pkg=$pkg")
             return
         }
         hashTable.put(hash)
@@ -135,12 +135,12 @@ class NotificationHooker : PartHooker() {
     /** 白名单过滤后上报，短信走 DATA 类型，其余走 NOTICE */
     private suspend fun reportNotification(pkg: String, title: String, text: String) {
         if (title.isEmpty() && text.isEmpty()) {
-            d(" skip empty content, pkg=$pkg")
+            d("Skip empty content, pkg=$pkg")
             return
         }
         val apps = SettingAPI.get(Setting.LISTENER_APP_LIST, DefaultData.APP_FILTER).split(",")
         if (pkg !in apps) {
-            d(" pkg=$pkg not in whitelist, apps=$apps")
+            d("pkg=$pkg not in whitelist, apps=$apps")
             return
         }
 
@@ -157,7 +157,7 @@ class NotificationHooker : PartHooker() {
                 addProperty("t", System.currentTimeMillis())
             })
         }
-        d(" report targetPkg=$targetPkg dataType=$dataType json=$json")
+        d("Report targetPkg=$targetPkg dataType=$dataType json=$json")
         AnalysisUtils.analysisData(targetPkg, dataType, gson.toJson(json))
     }
 }

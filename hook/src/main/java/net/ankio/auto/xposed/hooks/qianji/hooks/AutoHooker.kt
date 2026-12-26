@@ -26,11 +26,11 @@ import kotlinx.coroutines.runBlocking
 import net.ankio.auto.hook.BuildConfig
 import net.ankio.auto.http.api.BillAPI
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
-import net.ankio.auto.xposed.core.ui.ViewUtils
-import net.ankio.auto.xposed.core.utils.AppRuntime
-import net.ankio.auto.xposed.core.utils.CoroutineUtils
-import net.ankio.auto.xposed.core.utils.MessageUtils
+import net.ankio.xposed.lib.hook.hook.Hooker
+import net.ankio.xposed.lib.hook.ui.ViewUtils
+import net.ankio.xposed.lib.hook.utils.AppRuntime
+import net.ankio.xposed.lib.hook.utils.CoroutineUtils
+import net.ankio.xposed.lib.hook.utils.MessageUtils
 import net.ankio.auto.xposed.hooks.qianji.activity.AddBillIntentAct
 import net.ankio.auto.xposed.hooks.qianji.debt.ExpendLendingUtils
 import net.ankio.auto.xposed.hooks.qianji.helper.BillDbHelper
@@ -323,7 +323,7 @@ class AutoHooker : PartHooker() {
             param.args[1] = autoTaskLog.toObject()
             val value = autoTaskLog.getValue()
             val uri = value?.toUri()
-            i("task log uri=$value")
+            i("Task log uri=$value")
             val addBillIntentAct = AddBillIntentAct.fromObj(param.thisObject)
             if (uri == null) {
                 addBillIntentAct.finishAffinity()
@@ -346,7 +346,7 @@ class AutoHooker : PartHooker() {
                 QianJiBillType.Income.value,
                 QianJiBillType.ExpendReimbursement.value
                     -> {
-                    i("task type=${uri.getQueryParameter("type")}, msg=$msg")
+                    i("Task type=${uri.getQueryParameter("type")}, msg=$msg")
 
                 }
 
@@ -390,7 +390,7 @@ class AutoHooker : PartHooker() {
                             MessageUtils.toast("报销成功")
                             BillAPI.status(billInfo.id, true)
                         }.onFailure {
-                            e("reimbursement failed", it)
+                            e("Reimbursement failed", it)
                             MessageUtils.toast("报销失败 ${it.message ?: ""}")
                         }
                         addBillIntentAct.finishAffinity()
@@ -407,7 +407,7 @@ class AutoHooker : PartHooker() {
                             MessageUtils.toast("退款成功")
                             BillAPI.status(billInfo.id, true)
                         }.onFailure {
-                            e("refund failed", it)
+                            e("Refund failed", it)
                             MessageUtils.toast("退款失败 ${it.message ?: ""}")
                         }
                         AddBillIntentAct.fromObj(param.thisObject).finishAffinity()
@@ -428,7 +428,7 @@ class AutoHooker : PartHooker() {
                 MessageUtils.toast("借出成功")
                 BillAPI.status(billModel.id, true)
             }.onFailure {
-                d("lending failed")
+                d("Lending failed")
                 e(it)
                 MessageUtils.toast("借出失败 ${it.message ?: ""}")
             }
@@ -446,7 +446,7 @@ class AutoHooker : PartHooker() {
                 BillAPI.status(billModel.id, true)
             }.onFailure {
                 e(it)
-                d("repayment failed")
+                d("Repayment failed")
                 MessageUtils.toast("收款失败 ${it.message ?: ""}")
             }
             act.finishAffinity()
@@ -463,7 +463,7 @@ class AutoHooker : PartHooker() {
                 BillAPI.status(billModel.id, true)
             }.onFailure {
                 e(it)
-                d("expend repayment failed")
+                d("Expend repayment failed")
                 MessageUtils.toast("还款失败 ${it.message ?: ""}")
             }
             act.finishAffinity()
@@ -487,7 +487,7 @@ class AutoHooker : PartHooker() {
                 BillAPI.status(billModel.id, true)
             }.onFailure {
                 e(it)
-                d("income lending failed")
+                d("Income lending failed")
                 MessageUtils.toast("借入失败 ${it.message ?: ""}")
             }
             act.finishAffinity()
@@ -509,7 +509,7 @@ class AutoHooker : PartHooker() {
             val prop = param.args[0] as String
             val timeout = param.args[1] as Long
             if (prop == "auto_task_last_time") {
-                d("timeout bypass, prop=$prop")
+                d("Timeout bypass, prop=$prop")
                 param.result = true
             }
         }

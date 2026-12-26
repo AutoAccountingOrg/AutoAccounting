@@ -18,7 +18,7 @@ package net.ankio.auto.xposed.hooks.wechat.hooks
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import net.ankio.auto.xposed.core.api.PartHooker
-import net.ankio.auto.xposed.core.hook.Hooker
+import net.ankio.xposed.lib.hook.hook.Hooker
 import org.ezbook.server.tools.MD5HashTable
 import org.ezbook.server.constant.DataType
 
@@ -34,7 +34,7 @@ class WebViewHooker:PartHooker() {
            if (json.contains("nativeWXPayCgiTunnel:ok")) {
               // val index = json.indexOf("javascript:WeixinJSBridge._handleMessageFromWeixin({")
                val jsonStr = json.substring("javascript:WeixinJSBridge._handleMessageFromWeixin(".length, json.length - 1)
-               //AppRuntime.manifest.logD("Wechat WebViewHooker hook： $jsonStr")
+               //AppRuntime.manifest.logD("Wechat WebViewHooker hook: $jsonStr")
               kotlin.runCatching {
                   val jsonObject = Gson().fromJson(jsonStr, JsonObject::class.java)
                   val params = jsonObject.getAsJsonObject("__json_message").getAsJsonObject("__params")
