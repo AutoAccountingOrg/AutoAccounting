@@ -29,6 +29,12 @@ object OcrTools {
     private val SERVICE_CLASS = SelectToSpeakService::class.java
     private val COMPONENT_NAME = "${BuildConfig.APPLICATION_ID}/${SERVICE_CLASS.name}"
 
+    /**
+     * 全程共用一个 [Shell]：它内部持有一个持久 `su` 进程，
+     * 每次截图都新建再销毁等于白付一次 fork+exec 与授权检查。随进程存活，无需 close。
+     */
+    private val shell by lazy { Shell(BuildConfig.APPLICATION_ID) }
+
     // ======================== 核心功能 ========================
 
     /**
@@ -88,15 +94,14 @@ object OcrTools {
     fun hasPermission() = SystemUtils.isAccessibilityServiceEnabled(SERVICE_CLASS)
 
 
-    /** 尝试开启无障碍：有 Root 用 Root，没 Root 弹设置 */
+    /** 尝试开启无障碍：有可用 shell 通道就用它，否则弹设置 */
     suspend fun requestPermission(): Boolean {
         if (hasPermission()) return true
 
-        val shell = Shell(BuildConfig.APPLICATION_ID)
-        val hasShell = shell.rootPermission() || shell.shizukuPermission()
-
-        if (hasShell) {
-            tryEnableViaShell(shell)
+        // 不再先 checkPermission 再 exec：没有可用通道时 exec 自己会抛，
+        // 省掉一整轮三通道探测；抛了就当「没权限」，落到下面的兜底
+        runCatching {
+            tryEnableViaShell()
             delay(800) // 等待服务启动
         }
 
@@ -108,7 +113,7 @@ object OcrTools {
         return true
     }
 
-    private suspend fun tryEnableViaShell(shell: Shell) {
+    private suspend fun tryEnableViaShell() {
         val cmdGet = "settings get secure enabled_accessibility_services"
         val current = shell.exec(cmdGet).trim().let { if (it == "null") "" else it }
 
@@ -131,15 +136,8 @@ object OcrTools {
                 AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE
             )
         } else {
-            withContext(Dispatchers.IO) {
-                Shell(BuildConfig.APPLICATION_ID).use { shell ->
-                    runCatching {
-                        if (shell.checkPermission()) {
-                            shell.exec("cmd statusbar collapse")
-                        }
-                    }
-                }
-            }
+            // exec 内部已切 IO，且没通道时会抛——runCatching 兜住即可
+            runCatching { shell.exec("cmd statusbar collapse") }
         }
         delay(500)
     }
