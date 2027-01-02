@@ -85,6 +85,7 @@ enum class QianJiBillType(val value: Int) {
                 IncomeLending.value -> BillType.IncomeLending
                 IncomeRepayment.value -> BillType.IncomeRepayment
                 IncomeReimbursement.value -> BillType.IncomeReimbursement
+                IncomeRefund.value -> BillType.IncomeRefund
                 else -> BillType.Expend
             }
         }

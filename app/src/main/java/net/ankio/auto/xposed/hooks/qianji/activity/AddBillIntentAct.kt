@@ -34,6 +34,7 @@ class AddBillIntentAct(private val obj: Any) {
                 listOf(
                     ClazzMethod(
                         findName = "insertAutoTask",
+                        returnType = "void",
                         parameters =
                             listOf(
                                 ClazzField(
