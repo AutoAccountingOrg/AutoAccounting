@@ -15,15 +15,13 @@
 
 package net.ankio.auto.xposed.core
 
-import android.app.AndroidAppHelper
 import android.app.Application
-import android.app.Instrumentation
+import android.content.Context
 import com.hjq.toast.Toaster
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.IXposedHookZygoteInit
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.callbacks.XC_LoadPackage
-import kotlinx.coroutines.runBlocking
 import net.ankio.auto.BuildConfig
 import net.ankio.auto.xposed.XposedModule
 import net.ankio.auto.xposed.core.api.HookerManifest
@@ -47,70 +45,40 @@ class App : IXposedHookLoadPackage, IXposedHookZygoteInit {
     }
 
     /**
-     * Hook应用上下文
+     * 在目标应用的 Application 就绪（onCreate 之后）时执行 callback，只执行一次。
      *
-     * 根据不同场景获取目标应用的 Application 实例：
-     * 1. android 系统进程：无需 Application，直接返回 null
-     * 2. 使用默认 Application：从当前运行环境获取
-     * 3. 自定义 Application：Hook Instrumentation.callApplicationOnCreate 来捕获
+     * 系统进程（packageName == "android"）没有 Application，直接回调 null。
+     *
+     * 不要改成 Hook Instrumentation.callApplicationOnCreate：它只有一行，目标应用用自己的 Instrumentation
+     * 子类调它时（如支付宝）会被 dex2oat 内联，Hook 永远不触发也不报错。attach 的调用者由框架反优化，不受影响。
      */
     private fun hookAppContext(
         manifest: HookerManifest,
         callback: (Application?) -> Unit
     ) {
         XposedLogger.d("start hook app context")
-        when {
-            // 系统进程无需 Application 实例
-            manifest.packageName == "android" -> {
-                callback(null)
-            }
-
-            // 默认 Application，直接获取
-            manifest.applicationName.isEmpty() -> {
-                XposedLogger.d("Using default Application: ${manifest.appName}")
-                callback(AndroidAppHelper.currentApplication())
-            }
-
-            // 自定义 Application，Hook 生命周期方法
-            else -> {
-                hookCustomApplication(manifest, callback)
-            }
+        if (manifest.packageName == "android") {
+            callback(null)
+            return
         }
-    }
-
-    /**
-     * Hook 自定义 Application 的创建过程
-     *
-     * 通过 Hook Instrumentation.callApplicationOnCreate 在 Application 创建时获取实例。
-     * 使用 runOnce 标志确保回调只执行一次，避免重复初始化。
-     */
-    private var hookedApplication = false
-    private fun hookCustomApplication(
-        manifest: HookerManifest,
-        callback: (Application?) -> Unit
-    ) {
-        // 注册 Instrumentation Hook 时的失败（含 LinkageError）一并记录，避免仅 catch Exception 漏掉 Error
-        try {
-
-
-            Hooker.after(
-                Instrumentation::class.java,
-                "callApplicationOnCreate",
-                Application::class.java
-            ) { param ->
-                // 确保回调只执行一次
-                if (hookedApplication) return@after
-                hookedApplication = true
-
-                val application = param.args[0] as Application
-                XposedLogger.d("Hook Application success: ${manifest.applicationName} -> ${application.javaClass.name}")
+        // 最先开始 attach 的是系统创建的 Application；带壳时它是壳，真正的 Application 由壳在途中自己创建
+        var created: Any? = null
+        Hooker.onceBefore(Application::class.java, "attach", Context::class.java) { param ->
+            created = param.thisObject
+            true
+        }
+        Hooker.onceAfter(Application::class.java, "attach", Context::class.java) { param ->
+            if (param.thisObject !== created) return@onceAfter false
+            // onCreate 可能声明在父类里
+            Hooker.onceAfter(param.thisObject.javaClass.getMethod("onCreate").declaringClass, "onCreate") {
+                if (it.thisObject !== created) return@onceAfter false
+                // 系统在调它的 onCreate 之前登记 Application，壳最晚在里面换成真正的那个，所以要等它执行完再取
+                val application = (created as Application).baseContext.applicationContext as Application
+                XposedLogger.d("Hook Application success: ${manifest.packageName} -> ${application.javaClass.name}")
                 callback(application)
+                true
             }
-
-
-        } catch (e: Throwable) {
-            XposedLogger.i("Hook Application failed: ${manifest.applicationName}, error: ${e.message}")
-            XposedLogger.e(e)
+            true
         }
     }
 
